@@ -1,0 +1,456 @@
+# Ktuya app conf
+
+choice
+    prompt "tuyaos ble platform"
+    default BLE_PLATFORM_FR801X
+        ---help---
+        <tuyaos ble chip platform> :
+
+    config BLE_PLATFORM_FR801X
+        bool "fr801x" 
+
+    config BLE_PLATFORM_GR551X
+        bool "gr551x"
+
+    config BLE_PLATFORM_BK3633
+        bool "bk3633"
+endchoice
+
+#menu "board kernel config"
+    if (BLE_PLATFORM_FR801X)
+        config BOARD_HEAP_SIZE
+            int #"board heap size"
+            default 12288
+
+        config STORAGE_DEV_INFO_BASE_ADDR
+            hex #"storage dev info base addr"
+            default 0x6C000
+    endif
+
+    if (BLE_PLATFORM_GR551X)
+        config BOARD_HEAP_SIZE
+            int #"board heap size"
+            default 20480
+
+        config STORAGE_DEV_INFO_BASE_ADDR
+            hex #"storage dev info base addr"
+            default 0x0106E000
+    endif
+
+    if (BLE_PLATFORM_BK3633)
+        config BOARD_HEAP_SIZE
+            int #"board heap size"
+            default 20480
+
+        config STORAGE_DEV_INFO_BASE_ADDR
+            hex #"storage dev info base addr"
+            default 0x6D000
+    endif
+
+    config TUYA_SDK_TEST
+        bool #"TUYA_SDK_TEST"
+        default n
+
+    config TUYA_SDK_DEBUG_MODE
+        bool "used ext license for debug"
+        default n
+
+    config BOARD_TIMER_MAX_NUM
+        int #"board soft timer max number 50"
+        default 48
+
+    config BOARD_GPIO_IRQ_NUM
+        int #"board gpio irq max number"
+        default 16
+
+    config ENABLE_MCU_OTA_TSET
+        bool #"support simulator mcu/attach ota"
+        default n
+
+    config BOARD_PWM_PMU_ENABLE
+        bool #"board pmu pwm enable"
+        depends on (BLE_PLATFORM_FR801X = y)
+        default y
+
+    config BOARD_PMU_LOW_VOLTAGE_ENABLE
+        bool #"board reference voltage 2.1v"
+        default n   
+        ---help---
+        n: board reference voltage 3.3v
+        y: board reference voltage 2.1v
+
+    config TUYA_BLE_AUTO_REQUEST_TIME_CONFIGURE
+        int #"auto request time configure"
+        range 1 3
+        default 3
+        ---help---
+        1: request cloud time
+        2: request phone local time
+        3: request cloud time with Daylight Saving Time
+#endmenu
+
+config ENABLE_LOG
+    bool "enable log"
+    default y
+    ---help---
+    <ENABLE_LOG>
+    n: disable all log
+    y: enable log and you can select the category of logs to display
+
+if (ENABLE_LOG)
+menu "log config"
+    config BOARD_LOG_MULTIPLEXING_ENABLE
+        bool "board log multiplexing"
+        depends on (BLE_PLATFORM_FR801X = y)
+        default n
+
+    config BOARD_ENABLE_LOG
+        bool "board sdk log"
+        default n
+
+    config TUYA_BLE_LOG_ENABLE
+        bool "ble sdk log [sdk]"
+        default n
+        ---help---
+        <TUYA_BLE_LOG_ENABLE> enble or disable tuya ble sdk log, you can see ble commuication data
+
+    config TUYA_GLOBAL_ERR_LOG_ENABLE
+        bool #"global error log [err]"
+        default y
+        ---help---
+        <TUYA_GLOBAL_ERR_LOG_ENABLE> enble or disable global error log, you can see the error message if any error occurred in the program
+
+    config TAPP_LOCK_LOG_ENABLE
+        bool "application layer log [app]"
+        default y
+        ---help---
+        <TAPP_LOCK_LOG_ENABLE> enble or disable application layer log.
+
+    config TBL_LOCK_LOG_ENABLE
+        bool "business layer log [tbl]"
+        default y
+        ---help---
+        <TBL_LOCK_LOG_ENABLE> enble or disable business logic layer log
+
+    config TBL_LIB_LOG_ENABLE
+        bool #"lib file log [lib]"
+        default n
+        ---help---
+        <TBL_LIB_LOG_ENABLE> enble or disable lib log    
+
+    config TBS_LOCK_LOG_ENABLE
+        bool #"base service log [tbs]"
+        default n
+        ---help---
+        <TBS_LOCK_LOG_ENABLE> enble or disable base service layer log
+
+    config TFM_LOCK_LOG_ENABLE
+        bool #"function module log [tfm]"
+        default n
+        ---help---
+        <TFM_LOCK_LOG_ENABLE> enble or disable function module log
+
+    config TDD_LOCK_LOG_ENABLE
+        bool #"driver module log [tdd]"
+        default y
+        ---help---
+        <TDD_LOCK_LOG_ENABLE> enble or disable driver module log
+endmenu
+endif
+
+config configUSE_BLE_MODULE
+    bool "enable on-chip ble function"
+    default y
+    ---help---
+    <configUSE_BLE_MODULE>
+    n: disable on-chip ble, used as mcu
+    y: enable on-chip ble, and config specific function items
+
+if (configUSE_BLE_MODULE)
+    menu "ble config"
+        config TUYA_BLE_APP_DEFAULT_ADV_INTERVAL
+            int "ble lp adv interval"
+            range 100 2000
+            default 1000
+            ---help---
+            <TUYA_BLE_APP_DEFAULT_ADV_INTERVAL> lowpower mode advertising interval, units: ms
+    
+        config TUYA_BLE_APP_COMMUNICATE_TIMEOUT_PERIOD
+            int "ble communicate timeout period(unit:ms)"
+            range 30000 300000
+            default 120000
+            ---help---
+            <TUYA_BLE_APP_COMMUNICATE_TIMEOUT_PERIOD> How long if there no ble data communication, then dev active disconnect, unit: ms
+
+        config configLOCK_BLE_CONTINUE_ADV_MODE
+            bool "ble continue adv mode"
+            default y
+            ---help---
+            <configLOCK_BLE_CONTINUE_ADV_MODE> set ble advertising mode, y: continue adv, n: on demand adv
+
+        if (configLOCK_BLE_CONTINUE_ADV_MODE)
+            config configLOCK_FACTORY_STU_BLE_ADV
+                bool "factory mode power on pair network"
+                default y
+
+            config TUYA_APP_BINDING_TIMEOUT_PERIOD
+                int "pair network timeout period(unit:ms)"
+                range 30000 180000
+                default 120000
+                ---help---
+                <TUYA_APP_BINDING_TIMEOUT_PERIOD> Pair network timeout period, unit:ms
+        endif
+
+        config TUYA_BLE_APP_ON_DEMAND_ADV_PERIOD
+            int "--on demand adv period"
+            range 20000 180000
+            default 30000
+            ---help---
+            <TUYA_BLE_APP_ON_DEMAND_ADV_PERIOD>on demand adv period, unit:ms  
+
+        config TUYA_BLE_APP_CONTINUE_ADV_PERIOD_AFTER_DISCONNECT
+            int "--continue adv period after disconnect"
+            depends on (configLOCK_BLE_CONTINUE_ADV_MODE = n)
+            range 30000 180000
+            default 60000
+            ---help---
+            <TUYA_BLE_APP_CONTINUE_ADV_PERIOD_AFTER_DISCONNECT> keep continue advertising period when disconnect, unit:ms  
+
+        config configSUPPORT_REAL_BLE_PARTS
+            bool #"support ble part"
+            default n
+            ---help---
+            Except phone master, whether support other ble parts, such as bluethooth key, 0: No 1: Yes 
+
+        config TUYA_BLE_FEATURE_EXT_MODULE_ENABLE
+            bool #"support ble + x"
+            default n
+
+        config SUPPORT_FITTING_MULTILINK_UNLOCK
+            bool "support fitting multilink unlock"
+            default n
+
+        if (SUPPORT_FITTING_MULTILINK_UNLOCK)
+            config TUYA_BLE_MAX_CONNECTIONS
+                int #"config ble max connections"
+                range 1 2
+                default 2
+
+            if (BLE_PLATFORM_BK3633)
+                config BOARD_BLE_MAX_CON_NUM
+                    int #"board ble max conn num"
+                    range 1 2
+                    default 2
+            endif
+        endif
+
+        if (!SUPPORT_FITTING_MULTILINK_UNLOCK)
+            config TUYA_BLE_MAX_CONNECTIONS
+                int #"config ble max connections"
+                range 1 2
+                default 1
+        endif
+
+        config TUYA_BLE_FEATURE_ATTACH_OTA_ENABLE
+            bool "support attach ota"
+            default n
+
+        if (TUYA_BLE_FEATURE_ATTACH_OTA_ENABLE)
+            config TUYA_BLE_ATTACH_OTA_PORT_NUM
+                int "support attach ota port num"
+                range 1 11
+                default 1
+        endif
+    endmenu
+endif
+
+config configUSE_BUTTON_SENSOR_MODULE
+    bool "enable button sensor module"
+    default y
+    ---help---
+    support button sensor module, Any button/key/ signal detection
+
+if (configUSE_BUTTON_SENSOR_MODULE)
+    menu "sensor config"
+        choice
+            prompt "latch body type"
+            default LATCH_TYPE_NORMAL
+                ---help---
+                <latch type> :
+                <normal-lock body>: just control motor, without any detection signal
+                <electronic-lock body>: check lock status by directly check latch signal
+                <deadbolt>: check lock status by check motor state     
+
+            config LATCH_TYPE_NORMAL
+                bool "normal-lock body [without signal]" 
+
+            config LATCH_TYPE_WITH_BUTTON_SENSOR
+                bool "electronic-lock body [with signal]"
+
+            config LATCH_TYPE_DEADBOLT   
+                bool "deadbolt"
+        endchoice
+
+        config POWERON_CHECK_LATCH_STATE
+            bool "power on check single state"
+            default y
+
+        menu "sensor channel config"    
+        config BUTTON_SENSOR_TAMPER
+            int "support tamper sensor"
+            range 0 10
+            default 0
+            ---help---
+            tamper sensor, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SNESOR_FUNCTION
+            int "support function button[eg: pair network / reset factory]"
+            range 0 10
+            default 1
+            ---help---
+            function button, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SENSOR_FRONT_HANDLE
+            int "support front handle sensor"
+            range 0 10
+            default 0
+            ---help---
+            front handle sensor, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SENSOR_BACK_HANDLE
+            int "support back handle sensor"
+            range 0 10
+            default 0
+            ---help---
+            back handle sensor, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SENSOR_CHILD_LOCK
+            int "support child lock sensor"
+            range 0 10
+            default 0
+            ---help---
+            child lock sensor, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SENSOR_DOORBELL
+            int "support doorbell sensor"
+            range 0 10
+            default 0
+            ---help---
+            doorbell sensor, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SENSOR_MACHINE_ANTI_LOCK
+            int "support mechanical anti lock sensor"
+            range 0 10
+            default 0
+            ---help---
+            indoor mechanical anti lock sensor, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SENSOR_ELECTRIC_ANTI_LOCK
+            int "support electric anti lock sensor"
+            range 0 10
+            default 0
+            ---help---
+            indoor electric anti lock sensor, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SENSOR_MAIN_LATCH_TONGUE
+            int "support latch-main tongue sensor"
+            depends on (LATCH_TYPE_WITH_BUTTON_SENSOR = y)
+            range 0 10
+            default 0
+            ---help---
+            latch main tongue sensor, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SENSOR_OBLIQUE_TONGUE
+            int "support latch-oblique tongue sensor"
+            depends on (LATCH_TYPE_WITH_BUTTON_SENSOR = y)
+            range 0 10
+            default 0
+            ---help---
+            latch oblique tongue sensor, 0: not supported, 1~n: bound button 1~n    
+
+        config BUTTON_SENSOR_TRIANGLE_TONGUE
+            int "support latch-triangle tongue sensor"
+            depends on (LATCH_TYPE_WITH_BUTTON_SENSOR = y)
+            range 0 10
+            default 0
+            ---help---
+            latch triangle tongue sensor, 0: not supported, 1~n: bound button 1~n
+
+        config BUTTON_SENSOR_SAFETY_TONGUE
+            int "support latch-safety tongue sensor"
+            depends on (LATCH_TYPE_WITH_BUTTON_SENSOR = y)
+            range 0 10
+            default 0
+            ---help---
+            latch safety tongue sensor, 0: not supported, 1~n: bound button 1~n       
+
+        config BUTTON_SENSOR_MECHANICAL_KEY
+            int "support latch-mechanical key sensor"
+            depends on (LATCH_TYPE_WITH_BUTTON_SENSOR = y)
+            range 0 10
+            default 0
+            ---help---
+            latch mechanical key sensor, 0: not supported, 1~n: bound button 1~n      
+
+        config BUTTON_SENSOR_LOCK_SWITCH
+            int "support lock switch button sensor"
+            range 0 10
+            default 0
+            ---help---
+            lock switch button sensor, such as press once to lock, double press to unlock
+
+        endmenu
+
+    endmenu
+endif
+
+config configUSE_LIGHT_MODULE
+    bool "enable lighting module"
+    default y
+    ---help---
+    support light module
+
+config LATCH_TYPE_NORMAL
+    bool #"latch type normal"
+    depends on (configUSE_BUTTON_SENSOR_MODULE = n)
+    default y
+
+config configFTM_ENABLED
+    bool "enable product test function"
+    default y
+
+config configSTM_ENABLED
+    bool #"support single test mode"
+    default n
+    
+config configPDL_SIMULATOR_ENABLE
+    bool "lock peripheral simulator"
+    default y
+    ---help---
+    <configPDL_SIMULATOR_ENABLE> help you quickly evaluate and verify the smartlock sdk with the lock simulator.
+    note: disable the simulator before authorizing action
+
+config configSUPORT_SLEEP_MODE
+    bool "enable low power manage"
+    default y
+
+if (configSUPORT_SLEEP_MODE)
+    menu "lp manage config"
+        config ENTER_SLEEP_DEFAULT_PERIOD
+            int "enter sleep default period (unit:ms)"
+            range 5000 30000
+            default 5000
+
+        config FEED_WDT_DURING_SLEEP_MODE
+            bool "whether need feed watchdog during sleep mode"
+            default n
+
+        config FEED_WDT_DURATION
+            int "whether need feed watchdog during sleep mode"
+            depends on (FEED_WDT_DURING_SLEEP_MODE = y)
+            range 3000 30000
+            default 3000
+
+    endmenu
+endif
+

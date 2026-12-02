@@ -1,0 +1,17 @@
+# Ktuya comp lighting gpio conf
+
+menu "tdd_lighting_gpio config"
+    config configUSE_LIGHTING_DRIVER
+        bool "config use lithting driver"
+        default n
+
+    if (configUSE_LIGHTING_DRIVER)
+        config MAX_LIGHTS_COUNT
+            int "max lights counts"
+            range 0 16
+            default 12
+            ---help---
+            button sensor counts
+    endif
+endmenu
+

@@ -1,0 +1,16 @@
+# Ktuya iris conf
+
+menu "tbl_lock_iris config"	
+    config configUSE_IRIS_MODULE
+        bool "support iris unlock"
+        default n
+        ---help---
+        To support iris unlocking, you also need to add either iris driver
+
+    config IRIS_ENROLL_TIMEOUT_DURATION
+        int "iris enroll timeout duration (unit:ms)"
+        depends on configUSE_IRIS_MODULE
+        range 10000 120000
+        default 30000
+endmenu
+

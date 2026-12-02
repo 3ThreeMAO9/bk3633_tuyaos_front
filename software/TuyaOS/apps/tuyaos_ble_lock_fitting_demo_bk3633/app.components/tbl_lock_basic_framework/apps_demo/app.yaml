@@ -1,0 +1,185 @@
+version: 2
+sources:
+- https://registry.code.tuya-inc.top/embed_ci_space_group/embed_repo_space.git
+info:
+  name: tuyaos_ble_lock_fr8018h_demo
+  version: 0.0.9-beta.5
+  proj_id: 206874
+  brc_id: 216010
+  repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/ble/lock_subgroup/tuyaos_ble_lock_fr8018h_demo
+dependencies:
+  components: []
+  application_drivers:
+  - Component:
+      name: tdd_button_sensor
+      locater: application_drivers
+      version: 0.0.3-beta.6
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tdd_button_sensor
+  - Component:
+      name: tdd_motor_chip
+      locater: application_drivers
+      version: 0.0.3-beta.3
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tdd_motor_chip
+  - Component:
+      name: tdd_touch_tsm12m
+      locater: application_drivers
+      version: 0.0.3-beta.3
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tdd_touch_tsm12m
+  - Component:
+      name: tdd_lighting_aw9523b
+      locater: application_drivers
+      version: 0.0.3-beta.3
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tdd_lighting_aw9523b
+  - Component:
+      name: tdd_battery_measure
+      locater: application_drivers
+      version: 0.0.3-beta.3
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tdd_battery_measure
+  - Component:
+      name: tdd_flash_x25x
+      locater: application_drivers
+      version: 0.0.3-beta.4
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tdd_flash_x25x
+  - Component:
+      name: tdd_voice_fr801x
+      locater: application_drivers
+      version: 0.0.1-beta.12
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tdd_voice_fr801x
+  - Component:
+      name: tdd_nfc_ws1850s
+      locater: application_drivers
+      version: 0.0.1-beta.27
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tdd_nfc_ws1850s
+  application_components:
+  - Component:
+      name: tdl_lock_port
+      locater: application_components
+      version: 0.0.4-beta.6
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tdl_lock_port
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_fp
+      locater: application_components
+      version: 0.0.4-beta.2
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_lock_fp
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_pwd
+      locater: application_components
+      version: 0.0.4-beta.3
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_smartlock_pwd
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_nfc
+      locater: application_components
+      version: 0.0.4-beta.2
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_smartlock_nfc
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_ble_gw
+      locater: application_components
+      version: 0.0.4-beta.1
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_smartlock_ble_gw
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_dp_ble_pro
+      locater: application_components
+      version: 0.0.4-beta.3
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_lock_dp_ble_pro
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_combine_auth
+      locater: application_components
+      version: 0.0.3
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_smartlock_combine_auth
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbs_storage_env
+      locater: application_components
+      version: 0.0.3-beta.1
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbs_storge_env
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbs_algorithm_fpe
+      locater: application_components
+      version: 0.0.3
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbs_algorithm_fpe
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbs_digital_menu
+      locater: application_components
+      version: 0.0.3
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbs_voice_menu
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbs_number_base_conversion
+      locater: application_components
+      version: 0.0.2
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbs_number_base_conversion
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_pwd_secure
+      locater: application_components
+      version: 0.0.2
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_lock_pwd_secure
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_basic_framework
+      locater: application_components
+      version: 0.0.3-beta.13
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_lock_basic_framework
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tfm_lock_peripheral_simulator
+      locater: application_components
+      version: 0.0.2
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tfm_lock_peripheral_simulator
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_voice_file
+      locater: application_components
+      version: 0.0.3-beta.4
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_lock_voice_file
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  - Component:
+      name: tbl_lock_bm_face_palm
+      locater: application_components
+      version: 0.0.3-beta.2
+      branch: master
+      repo: https://registry.code.tuya-inc.top/embtuyaoscategory/bt/components/tbl_lock_bm_face
+      import: tuyaos_ble_lock_fr8018h_demo (0.0.9-beta.5)
+  sdkproducts:
+  - SDKProduct:
+      name: tuyaos-subdev-bt
+      version: 3.11.0
+      ast_name: tuyaos-subdev-bt_3.11.0_fr801x_ble_ble-common_1.1.0.tar.gz
+      ast_url: https://maven.tuya-inc.top/nexus/content/repositories/releases/embed/2380286/tuyaos-subdev-bt/2380286_4461407_2379105/tuyaos-subdev-bt-2380286_4461407_2379105.tar.gz
+      toolchain:
+        name: fr801x_ble
+        locater: vendor
+        version: 1.1.0
+        branch: master
+        repo: https://registry.code.tuya-inc.top/embtuyaosimport/nonos-kernel/ble/fr801x_ble

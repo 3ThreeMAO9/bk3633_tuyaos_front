@@ -1,0 +1,112 @@
+# Ktuya ble ibeacon conf
+
+menu "tbl_lock_pwd config"
+    config configUSE_PWD_MODULE
+        bool "support pwd unlock"
+        default y
+        ---help---
+        To support pwd unlocking, you also need to add either pwd touch driver
+
+    if (configUSE_PWD_MODULE)
+        config KEYPAD_SUPPORT_MIN_NUMS
+            int "keypad min num"
+            range 0 1
+            default 0
+            ---help---
+            The minimum key value supported by the password keyboard
+
+        config KEYPAD_SUPPORT_MAX_NUMS
+            int "keypad max num"
+            range 6 9
+            default 9
+            ---help---
+            The maximum key value supported by the password keyboard
+
+        config KEYPAD_SUPPORT_MULTIPLEX_DOORBELL
+            bool "keypad support multiplex as doorbell"
+            default y
+            ---help---
+            keypad reuse doorbell function, and the corresponding doorbell key
+
+        config KEYPAD_MULTIPLEX_DOORBELL_KEYNUM
+            int "which keypad number as doorbell"
+            depends on KEYPAD_SUPPORT_MULTIPLEX_DOORBELL
+            range 0 11
+            default 11
+            ---help---
+            config keypad number used to doorbell
+            0~9: KEY0~KEY9
+            10:  KEY "*"
+            11:  KEY "#"
+
+        config VIRTUAL_PWD_MAX_VIRTUAL_KEY_NUM
+            int "virtual pwd maximum length"
+            range 0 32
+            default 16
+            ---help---
+            Virtual password max length, any lenth virtual password + real password + max length virtual password
+
+        config SUPPORT_ALGORITHM_PWD
+            bool "support algorithm password"
+            default y
+
+          if (SUPPORT_ALGORITHM_PWD && configUSE_BLE_MODULE)
+            config configUSE_OFFLINE_PWD
+                bool "support offline password"
+                default y
+
+            config configUSE_DYNAMIC_PWD
+                bool "support dynamic password"
+                default y
+
+            config DYNAMIC_PWD_PER_WINDOW_USED_NUMS
+                int "dynamic pwd used nums within valid window"
+                depends on configUSE_DYNAMIC_PWD
+                range 0 1
+                default 0
+                ---help---
+                the number of times the dynamic password can be used within the valid time window.
+                0: unlimited
+                1: limited ones
+        endif
+
+        config KEYPAD_WAKEUP_INDEPENDENT
+            bool "keypad wakeup independent(whether used as input password)"
+            default y
+            ---help---
+            whether you need to wake up the touch keyboard before entering the password or you can start entering the password directly
+            y: need, menas wakeup key is not used as an input password
+            n: need not, menas wakeup key also used as an input password
+
+        config KEYPAD_SUPPORT_LONG_PRESS
+            bool "keypad support long press"
+            default n
+
+        config KEYPAD_TOUCH_AUTO_SLEEP_PEROID
+            int "keypad auto sleep period"
+            range 4000 10000
+            default 6000
+            ---help---
+            how long does the keypad automatic enter sleep mode when there is no operation
+
+        choice
+            prompt "keypad sleep policy"
+            default KEYPAD_SLEEP_POLICY_CONTINUE_INPUT_CANCEL
+
+            config KEYPAD_SLEEP_POLICY_CONTINUE_INPUT_CANCEL
+                bool "continue press cancel key twice"
+
+            config KEYPAD_SLEEP_POLICY_AUTH_FAILED
+                bool "auth failed"
+
+            config KEYPAD_SLEEP_POLICY_CONTINUE_INPUT_AND_AUTH_FAILED
+                bool "all of the above"
+
+            config KEYPAD_SLEEP_POLICY_NONE
+                bool "none of the above"
+        endchoice
+
+    endif
+endmenu
+
+

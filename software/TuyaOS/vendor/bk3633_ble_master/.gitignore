@@ -1,0 +1,5 @@
+#tuyaos/utilities/*.c
+toolchain/software/__pycache__
+
+#  BinConvert.exe
+!BinConvert.exe

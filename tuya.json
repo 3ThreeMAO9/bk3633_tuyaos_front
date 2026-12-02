@@ -1,0 +1,39 @@
+{
+    "SDKType": "1",
+    "bv": "40.00",
+    "chipInfoList": [
+        "wireless SoC/Beken/Bluetooth/BK3633QN48_M"
+    ],
+    "feature": "https://images.tuyacn.com/smart/sdk/51f6bdbf48fb79b03a954a365557d8d35f137615.json",
+    "offShelfReasonCN": "",
+    "offShelfReasonEN": "",
+    "sdkDescCN": "TuyaOS BLE SDK V3.12.3 For BK3633_M",
+    "sdkDescEN": "TuyaOS BLE SDK V3.12.3 For BK3633_M",
+    "sdkId": 263007,
+    "sdkName": "tuyaos-subdev-bt-bk3633_ble_master-ble-common",
+    "sdkVerDescCN": "[BK3633蓝牙主从一体的版本]\n1、支持离线解绑通知分类，可区分出离线时移除设备操作是接触绑定还是解绑并清除数据.\n2、优化语音业务相关的下行指令（app分包发送），新增统一的分包接收处理接口.\n3、针对资源受限芯片，优化了部分接口对内存使用策略并提供了关键资源数量的自定义能力.\n4、优化了与不同网关的Beacon Key处理逻辑，增强了设备与生态产品的连接兼容性.\n5、优化产测写oem配置文件功能.\n6、解决了SDK内部加密组件与芯片原厂SDK可能存在的符号冲突问题，保障了编译的灵活性。\n7、优化作为蓝牙主机逻辑，优化扫描和广播逻辑；修复1M flash分区问题，1M FLASH保护问题 ；支持取消请求蓝牙连接，支持tkl_system_get_millisecond接口",
+    "sdkVerDescEN": "[BK3633 Bluetooth Master-Slave Integrated Version]\n1、The SDK now distinguishes between \"unbind\" and \"unbind with data reset\" operations performed offline, enabling more precise user management.\n2、Added a unified interface to process downlink segmented data (e.g., voice service commands), improving reliability for large data transfers.\n3、For resource-constrained chips, we have optimized the memory usage strategy for some interfaces and provided the ability to customize the number of key resources.\n4、Enhanced Beacon Key processing logic ensures more robust connectivity with various ecosystem gateways.\n5、The OEM configuration file writing process during production tests has been optimized for greater reliability.\n6、Resolved potential symbol conflicts between the SDK's encryption components and chip vendor SDKs, ensuring smoother integration.\n7、Optimized the logic as a Bluetooth host, improved scanning and broadcasting logic; fixed 1M Flash partition issues and 1M Flash protection problems; supported canceling Bluetooth connection requests and added support for the tkl_system_get_millisecond interface.",
+    "sdkVersion": "3.13.1",
+    "sdkVersionFileSize": "224856197",
+    "sdkVersionMd5": "f132d57ae82d79949c0ad54b6c8a7808",
+    "sdkVersionOffShelf": false,
+    "tuyaosVersion": "TuyaOS-3.13.0",
+    "typeCode": "EmbeddedPackage-SubDevice:Ble",
+    "typeNameCN": "子设备开发:蓝牙设备开发包",
+    "typeNameEN": "Sub-Device Development:Bluetooth Device Development Kit",
+    "quickStartDemoName": "",
+    "quickStartDemoAddr": "",
+    "typeDemoName": [],
+    "typeDemoAddr": [],
+    "package": {
+        "MainPackage": {
+            "Name": "tuyaos-subdev-bt_3.13.1_bk3633_ble_master_ble-common_0.0.10.tar.gz"
+        },
+        "Packages": [],
+        "CurrentPackage": {
+            "Name": "tuyaos-subdev-bt_3.13.1_bk3633_ble_master_ble-common_0.0.10.tar.gz"
+        }
+    },
+    "sdkVersionId": "547053",
+    "id": 263007
+}

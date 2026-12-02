@@ -1,0 +1,16 @@
+# Ktuya fp conf
+
+menu "tbl_lock_fp config"	
+    config configUSE_FP_MODULE
+        bool "support fp unlock"
+        default y
+        ---help---
+        To support fp unlocking, you also need to add either fp driver
+
+    config FP_ENROLL_TIMEOUT_DURATION
+        int "fp enroll timeout duration (unit:ms)"
+        depends on configUSE_FP_MODULE
+        range 10000 120000
+        default 30000
+endmenu
+

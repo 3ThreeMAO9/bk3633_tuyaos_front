@@ -1,0 +1,24 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2025-07-22T16:20:33+08:00",
+  "id": "tuyaos_ble_lock_xxxxxx_demo_1.0.1",
+  "duration": 0,
+  "title": "涂鸦蓝牙门锁开发者文档",
+  "summary": "tuya ble lock demo",
+  "source": "tuyaos_ble_lock_xxxxxx_demo_1.0.1.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "quickstart",
+    "markdown"
+  ],
+  "tags": [
+    "web"
+  ],
+  "url": "tuyaos_ble_lock_xxxxxx_demo_1.0.1"
+}

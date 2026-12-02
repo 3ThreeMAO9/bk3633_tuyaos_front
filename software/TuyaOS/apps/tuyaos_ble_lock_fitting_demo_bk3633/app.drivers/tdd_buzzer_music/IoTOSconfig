@@ -1,0 +1,18 @@
+# tdd_voice_fr801x conf
+
+menu "tdd_buzzer_music config"
+    config configUSE_BUZZER_DRIVER
+        bool "config voice diver use buzzer[passive]"
+        default n
+
+    if (configUSE_BUZZER_DRIVER)
+        config DRIVER_MUSIC_TONALITY_TYPE
+            int "config buzzer tonality"
+            range 0 5
+            default 2
+            ---help---
+            0: bass tonality c, 1: bass tonality d, 2: middle tonality c, 3: middle tonality d, 4: treble tonality c, 5: treble tonality d
+    endif
+endmenu
+
+

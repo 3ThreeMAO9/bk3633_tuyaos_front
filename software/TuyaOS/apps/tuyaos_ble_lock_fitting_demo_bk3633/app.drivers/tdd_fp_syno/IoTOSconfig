@@ -1,0 +1,20 @@
+# Ktuya comp fp synochip conf
+
+menu "tdd_fp_synochip config"
+    config configUSE_FP_DRIVER
+        bool "config use fp driver"
+        default n
+
+    config TDD_FP_LOG_ENABLE
+        bool "enable fp debug log"
+        depends on (configUSE_FP_DRIVER)
+        default n
+
+    config FP_UART_BAUDRATE
+        int "fp uart baudrate"
+        depends on (configUSE_FP_DRIVER)
+        default 57600
+        ---help---
+        fp uart baudrate
+endmenu
+

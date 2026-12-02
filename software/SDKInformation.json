@@ -1,0 +1,12 @@
+{
+    "OsVersion": "3.13.0",
+    "SDKType": "1",
+    "package": {
+        "MainPackage": {
+            "Name": "tuyaos-subdev-bt_3.13.1_bk3633_ble_master_ble-common_0.0.10.tar.gz"
+        },
+        "Packages": []
+    },
+    "toolchain_pack_url": "https://airtake-public-data-1254153901.cos.ap-shanghai.myqcloud.com/smart/embed/pruduct/bk3633_ble_master_0.0.10.zip",
+    "AblityValue": {}
+}

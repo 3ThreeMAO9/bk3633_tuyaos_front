@@ -1,0 +1,177 @@
+{
+    "vendor": {
+        "sdk": {
+            "system": {
+                "s_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/system/boot_handlers.s",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/system/boot_vectors.s"
+                ],
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/main.c"
+                ]
+            },
+            "app": {
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app_sec.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/app/app_tbs.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app_task.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app_scan.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app_init.c"
+                ]
+            },
+            "plf": {
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/src/rwbt.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/src/rwble.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/src/rwip.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/nvds/src/nvds.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/prf/prf_utils.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/prf/prf.c"
+                ]
+            },
+            "driver": {
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/icu/icu.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/rf/rf_xvr.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/flash/flash.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/gpio/gpio.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/wdt/wdt.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/adc/adc.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/aon_rtc/aon_rtc.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/pwm/pwm.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/uart/uart.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/uart2/uart2.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2c/i2c.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2c/i2c_software_drv.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/spi/spi.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2s/i2s.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/intc/intc.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/dma/dma.c"
+                    
+                ]
+            },
+            "profiles": {
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/src/tbs.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/src/tbs_task.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/sdp/src/sdp_service.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/sdp/src/sdp_service_task.c"
+                ]
+            },
+            "config": {
+                "h_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config/rwapp_config.h",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config/user_config.h",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config/rwip_config.h",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config/rwprf_config.h"
+                ]
+            },
+            "include": {
+                "h_dir": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/ll/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/ll/import/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/ll/src",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/bt/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/bt/import/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/bt/src",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/em/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/hci/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/sch/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/sch/import",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/aes/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/common/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/dbg/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/ecc_p256/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/h4tl/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/ke/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/nvds/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/import/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/import/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/arch",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/arch/boot/rvds",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/arch/compiler/rvds",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/arch/ll/rvds",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/driver",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/prf",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/header",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/header/header_file",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/inc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gap/gapc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gap/gapm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/attc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/attm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/atts",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/gattc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/gattm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/l2c/l2cc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/l2c/l2cm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/app/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/dis/diss/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/FEE0/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/bas/bass/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/FCC0_128/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/ancs/ancsc/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/oad/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/ancs/ancsc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/FTMP/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/FTMP/util",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/sdp/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/flash",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/led",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/syscntl",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/timer",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/uart",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/uart2",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/rf",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/gpio",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/spi",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/icu",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/wdt",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/adc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/intc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/dma",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2s",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/device/lcd",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/pwm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/aon_rtc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/app"
+                ]
+            }
+        }
+    },
+    "tool": {
+        "keil45": {
+            "toolchain": {
+                "bin_path": "$PROJECT_ROOT/vendor/bk3633_ble_master/toolchain/templates/keil"
+            },
+            "cmd": {
+                "log_file": "Objects/Demo.build_log.htm",
+                "scatter_file": {
+                    "path": "",
+                    "auto_adjust": "0"
+                }
+            },
+            "output": {
+                "UG": "output/app/tuyaos_demo_ble_peripheral_oad.bin",
+                "UA": "output/app/tuyaos_demo_ble_peripheral_merge_crc.bin",
+                "QIO": "output/app/tuyaos_demo_ble_peripheral_merge_crc.bin",
+                "PROD": "output/app/tuyaos_demo_ble_peripheral_merge_crc.bin"
+            },
+            "flash": {
+                "bin_path": "",
+                "flash_user_cmd": "",
+                "flash_all_cmd": ""
+            }
+        }
+    }
+}
+

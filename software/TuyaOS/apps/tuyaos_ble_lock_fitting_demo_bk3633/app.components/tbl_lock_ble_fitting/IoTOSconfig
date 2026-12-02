@@ -1,0 +1,15 @@
+# Ktuya fp conf
+
+menu "tbl_lock_ble_fitting config"	
+    choice 
+        prompt "fitting scheme type select"
+        default FITTING_SCHEME_AS_FITTING
+
+        config FITTING_SCHEME_AS_FITTING
+            bool "fitting" 
+
+        config FITTING_SCHEME_AS_KEYPAD
+            bool "keypad"
+    endchoice
+endmenu
+

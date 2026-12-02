@@ -1,0 +1,42 @@
+# Ktuya comp nfc ws1850s conf
+
+menu "tdd_nfc_ws1850s config"
+    config configUSE_NFC_DRIVER
+        bool "config use nfc driver"
+        default n
+
+    if (configUSE_NFC_DRIVER)
+        choice 
+            prompt "nfc control channel:"
+            default configUSE_I2C_CHANNEL
+
+            config configUSE_I2C_CHANNEL
+                bool "i2c" 
+
+            config configUSE_SPI_CHANNEL
+                bool "spi"    
+        endchoice
+
+        choice
+            prompt "nfc card detection mode:"
+            default NFC_DETECTION_MODE_LPCD
+
+            config NFC_DETECTION_MODE_LPCD
+                bool "lpcd" 
+
+            config NFC_DETECTION_MODE_PERIOD_SCAN
+                bool "scan"
+
+            config NFC_DETECTION_MODE_COMPOSITE
+                bool "composite scan"
+        endchoice
+
+        config LPCD_SENSITIVITY
+            int "lpcd sensitivity"
+            range 0 15
+            default 5
+            ---help---
+            lpcd sensitivity, 0: max, 15: min
+    endif
+endmenu
+

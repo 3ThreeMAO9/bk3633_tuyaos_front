@@ -1,0 +1,715 @@
+{
+    "output": {
+        "project_path": "D:/BK3633QN48_M_TuyaOS-3.13.0/software/TuyaOS",
+        "path": "_output",
+        "kind": "apps",
+        "vendor": "bk3633_ble_master",
+        "fw": {
+            "name": "tuyaos_ble_lock_fitting_demo_bk3633",
+            "ver": "1.0.0"
+        },
+        "sdk": {
+            "libs": []
+        }
+    },
+    "app": {
+        "c_files": [
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/custom_app_button_sensor.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/custom_app_dps_parse.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/custom_app_dps_report.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/custom_app_lighting_mgr.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/custom_app_product_test.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/custom_app_pwd_quick_function.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/custom_app_sleep_mgr.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/custom_app_smartlock_interactive.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/tuya_ble_protocol_callback.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/tuya_sdk_callback.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/src/tuya_smartlock_system_init.c",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/board_config.h"
+        ],
+        "h_dir": [
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/include",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633"
+        ]
+    },
+    "app_libs": {
+        "c_files": [],
+        "h_dir": [
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/include/components/tbl_ble_central/include",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/include/components/tbl_lock_pwd_secure/include",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/include/components/tbs_algorithm_fpe/include"
+        ],
+        "l_files": [
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/src/libtbl_ble_central.lib",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/src/libtbl_lock_pwd_secure.lib",
+            "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/src/libtbs_algorithm_fpe.lib"
+        ]
+    },
+    "application_components": {
+        "tbl_lock_basic_framework": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_button_sensor.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_comm.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_dp_parse.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_dp_report.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_ekeys_locking_mgr_independent.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_ekeys_mgr.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_interactive.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_main.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_operate_lock.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_record_mgr.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_settings.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_storage.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_timer.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/src/tbl_lock_vbat.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_basic_framework/include"
+            ]
+        },
+        "tbl_lock_ble_fitting": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_ble_fitting/src/tbl_lock_fitting_blec_app.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_ble_fitting/src/tbl_lock_fitting_storage.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_ble_fitting/src/tbl_lock_keypad_dp_parse.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_ble_fitting/include"
+            ]
+        },
+        "tbl_lock_bm_face_palm": {
+            "c_files": [
+                ""
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_bm_face_palm/include"
+            ]
+        },
+        "tbl_lock_bm_iris": {
+            "c_files": [
+                ""
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_bm_iris/include"
+            ]
+        },
+        "tbl_lock_fp": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_fp/src/tbl_lock_fp.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_fp/include"
+            ]
+        },
+        "tbl_lock_nfc": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_nfc/src/tbl_lock_nfc.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_nfc/include"
+            ]
+        },
+        "tbl_lock_pwd": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_pwd/src/tbl_lock_pwd_basic.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_pwd/src/tbl_lock_pwd_local_add.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_pwd/src/tbl_lock_pwd_menu.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbl_lock_pwd/include"
+            ]
+        },
+        "tbs_number_base_conversion": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbs_number_base_conversion/src/tbs_number_base_conversion.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbs_number_base_conversion/include"
+            ]
+        },
+        "tbs_storage_env": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbs_storage_env/src/tbs_storage_env.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tbs_storage_env/include"
+            ]
+        },
+        "tdl_lock_port": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tdl_lock_port/src/tdl_lock_port_core.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tdl_lock_port/src/tdl_lock_port_lpm.c",
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tdl_lock_port/src/tdl_lock_port_pdl.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tdl_lock_port/include"
+            ]
+        },
+        "tfm_lock_peripheral_simulator": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tfm_lock_peripheral_simulator/src/tfm_lock_peripheral_simulator.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.components/tfm_lock_peripheral_simulator/include"
+            ]
+        }
+    },
+    "application_drivers": {
+        "tdd_battery_measure": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.drivers/tdd_battery_measure/src/tdd_battery_measure.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.drivers/tdd_battery_measure/include"
+            ]
+        },
+        "tdd_button_sensor": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.drivers/tdd_button_sensor/src/tdd_button_sensor.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.drivers/tdd_button_sensor/include"
+            ]
+        },
+        "tdd_lighting_gpio": {
+            "c_files": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.drivers/tdd_lighting_gpio/src/tdd_lighting_gpio.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/apps/tuyaos_ble_lock_fitting_demo_bk3633/app.drivers/tdd_lighting_gpio/include"
+            ]
+        }
+    },
+    "libs": {
+        "c_files": [],
+        "h_dir": [],
+        "l_files": [
+            "$PROJECT_ROOT/libs/libtal_algorithm_fpe.lib",
+            "$PROJECT_ROOT/libs/libtal_ble_algorithm_pwd.lib",
+            "$PROJECT_ROOT/libs/libtal_ble_beacon_remoter.lib",
+            "$PROJECT_ROOT/libs/libtal_ble_group.lib",
+            "$PROJECT_ROOT/libs/libtal_ble_mbedtls.lib",
+            "$PROJECT_ROOT/libs/libtal_ble_secure.lib",
+            "$PROJECT_ROOT/libs/libtal_xxtea.lib"
+        ]
+    },
+    "components": {
+        "app_tuya_driver": {
+            "c_files": [
+                "$PROJECT_ROOT/components/app_tuya_driver/src/tal_adc.c",
+                "$PROJECT_ROOT/components/app_tuya_driver/src/tal_gpio.c",
+                "$PROJECT_ROOT/components/app_tuya_driver/src/tal_i2c.c",
+                "$PROJECT_ROOT/components/app_tuya_driver/src/tal_pwm.c",
+                "$PROJECT_ROOT/components/app_tuya_driver/src/tal_spi.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/app_tuya_driver/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_app_passthrough": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_app_passthrough/src/tal_ble_app_passthrough.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_app_passthrough/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_attach_ota": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_attach_ota/src/tuya_ble_attach_ota.c",
+                "$PROJECT_ROOT/components/tal_ble_attach_ota/src/tuya_ble_attach_ota_port.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_attach_ota/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_beacon": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_beacon/src/tal_ble_beacon.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_beacon/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_bulkdata": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_bulkdata/src/tuya_ble_bulkdata.c",
+                "$PROJECT_ROOT/components/tal_ble_bulkdata/src/tuya_ble_bulkdata_demo.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_bulkdata/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_file": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_file/src/tal_ble_file.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_file/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_iot_channel": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_iot_channel/src/tuya_ble_iot_channel.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_iot_channel/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_ota": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_ota/src/tuya_ble_ota.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_ota/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_product_test": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_product_test/src/tal_gpio_test.c",
+                "$PROJECT_ROOT/components/tal_ble_product_test/src/tuya_ble_product_test.c",
+                "$PROJECT_ROOT/components/tal_ble_product_test/src/tuya_ble_product_test_over_air.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_product_test/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_protocol": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_api.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_data_handler.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_event.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_event_handler.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_feature_accessory.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_gatt_send_queue.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_main.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_mem.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_mutli_tsf_protocol.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_port.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_queue.c",
+                "$PROJECT_ROOT/components/tal_ble_protocol/src/tuya_ble_storage.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_protocol/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_scene": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_scene/src/tuya_ble_scene.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_scene/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_uart_common": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_uart_common/src/tuya_ble_uart_common.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_uart_common/include"
+            ],
+            "l_files": []
+        },
+        "tal_ble_weather": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_ble_weather/src/tuya_ble_weather.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_ble_weather/include"
+            ],
+            "l_files": []
+        },
+        "tal_bluetooth": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_bluetooth/src/tal_bluetooth.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_bluetooth/include"
+            ],
+            "l_files": []
+        },
+        "tal_driver": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_driver/src/tal_flash.c",
+                "$PROJECT_ROOT/components/tal_driver/src/tal_rtc.c",
+                "$PROJECT_ROOT/components/tal_driver/src/tal_uart.c",
+                "$PROJECT_ROOT/components/tal_driver/src/tal_watchdog.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_driver/include"
+            ],
+            "l_files": []
+        },
+        "tal_feature_ext_module": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_feature_ext_module/src/tal_ble_x_demo.c",
+                "$PROJECT_ROOT/components/tal_feature_ext_module/src/tal_feature_ext_module.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_feature_ext_module/include"
+            ],
+            "l_files": []
+        },
+        "tal_key": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_key/src/tal_key.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_key/include"
+            ],
+            "l_files": []
+        },
+        "tal_local_timer": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_local_timer/src/tal_local_timer.c",
+                "$PROJECT_ROOT/components/tal_local_timer/src/tal_local_timer_storage.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_local_timer/include"
+            ],
+            "l_files": []
+        },
+        "tal_oled": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_oled/src/tal_oled.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_oled/include"
+            ],
+            "l_files": []
+        },
+        "tal_repeater": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_repeater/src/tal_repeater.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_repeater/include"
+            ],
+            "l_files": []
+        },
+        "tal_sdk_test": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_sdk_test/src/tal_sdk_test.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_sdk_test/include"
+            ],
+            "l_files": []
+        },
+        "tal_system": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_system/src/tal_log.c",
+                "$PROJECT_ROOT/components/tal_system/src/tal_memory.c",
+                "$PROJECT_ROOT/components/tal_system/src/tal_ota.c",
+                "$PROJECT_ROOT/components/tal_system/src/tal_sleep.c",
+                "$PROJECT_ROOT/components/tal_system/src/tal_sw_timer.c",
+                "$PROJECT_ROOT/components/tal_system/src/tal_system.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_system/include"
+            ],
+            "l_files": []
+        },
+        "tal_utc": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_utc/src/tal_utc.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_utc/include"
+            ],
+            "l_files": []
+        },
+        "tal_util": {
+            "c_files": [
+                "$PROJECT_ROOT/components/tal_util/src/tal_util.c"
+            ],
+            "h_dir": [
+                "$PROJECT_ROOT/components/tal_util/include"
+            ],
+            "l_files": []
+        }
+    },
+    "include": {
+        "c_files": [],
+        "h_dir": [
+            "$PROJECT_ROOT/include/base/include",
+            "$PROJECT_ROOT/include/components/tal_algorithm_fpe/include",
+            "$PROJECT_ROOT/include/components/tal_ble_algorithm_pwd/include",
+            "$PROJECT_ROOT/include/components/tal_ble_beacon_remoter/include",
+            "$PROJECT_ROOT/include/components/tal_ble_group/include",
+            "$PROJECT_ROOT/include/components/tal_ble_lightweight_mbedtls/include",
+            "$PROJECT_ROOT/include/components/tal_ble_mbedtls/include",
+            "$PROJECT_ROOT/include/components/tal_ble_secure/include",
+            "$PROJECT_ROOT/include/components/tal_xxtea/include",
+            "$PROJECT_ROOT/include/vendor/adapter/adc/include",
+            "$PROJECT_ROOT/include/vendor/adapter/bluetooth/include",
+            "$PROJECT_ROOT/include/vendor/adapter/flash/include",
+            "$PROJECT_ROOT/include/vendor/adapter/gpio/include",
+            "$PROJECT_ROOT/include/vendor/adapter/hci/include",
+            "$PROJECT_ROOT/include/vendor/adapter/i2c/include",
+            "$PROJECT_ROOT/include/vendor/adapter/init/include",
+            "$PROJECT_ROOT/include/vendor/adapter/pwm/include",
+            "$PROJECT_ROOT/include/vendor/adapter/rtc/include",
+            "$PROJECT_ROOT/include/vendor/adapter/security/include",
+            "$PROJECT_ROOT/include/vendor/adapter/spi/include",
+            "$PROJECT_ROOT/include/vendor/adapter/system/include",
+            "$PROJECT_ROOT/include/vendor/adapter/timer/include",
+            "$PROJECT_ROOT/include/vendor/adapter/uart/include",
+            "$PROJECT_ROOT/include/vendor/adapter/utilities/include",
+            "$PROJECT_ROOT/include/vendor/adapter/wakeup/include",
+            "$PROJECT_ROOT/include/vendor/adapter/watchdog/include",
+            "$PROJECT_ROOT/include/vendor/adapter/wired/include"
+        ],
+        "l_files": []
+    },
+    "adapter": {
+        "c_files": [],
+        "h_dir": [],
+        "l_files": []
+    },
+    "tkl": {
+        "drivers": {
+            "c_files": [
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/drivers/tkl_adc.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/drivers/tkl_flash.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/drivers/tkl_gpio.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/drivers/tkl_i2c.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/drivers/tkl_pwm.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/drivers/tkl_rtc.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/drivers/tkl_spi.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/drivers/tkl_uart.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/drivers/tkl_watchdog.c"
+            ],
+            "h_dir": [],
+            "l_files": []
+        },
+        "system": {
+            "c_files": [
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/system/tkl_memory.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/system/tkl_ota.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/system/tkl_sleep.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/system/tkl_system.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/system/tkl_wakeup.c"
+            ],
+            "h_dir": [],
+            "l_files": []
+        },
+        "utilities": {
+            "c_files": [
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/utilities/tuya_list.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/utilities/tuya_mem_heap.c",
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/utilities/tuya_queue.c"
+            ],
+            "h_dir": [],
+            "l_files": []
+        },
+        "bluetooth": {
+            "c_files": [
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/bluetooth/tkl_bluetooth.c"
+            ],
+            "h_dir": [],
+            "l_files": []
+        },
+        "security": {
+            "c_files": [],
+            "h_dir": [],
+            "l_files": []
+        },
+        "include": {
+            "c_files": [],
+            "h_dir": [
+                "$PROJECT_ROOT/vendor/bk3633_ble_master/tuyaos/include"
+            ],
+            "l_files": []
+        },
+        "zigbee": {
+            "c_files": [],
+            "h_dir": [],
+            "l_files": []
+        }
+    },
+    "vendor": {
+        "sdk": {
+            "system": {
+                "s_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/system/boot_handlers.s",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/system/boot_vectors.s"
+                ],
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/main.c"
+                ]
+            },
+            "app": {
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app_sec.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/app/app_tbs.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app_task.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app_scan.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/src/app_init.c"
+                ]
+            },
+            "plf": {
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/src/rwbt.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/src/rwble.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/src/rwip.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/nvds/src/nvds.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/prf/prf_utils.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/prf/prf.c"
+                ]
+            },
+            "driver": {
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/icu/icu.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/rf/rf_xvr.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/flash/flash.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/gpio/gpio.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/wdt/wdt.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/adc/adc.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/aon_rtc/aon_rtc.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/pwm/pwm.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/uart/uart.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/uart2/uart2.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2c/i2c.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2c/i2c_software_drv.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/spi/spi.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2s/i2s.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/intc/intc.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/dma/dma.c"
+                ]
+            },
+            "profiles": {
+                "c_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/src/tbs.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/src/tbs_task.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/sdp/src/sdp_service.c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/sdp/src/sdp_service_task.c"
+                ]
+            },
+            "config": {
+                "h_files": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config/rwapp_config.h",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config/user_config.h",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config/rwip_config.h",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config/rwprf_config.h"
+                ]
+            },
+            "include": {
+                "h_dir": [
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/ll/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/ll/import/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/ll/src",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/bt/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/bt/import/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/bt/src",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/em/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/hci/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/sch/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/sch/import",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/aes/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/common/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/dbg/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/ecc_p256/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/h4tl/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/modules/ke/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/nvds/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/rwip/import/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/import/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/arch",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/arch/boot/rvds",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/arch/compiler/rvds",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/arch/ll/rvds",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/refip/src/driver",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/plf/prf",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/header",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/header/header_file",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/inc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gap/gapc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gap/gapm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/attc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/attm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/atts",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/gattc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/gatt/gattm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/l2c/l2cc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/ip/ble/hl/src/l2c/l2cm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/app/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/dis/diss/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/FEE0/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/bas/bass/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/FCC0_128/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/ancs/ancsc/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/oad/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/ancs/ancsc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/FTMP/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/FTMP/util",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/profiles/sdp/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/flash",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/led",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/reg",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/syscntl",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/timer",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/uart",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/uart2",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/rf",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/gpio",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/spi",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/icu",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/wdt",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/adc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/intc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/dma",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2c",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/i2s",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/device/lcd",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/pwm",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/BK3633_DesignKit_V06_2512/SDK/src/driver/aon_rtc",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/config",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/app/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/api",
+                    "$PROJECT_ROOT/vendor/bk3633_ble_master/sdk/port/tbs_service/app"
+                ]
+            }
+        }
+    },
+    "tool": {
+        "keil45": {
+            "toolchain": {
+                "bin_path": "$PROJECT_ROOT/vendor/bk3633_ble_master/toolchain/templates/keil"
+            },
+            "cmd": {
+                "log_file": "Objects/Demo.build_log.htm",
+                "scatter_file": {
+                    "path": "",
+                    "auto_adjust": "0"
+                }
+            },
+            "output": {
+                "UG": "output/app/tuyaos_demo_ble_peripheral_oad.bin",
+                "UA": "output/app/tuyaos_demo_ble_peripheral_merge_crc.bin",
+                "QIO": "output/app/tuyaos_demo_ble_peripheral_merge_crc.bin",
+                "PROD": "output/app/tuyaos_demo_ble_peripheral_merge_crc.bin"
+            },
+            "flash": {
+                "bin_path": "",
+                "flash_user_cmd": "",
+                "flash_all_cmd": ""
+            }
+        }
+    }
+}

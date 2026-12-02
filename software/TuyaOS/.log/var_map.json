@@ -1,0 +1,14 @@
+{
+    "$OUTPUT": ".log",
+    "$O_FILES": "",
+    "$L_FILES": "../apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/src/libtbl_ble_central.lib ../apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/src/libtbl_lock_pwd_secure.lib ../apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/src/libtbs_algorithm_fpe.lib ../libs/libtal_algorithm_fpe.lib ../libs/libtal_ble_algorithm_pwd.lib ../libs/libtal_ble_beacon_remoter.lib ../libs/libtal_ble_group.lib ../libs/libtal_ble_mbedtls.lib ../libs/libtal_ble_secure.lib ../libs/libtal_xxtea.lib",
+    "$LIB_DIRS": " -L../apps/tuyaos_ble_lock_fitting_demo_bk3633/app.libs/src -L../libs",
+    "$LIBS": " -ltbl_ble_central -ltbl_lock_pwd_secure -ltbs_algorithm_fpe -ltal_algorithm_fpe -ltal_ble_algorithm_pwd -ltal_ble_beacon_remoter -ltal_ble_group -ltal_ble_mbedtls -ltal_ble_secure -ltal_xxtea",
+    "$MAP": ".log/output.map",
+    "$ELF": ".log/output.elf",
+    "$LST": ".log/output.lst",
+    "$PYTHON": "C:\\Python39\\python.exe",
+    "$KEIL_PATH": "",
+    "$UA": "_output/tuyaos_ble_lock_fitting_demo_bk3633_UA_1.0.0.bin",
+    "$PROD": "_output/tuyaos_ble_lock_fitting_demo_bk3633_PROD_1.0.0.bin"
+}

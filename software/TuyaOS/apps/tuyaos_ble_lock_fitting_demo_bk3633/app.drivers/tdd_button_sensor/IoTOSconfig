@@ -1,0 +1,17 @@
+# Ktuya comp button sensor conf
+
+menu "tdd_button_sensor config"
+    config configUSE_BUTTON_SENSOR_DRIVER
+        bool "config use button sensor driver"
+        default n
+
+    config BUTTON_SENSOR_COUNTS
+        int "button sensor counts"
+        depends on (configUSE_BUTTON_SENSOR_DRIVER)
+        range 0 8
+        default 1
+        ---help---
+        button sensor counts
+endmenu
+
+

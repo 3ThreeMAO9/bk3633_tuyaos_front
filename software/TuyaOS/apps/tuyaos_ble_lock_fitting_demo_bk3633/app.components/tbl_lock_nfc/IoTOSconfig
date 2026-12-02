@@ -1,0 +1,16 @@
+# Ktuya nfc conf
+
+menu "tbl_lock_nfc config"	
+    config configUSE_NFC_MODULE
+        bool "support nfc unlock"
+        default y
+        ---help---
+        To support nfc unlocking, you also need to add either nfc driver
+
+    config NFC_BINDING_TIMEOUT_DURATION
+        int "nfc binding timeout duration (unit:ms)"
+        depends on configUSE_NFC_MODULE
+        range 10000 120000
+        default 30000
+endmenu
+

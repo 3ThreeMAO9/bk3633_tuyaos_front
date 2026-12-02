@@ -1,0 +1,8 @@
+# Ktuya comp battery measure conf
+
+menu "tdd_battery_measure config"
+    config VBAT_MEASURE_ENABLE
+        bool "support vbat measure"
+        default n
+endmenu
+

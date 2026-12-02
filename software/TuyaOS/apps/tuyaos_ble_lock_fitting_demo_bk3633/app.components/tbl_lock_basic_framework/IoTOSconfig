@@ -1,0 +1,485 @@
+# Ktuya comp idk conf
+
+menu "tbl_lock_basic_framework config"
+    choice
+        prompt "device role type select"
+        default DEV_ROLE_AS_LOCK
+
+        config DEV_ROLE_AS_FITTING
+            bool "fitting"
+
+        config DEV_ROLE_AS_LOCK
+            bool "lock"
+    endchoice
+
+    menu "ekeys config"
+        choice
+            prompt "ekeys allocation policy"
+            default EKEYS_ALLOCATION_POLICY_INDEPENDENT
+
+            config EKEYS_ALLOCATION_POLICY_UNIFIED
+                bool "unified"
+
+            config EKEYS_ALLOCATION_POLICY_INDEPENDENT
+                bool "independent"
+        endchoice
+
+        if (EKEYS_ALLOCATION_POLICY_INDEPENDENT)
+            config EKEYS_FP_CAPACITY
+                int "fp capacity"
+                depends on configUSE_FP_MODULE
+                range 0 200
+                default 50
+                ---help---
+                pwd capacity + fp capacity + nfc capacity cannot exceed 200
+
+            config EKEYS_PWD_CAPACITY
+                int "pwd capacity"
+                depends on configUSE_PWD_MODULE
+                range 0 200
+                default 50
+                ---help---
+                pwd capacity + fp capacity + nfc capacity cannot exceed 200
+
+            config EKEYS_NFC_CAPACITY
+                int "nfc capacity"
+                depends on configUSE_NFC_MODULE
+                range 0 200
+                default 50
+                ---help---
+                pwd capacity + fp capacity + nfc capacity cannot exceed 200
+
+            config EKEYS_FACE_CAPACITY
+                int "face capacity"
+                depends on configUSE_FACE_MODULE
+                range 0 200
+                default 10
+
+            config EKEYS_PALM_VEIN_CAPACITY
+                int "palm vein capacity"
+                depends on configUSE_PALM_VEIN_MODULE
+                range 0 200
+                default 10
+
+            config EKEYS_FINGER_VEIN_CAPACITY
+                int "finger vein capacity"
+                depends on configUSE_FINGER_VEIN_MODULE
+                range 0 200
+                default 10
+
+            config EKEYS_IRIS_CAPACITY
+                int "iris capacity"
+                depends on configUSE_IRIS_MODULE
+                range 0 200
+                default 10
+
+            config EKEYS_PHONEKEY_CAPACITY
+                int "phone key capacity"
+                depends on configUSE_PHONEKEY_MODULE
+                range 0 200
+                default 20
+
+            config EKEYS_USE_INDEPENDENT_COUNT
+                bool "ekeys use independent count"
+                depends on (EKEYS_PWD_CAPACITY || EKEYS_FP_CAPACITY || EKEYS_NFC_CAPACITY || EKEYS_FACE_CAPACITY || EKEYS_PALM_VEIN_CAPACITY || EKEYS_FINGER_VEIN_CAPACITY || EKEYS_IRIS_CAPACITY || EKEYS_PHONEKEY_CAPACITY)
+                default y
+                ---help---
+                each type of ekeys use independent count
+        endif
+
+        if (EKEYS_ALLOCATION_POLICY_UNIFIED)
+            config EKEYS_TOTAL_CAPACITY
+                int "ekeys total capacity"
+                range 10 200
+                default 200
+                ---help---
+                ekeys total capacity cannot exceed 200
+        endif
+
+        choice
+            prompt "ekeys locking policy"
+            default EKEYS_LOCKING_POLICY_INDEPENDENT
+                ---help---
+                <ekeys locking policy> :
+                <unified>: 1_As long as there is one unlocking method locked, the others are also locked
+                <independent>: 2_Each unlocking method is locked independently
+
+            config EKEYS_LOCKING_POLICY_INDEPENDENT
+                bool "independent"
+
+            config EKEYS_LOCKING_POLICY_UNIFIED
+                bool "unified"
+        endchoice
+
+        if (EKEYS_LOCKING_POLICY_INDEPENDENT)
+            config EKEYS_LOCKING_FP_TRIALS_NUMS
+                int "fp trials number"
+                depends on (configUSE_FP_MODULE)
+                range 5 30
+                default 8
+
+            config EKEYS_LOCKING_PWD_TRIALS_NUMS
+                int "pwd trials number"
+                depends on (configUSE_PWD_MODULE)
+                range 5 30
+                default 5
+
+            config EKEYS_LOCKING_NFC_TRIALS_NUMS
+                int "nfc trials number"
+                depends on (configUSE_NFC_MODULE)
+                range 5 30
+                default 5
+
+            config EKEYS_LOCKING_BM_TRIALS_NUMS
+                int "bm trials number[face/ palm vein/ finger vein/ iris]"
+                depends on (configUSE_FACE_MODULE || configUSE_PALM_VEIN_MODULE || configUSE_FINGER_VEIN_MODULE || configUSE_IRIS_MODULE)
+                range 5 30
+                default 5
+        endif
+
+        if (EKEYS_LOCKING_POLICY_UNIFIED)
+            config EKEYS_LOCKING_TOTAL_TRIALS_NUMS
+                int "ekeys total trials number"
+                range 5 30
+                default 8
+        endif
+
+        config EKEYS_LOCKING_DURATION
+            int "locking duration, unit: minute"
+            range 1 30
+            default 3
+
+        config configEKEYS_SUSPEND_WHEN_ALREADY_UNLOCK
+            bool "ekeys suspend when already unlock"
+            depends on (DEV_ROLE_AS_LOCK)
+            default y
+            ---help---
+            ekeys suspend, you can not input any ekeys when already unlock
+    endmenu
+
+    menu "reset factory config"
+        config RESET_FACTORY_AUTH_ADMIN_EKEYS
+            bool "reset factory need admin ekeys auth"
+            default n
+
+        if (RESET_FACTORY_AUTH_ADMIN_EKEYS = n)
+            comment "If do not select to verify any ekey, the factory Settings "
+            comment "will be restored directly when operation is triggered"
+        endif
+
+        if (RESET_FACTORY_AUTH_ADMIN_EKEYS)
+            config RESET_FACTORY_AUTH_ADMIN_TYPE_PWD
+                bool "reset factory auth admin pwd"
+                default y
+
+            config RESET_FACTORY_AUTH_ADMIN_TYPE_NFC
+                bool "reset factory auth admin nfc"
+                default y
+
+            config RESET_FACTORY_AUTH_ADMIN_TYPE_FP
+                bool "reset factory auth admin fp"
+                default y
+
+            config RESET_FACTORY_AUTH_ADMIN_TYPE_BM
+                bool "reset factory auth admin bm"
+                depends on (configUSE_FACE_MODULE || configUSE_PALM_VEIN_MODULE || configUSE_FINGER_VEIN_MODULE || configUSE_IRIS_MODULE)
+                default y
+
+            config LOCAL_RESET_FACTORY_TIMEOUT_PERIOD
+                int "local reset factory timeout period"
+                depends on (RESET_FACTORY_AUTH_ADMIN_TYPE_PWD || RESET_FACTORY_AUTH_ADMIN_TYPE_NFC ||RESET_FACTORY_AUTH_ADMIN_TYPE_FP || RESET_FACTORY_AUTH_ADMIN_TYPE_BM)
+                range 20000 60000
+                default 30000
+                ---help---
+                timeout period waiting to auth admin ekeys if no any operations
+
+            config LOCAL_RESET_FACTORY_ADMIN_AUTH_RETRY_ERRS
+                int "local reset factory admin auth retry errs"
+                depends on (RESET_FACTORY_AUTH_ADMIN_TYPE_PWD || RESET_FACTORY_AUTH_ADMIN_TYPE_NFC ||RESET_FACTORY_AUTH_ADMIN_TYPE_FP || RESET_FACTORY_AUTH_ADMIN_TYPE_BM)
+                range 3 10
+                default 5
+                ---help---
+                the maximum number of incorrect ekeys entries allowed while reset factory mode
+        endif
+    endmenu
+
+    menu "General function config"
+        if DEV_ROLE_AS_LOCK
+            config configSUPPORT_GUARD_MODE
+                bool "support guard mode"
+                default n
+                ---help---
+                guard mode: an alarm is occured when the lock is unlocked from indoor location
+
+            config configSUPPORT_CLOSE_AUTOMATIC_LOCK
+                bool "support close automatic lock(select DP33)"
+                default y
+
+            if configSUPPORT_CLOSE_AUTOMATIC_LOCK
+                menu "automatic lock param config"
+                    config RESTORE_AUTOMATIC_LOCK_WHEN_CLOSE_LOCK
+                        bool "restore to automatic lock mode when close lock"
+                        default n
+                        ---help---
+                        when operate close the doorlock, will restore/open automatic lock mode
+
+                    config FACTORY_MODE_DEFAULT_AUTOMATIC_LOCK
+                        bool "factory mode default turn on automatic lock"
+                        default y
+                        ---help---
+                        factory mode default turn on automatic lock mode
+
+                    # When automatic locking is turned off, which unlocking methods can be configured to manually lock
+                    config WHEN_CLOSE_AUTOMATIC_LOCK_CAN_MANUAL_CLOSE_LOCK_TYPE_PWD
+                        bool "pwd could manual close lock(when close automatic lock)"
+                        default y
+
+                    config WHEN_CLOSE_AUTOMATIC_LOCK_CAN_MANUAL_CLOSE_LOCK_TYPE_NFC
+                        bool "nfc could manual close lock(when close automatic lock)"
+                        default n
+
+                    config WHEN_CLOSE_AUTOMATIC_LOCK_CAN_MANUAL_CLOSE_LOCK_TYPE_FP
+                        bool "fp could manual close lock(when close automatic lock)"
+                        default n
+
+                    config WHEN_CLOSE_AUTOMATIC_LOCK_CAN_MANUAL_CLOSE_LOCK_TYPE_BM
+                        bool "bm could manual close lock(when close automatic lock)"
+                        depends on (configUSE_FACE_MODULE || configUSE_PALM_VEIN_MODULE || configUSE_FINGER_VEIN_MODULE || configUSE_IRIS_MODULE)
+                        default n
+
+                    choice
+                        prompt "manual lock key select, when automatic lock is disable"
+                        depends on WHEN_CLOSE_AUTOMATIC_LOCK_CAN_MANUAL_CLOSE_LOCK_TYPE_PWD
+                        default MANUAL_LOCKED_KEYNUM_ANY
+
+                        config MANUAL_LOCKED_KEYNUM_ANY
+                            bool "any key"
+
+                        config MANUAL_LOCKED_KEYNUM_0
+                            bool "key_0"
+
+                        config MANUAL_LOCKED_KEYNUM_10
+                            bool "key_*"
+
+                        config MANUAL_LOCKED_KEYNUM_11
+                            bool "key_#"
+
+                        config MANUAL_LOCKED_KEYNUM_14
+                            bool "close lock key"
+                            ---help---
+                            specified close lock key, the key value is 14
+                    endchoice
+                endmenu
+            endif
+
+            config configSUPPORT_ELECT_ANTILOCK
+                bool "support electronic anti lock-indoor"
+                default y
+
+            if (configSUPPORT_ELECT_ANTILOCK)
+                menu "electronic anti lock config"
+                    choice
+                        prompt "elec_anti_lock_limit_range"
+                        default ELECT_ANTILOCK_RESTRICTS_LOCAL_REGULAR_USER
+
+                        config ELECT_ANTILOCK_RESTRICTS_LOCAL_REGULAR_USER
+                            bool "local regular user"
+
+                        config ELECT_ANTILOCK_RESTRICTS_ALL_REGULAR_USER
+                            bool "all regular user"
+                            ---help---
+                            "all regular user, include local and remote"
+
+                        config ELECT_ANTILOCK_RESTRICTS_ALL_LOCAL_USER
+                            bool "all local user"
+                            ---help---
+                            "all local user, include regular and admin"
+
+                        config ELECT_ANTILOCK_RESTRICTS_ALL_USER
+                            bool "all user"
+                            ---help---
+                            "all user, whether local or remote, regular or admin"
+
+                    endchoice
+
+                    if (ELECT_ANTILOCK_RESTRICTS_LOCAL_REGULAR_USER || ELECT_ANTILOCK_RESTRICTS_ALL_REGULAR_USER)
+                        config ADMIN_AUTH_AUTO_CLEAR_ELECT_ANTILOCK_MODE
+                            bool "admin auth unlock auto exits anti lock mode"
+                            default n
+                    endif
+                endmenu
+            endif
+
+            config configSUPPORT_MECHANICAL_ANTILOCK
+                bool "support mechanical anti lock-indoor"
+                default n
+                ---help---
+                when enabled, you can not open the lock by any ekeys when indoor mechanical anti lock button is pressed
+        endif
+
+        config configSUPPORT_LANGUAGE_SETTING
+            bool "support language setting"
+            default y
+            ---help---
+            support language setting, such as voice or oled display language
+
+        if (configSUPPORT_LANGUAGE_SETTING)
+            config LANGUAGE_ADJUSTABLE_LEVELS
+                int "language adjustable levels"
+                range 2 8
+                default 2
+
+            config LANGUAGE_DEFAULT_EMUM_LEVEL
+                int "language default enum level"
+                range 0 7
+                default 0
+                ---help---
+                lev0-Chinese, lev1-English, lev2-Japanese, lev3-German, ...
+
+            config RESET_FACTORY_KEEP_LANGUAGE_SETTING
+                bool "keep language setting when reset factory"
+                default y
+        endif
+
+        config configUSE_VOICE_MODULE
+            bool "support voice setting"
+            default y
+            ---help---
+            support voice setting, such as speaker, buzzer
+
+        if (configUSE_VOICE_MODULE)
+            config VOICE_VOLUME_ADJUSTABLE_LEVELS
+                int "volume adjustable levels"
+                range 2 8
+                default 4
+
+            config VOICE_VOLUME_DEFAULT_EMUM_LEVEL
+                int "volume default enum level"
+                range 0 7
+                default 2
+                ---help---
+                lev0-mute, lev1-low, lev2-middle, lev3-high, ...
+        endif
+
+        config configSUPPORT_DOORBELL_CALL
+            bool "support doorbell call"
+            default y
+
+        config BLOCK_REPEAT_DOORBELL_CALL_PERIOD
+                int "block repeat call period [unit:s]"
+                depends on configSUPPORT_DOORBELL_CALL
+                range 2 30
+                default 8
+
+        config TAMPER_ALARM_WITH_PW_CUT_MEMORY
+            default n
+
+        config VBAT_LOWPOWER_STATE_LIMIT_UNLOCKING_TIMES
+            bool "low power limit unlocking times"
+            default n
+
+        config configSUPPORT_STAY_ALARM
+            default n
+
+        config configSUPPORT_REAL_BLE_PARTS
+            bool #"support to storage ble parts record"
+            default y
+
+        config PAIR_NETWORK_LIMIT_ALL_EKEYS_UNUSABLE
+            bool "when into pair network, limit all ekeys unusable"
+            default n
+
+        config FACTORY_MODE_LIMIT_ALL_EKEYS_UNUSABLE
+            bool "factory mode, limit all ekeys unusable"
+            default n
+    endmenu
+
+    menu "General parameter config"
+        if (DEV_ROLE_AS_LOCK)
+            comment  "motor parameter config"
+            config MOTOR_ROTATE_PERIOD
+                int "motor rotate period [unit:ms]"
+                range 50 3000
+                default 300
+
+            config MOTOR_AUTO_REVERSE_PERIOD
+                int "motor auto reverse period [unit:ms]"
+                range 3000 60000
+                default 5000
+
+            config MOTOR_ROTATE_SPEED
+                int "motor rotate speed [pwm duty: 0-100]"
+                range 0 100
+                default 50
+
+            config MOTOR_SUPPORT_JAMMED_DETECT
+                bool "motor support jammed current detect"
+                default n
+
+            config RESET_FACTORY_KEEP_MOTOR_DIRECT_SETTING
+                bool "keep motor direct setting when reset factory"
+                default y
+
+            config MOTOR_DIRECT_CHANGED_NEED_SWITCH_UNLOCK_STATE
+                bool "when motor direct changed, need switch unlock state"
+                default n
+	    endif
+
+        comment  "battery parameter config"
+        choice
+            prompt "battery report mode"
+            default VBAT_MEASURE_REPORT_PERCENTAGE
+
+            config VBAT_MEASURE_REPORT_PERCENTAGE
+                bool "vbat percentage"
+
+            config VBAT_MEASURE_REPORT_STATE
+                bool "vbat state"
+        endchoice
+
+        config VBAT_AUTO_DETERMINE_VOLT_RANGE
+            bool "vbat auto determine voltage range"
+            default n
+            ---help---
+            The device identifies the battery type by voltage and calculates remaining power.
+
+        if (!VBAT_AUTO_DETERMINE_VOLT_RANGE)
+            config VBAT_MIN_POWER_VOLT
+                int "Minimum battery voltage [unit:mV]"
+                default 4800
+
+            config VBAT_MAX_POWER_VOLT
+                int "Maximum battery voltage [unit:mV]"
+                default 6000
+        endif
+
+        config VBAT_LOWPOWER_ALARM_PERCENT
+            int "Low battery alarm threshold [%]"
+            range 1 60
+            default 20
+
+        config VBAT_EMPTYPOWER_ALARM_PERCENT
+            int "empty battery alarm threshold [%]"
+            range 0 50
+            default 10
+
+        config VBAT_MEASURE_AFTER_UNLOCK_PERIOD
+            int "How long after unlocking do vbat measure [unit:ms]"
+            default 8000
+            ---help---
+            Note: Avoid motor running time
+
+        config VBAT_EMPTYPOWER_DISABLE_INTERACTIVE
+            bool "vbat empty power modde disable interactive"
+            default y
+
+        config SUPPORT_VBAT_REPLACE_RECORD_REPORT
+            bool "support vbat replace record"
+            default n
+
+        config SUPPORT_ADJUST_MOTOR_SPEED_BY_VBAT
+            bool "support adjust motor speed according to battery"
+            depends on (DEV_ROLE_AS_LOCK)
+            default n
+    endmenu
+endmenu

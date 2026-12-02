@@ -1,0 +1,20 @@
+# Ktuya comp env conf
+
+menu "tbs_storage_env config"	
+    choice
+        prompt "env storage at"
+        default TBS_ENV_STORAGE_INTERNAL_FLASH
+            ---help---
+            <ekeys locking policy> :
+            <unified>: 1_As long as there is one unlocking method locked, the others are also locked
+            <independent>: 2_Each unlocking method is locked independently        
+
+        config TBS_ENV_STORAGE_INTERNAL_FLASH
+            bool "internal flash"
+
+        config TBS_ENV_STORAGE_EXTERNAL_FLASH   
+            bool "external flash"
+    endchoice
+
+endmenu
+    

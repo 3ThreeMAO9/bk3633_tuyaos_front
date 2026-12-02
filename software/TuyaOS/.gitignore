@@ -1,0 +1,14 @@
+*.d
+*.o
+*.crf
+*.map
+*.bin
+*.axf
+*.dep
+*.htm
+*.scvd
+*.lnp
+*.out
+_output
+scripts
+build

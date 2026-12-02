@@ -1,0 +1,3 @@
+# tfm_lock_peripheral_simulator
+
+门锁品类SDK 外设模拟器，通过串口模拟各种外设常规操作以便测试SDK能力

@@ -1,0 +1,1149 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>涂鸦蓝牙门锁开发者文档</title>
+  <link rel="stylesheet" href="https://images.tuyacn.com/smart/embed/package/vscode/tool-claat/js/codelab-elements.css">
+  <link rel="stylesheet" href="https://images.tuyacn.com/smart/embed/package/vscode/tool-claat/js/quickstart.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="tuyaos_ble_lock_xxxxxx_demo_1.0.1"
+                  title="涂鸦蓝牙门锁开发者文档"
+                  environment="web"
+                  feedback-link="">
+    
+      <google-codelab-step label="前言" duration="0">
+        <ul>
+<li>该开发文档旨在为开发者介绍SDK的文件结构和功能，帮助开发者快速了解并掌握涂鸦蓝牙门锁的开发流程。</li>
+<li>本文档适用于有一定编程基础且希望深入了解嵌入式系统开发流程、技术要点和最佳实践的工程师和技术人员。内容将详细介绍蓝牙门锁的嵌入式软件架构设计、代码编写、调试、测试以及最终的产品化过程。通过本文档，读者将能够系统地掌握蓝牙门锁开发的核心技能，提升项目实施效率，确保产品质量和可靠性。</li>
+<li>编码规范建议<ul>
+<li>命名规范 <ul>
+<li>变量/函数来源，即该变量/函数一般以文件名称作为前缀。</li>
+<li>变量/函数大致的功能功能或作用的区域</li>
+<li>变量/函数以下划线分割，全部小写。</li>
+<li>变量/函数命名要符合动宾结构</li>
+</ul>
+</li>
+<li>函数规范 <ul>
+<li>对函数尽量以 OPERATE_RET 作为返回值</li>
+<li>如果该函数是为了获取某个数值，以传入指针的方式作为入参</li>
+<li>入参尽量小于4，如果大于4则需要考虑传入结构体或拆分函数</li>
+<li>单一函数代码最好不要超过100行，当一文件最好不要超过1000行</li>
+</ul>
+</li>
+<li>变量规范 <ul>
+<li>所有变量在定义的时候都要赋默认值</li>
+<li>如果无法在定义的时候就赋值，则需要在该变量所在 .c 的文件的  init  函数中进行赋值的初始化</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="开发环境搭建" duration="0">
+        <ul>
+<li>硬件要求 <ul>
+<li>windows10 以上的PC</li>
+<li>FR801X/BK3633/GR551X等蓝牙开发板或门锁板</li>
+</ul>
+</li>
+<li>软件安装和配置 <ul>
+<li>KEIL5、python 3.8.10、VS Code 以及Tuya Wind IDE插件</li>
+</ul>
+</li>
+<li>必备工具介绍 <ul>
+<li>UART 串口工具（CH340/CP210x）</li>
+<li>串口助手（SSCOM/windTerm）</li>
+</ul>
+</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="IOT平台产品创建" duration="0">
+        <ol type="1">
+<li>进入<a href="iot.tuya.com" target="_blank">涂鸦IOT平台</a>，创建产品：标准类目-&gt;智能锁-&gt;家用门锁pro，智能化方式选择产品开发，通讯协议选择蓝牙。<img alt="创建产品" src="img/98e632402c1b870e.png"></li>
+<li>根据网页提示，分别配置好：01功能定义 02设备交互后，来到03硬件开发。云端接入方式选择tuyaos，云端接入硬件选择目标 Bluetooth芯片。<img alt="硬件开发" src="img/a7ef30b9a29d9b57.png"></li>
+<li>点击&#34;免费领取2个授权码&#34;，备用。</li>
+</ol>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="授权和使用" duration="0">
+        <p>在研发和量产阶段，本开发包及其固件需要使用涂鸦授权码才能连接云端。开发者可以在IOT平台的产品硬件开发标签页免费领取两个授权码，或购买更多授权码。授权码的交付形式可选择生产凭证或授权码清单。生产凭证可通过涂鸦生产解决方案工具直接进行授权，而授权码清单则以明文形式提供授权码信息，开发者可以自定义协议进行授权。</p>
+<p>开发包默认使用串口授权工具进行授权，具体操作请参考《涂鸦产测授权指导文档》。</p>
+<p>在研发验证阶段，开发者可以通过授权码清单的方式获取授权，直接将单个授权码信息写入代码中。编译并烧录生成的固件后，即可连接云端使用。请注意，一组授权码只能供一台设备使用。</p>
+<ul>
+<li>tuya_ble_protocol_callback.h：当开发者需要将授权码直接写入代码时，请将领取的授权码信息和IOT平台创建的PID替换以下宏定义，并在功能参数配置中将 [enable] used ext license for debug 选项启用。[ * ] used ext license for debug    // 详见下段功能参数配置教程</li>
+</ul>
+<pre><code language="language-c" class="language-c">#define TY_DEVICE_NAME        &#34;LOCK&#34;                           //!&lt; 广播设备名
+#define TY_DEVICE_PID         &#34;xxxxxxxx&#34;                        //!&lt; 设备PID
+#define TY_DEVICE_MAC         &#34;XXXXXXXXXXXX&#34;                    //!&lt; 授权码MAC
+#define TY_DEVICE_DID         &#34;XXXXXXXXXXXXXXXX&#34;                //!&lt; 授权码UUID
+#define TY_DEVICE_AUTH_KEY    &#34;XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX&#34;  //!&lt; 授权码AUTH_KEY
+</code></pre>
+<ul>
+<li>在量产阶段，请使用授权工具进行授权，此时开发包的功能配置应将 used ext license for debug 选项禁用。具体授权流程请参考《涂鸦产测授权指导文档》。[  ] used ext license for debug</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="功能参数配置" duration="0">
+        <p>涂鸦针对开发者提供了Tuya IoT Configuration 能力，该能力可以通过图形化界面的方式对工程中的关键参数进行配置。入口如下：在目录 apps\tuyaos_ble_lock_xxxxxx_demo 上鼠标右击选择config project</p>
+<p class="image-container"><img alt="config project" src="img/d74efc4aa39caa77.png"></p>
+<p>输入版本号回车后进入Tuya IoT Configuration界面</p>
+<p class="image-container"><img alt="Configuration界面" src="img/672b1be1b3d74824.png"></p>
+<p>这里有两个菜单，APP菜单为用户应用代码的配置，COMP为组件配置。</p>
+<p><strong>有些配置项有比较复杂的细节描述，介于显示页面的观感而不在主页面一一展示，如果用户需要了解细节，可以试着在对应的设置项上输入 ？ 来进入详情页查阅说明信息。</strong></p>
+<h2 is-upgraded>APP Config：</h2>
+<p class="image-container"><img alt="APP Config" src="img/dc343aff12096ce3.png"></p>
+<p>下面对每个菜单的重点内容进行介绍：</p>
+<ul>
+<li>used ext license for debug<ul>
+<li>ENABLE： 使用外部（固件写死）授权码</li>
+<li>DISABLE： 使用授权工具授权</li>
+</ul>
+</li>
+<li>enable log<ul>
+<li>ENABLE：使能log打印</li>
+<li>log config —&gt; 配置打开不同类型的log</li>
+</ul>
+</li>
+<li>enable on-chio ble function<ul>
+<li>ENABLE：使能板载蓝牙功能</li>
+<li>ble config —&gt; 配置蓝牙相关功能参数 <ul>
+<li>ble adv interval：蓝牙广播间隔</li>
+<li>ble communicate timeout period：蓝牙连接超时时长</li>
+<li>ble continue adv mode：蓝牙持续广播模式</li>
+<li>support ble file issue：支持蓝牙文件（语音文件）更新</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>enable button sensor module<ul>
+<li>ENABLE：使能按键模块</li>
+<li>sensor config —&gt; 按键功能配置 <ul>
+<li>latch body type ：门闩类型 <ul>
+<li>normal-lock body [without signal] ：普通半自动锁体</li>
+<li>deadbolt body ： deadbolt 锁体</li>
+<li>electronic-lock body [with signal] ：带电子信号检测的锁体</li>
+</ul>
+</li>
+<li>button channal config —&gt; ：按键通道配置：如门铃键、设置键、电子反锁键、童锁键等</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>enable lighting module<ul>
+<li>ENABLE：使能灯光交互模块</li>
+</ul>
+</li>
+<li>enable product test function<ul>
+<li>ENABLE：支持涂鸦产测功能</li>
+</ul>
+</li>
+<li>lock peripheral simulator<ul>
+<li>ENABLE：使能涂鸦模拟外设驱动</li>
+</ul>
+</li>
+</ul>
+<h2 is-upgraded>COMP Config：</h2>
+<p class="image-container"><img alt="COMP Config" src="img/d7ee13f5e92b8ea5.png"></p>
+<p>COMP config是组件配置，集合了门锁各个组件的配置，如某些功能的开关和配置参数等。此处简要介绍一下tbl_lock_basic_framework的组件配置，其他组件配置项如有疑惑，具体参照各个组件的介绍文档。</p>
+<p>进入tbl_lock_basic_framework config的子菜单配置项如下：</p>
+<p class="image-container"><img alt="lock basic framework Config" src="img/155dd33ac9477901.png"></p>
+<ul>
+<li>ekeys config  —&gt; ：电子密钥配置<ul>
+<li>ekeys allocation policy —&gt;：电子密钥存储策略<ul>
+<li>independent ：独立分区存储</li>
+<li>unified ：统一存储</li>
+<li>ekeys locking policy —&gt;：电子密钥锁定策略<ul>
+<li>independent ：独立锁定</li>
+<li>unified ：统一锁定</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>当选中ekeys allocation policy (independent)时，会出现下述配置项，用于分别配置指纹（fp）、密码(pwd)、卡片(nfc)、人脸(face)等开锁方式的最大数量。<ul>
+<li>fp capacity：指纹最大录入个数</li>
+<li>pwd capacity</li>
+<li>nfc capacity</li>
+<li>face capacity</li>
+</ul>
+</li>
+<li>当选中ekeys allocation policy (unified)时，会出现下述配置项，用于配置所有开锁方式的最大总数。<ul>
+<li>ekeys total capacity</li>
+</ul>
+</li>
+<li>当选中ekeys locking policy (independent)时，会出现下述配置项，用于独立配置每种开锁方式的试错锁定的次数。<ul>
+<li>fp trials number：指纹试错锁定的次数，连续验证失败超过该次数时，密钥将被锁定</li>
+<li>pwd trials number</li>
+<li>nfc trials number</li>
+<li>bm trials number[face/ palm vein/ finger vein/ iris]</li>
+<li>locking duration, unit: minute ： 试错锁定时，密钥锁定时长</li>
+</ul>
+</li>
+<li>当选中ekeys locking policy (unified)时，会出现下述配置项，用于配置试错锁定的次数。<ul>
+<li>ekeys total trials number ：连续验证任意密钥失败总次数超过该次数时，所有密钥都将被锁定</li>
+<li>locking duration, unit: minute ： 试错锁定时，密钥锁定时长</li>
+</ul>
+</li>
+<li>ekeys suspend when already unlock：<ul>
+<li>ENABLE：已开锁未上锁前，电子密钥被挂起，无法重复验证再次解锁</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>reset factory config  —&gt; ： 恢复出厂设置功能配置<ul>
+<li>reset factory need admin ekeys auth：恢复出厂设置需要验证管理员 <ul>
+<li>当ENABLE时，会出现下述配置项，用于配置恢复出厂设置时，验证的管理员密钥的类型和等待验证管理员超时时间。 <ul>
+<li>reset factory auth admin nfc</li>
+<li>reset factory auth admin fp</li>
+<li>reset factory auth admin bm</li>
+<li>local reset factory timeout period：等待验证管理员超时时长</li>
+<li>local reset factory admin auth retry errs：等待验证管理员试错次数</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>General function config  —&gt; ： 通用功能配置<ul>
+<li>support guard mode：支持布防模式</li>
+<li>support close automatic lock(select DP33)：支持关闭自动落锁</li>
+<li>support electronic anti lock-indoor：支持电子反锁</li>
+<li>support mechanical anti lock-indoor：支持机械反锁</li>
+<li>support doorbell call：支持门铃呼叫</li>
+<li>......：其他更多功能</li>
+</ul>
+</li>
+<li>General parameter config  —&gt; ：通用参数配置<ul>
+<li>motor parameter config ：电机相关参数<ul>
+<li>motor rotate period：开关锁时，电机转动时长</li>
+<li>motor auto reverse period：开锁后，自动落锁时长</li>
+</ul>
+</li>
+<li>battery parameter config：电量相关参数 <ul>
+<li>battery report mode (vbat percentage)  —&gt;：电量上报模式（上报电量百分比或电量状态）</li>
+<li>vbat auto determine voltage range：自动检测电池电压范围 <ul>
+<li>ENABLE：（场景：当门锁需要同时支持4节干电池（6V）供电，也支持7.4V锂电池供电，干电池电压范围5.8V~6.4V， 锂电池电压范围7.0V~8.4V，根据当前实际读取的电池电压值所处的电压范围，确定电池类型和电量百分比）</li>
+<li>当DISABLE时，会出现下述配置项，用于配置电池电压的最大值和最小值 <ul>
+<li>Minimum battery voltage</li>
+<li>Maximum battery voltage</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Low battery alarm threshold [%] ：低电告警的电量阈值</li>
+<li>empty battery alarm threshold [%] ：电量耗尽告警的电量阈值</li>
+<li>How long after unlocking do vbat measure [unit:ms] ：开锁后电量检测延迟时间（避免电机转动、声光播放干扰电量检测）</li>
+<li>vbat empty power modde disable interactive：电量耗尽时是否关闭声光指示</li>
+<li>support vbat replace record：是否支持更换电池记录上报</li>
+<li>support adjust motor speed according to battery：是否支持根据电量调整电机速度</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="固件编译下载" duration="0">
+        <ol type="1">
+<li>在目录 apps\tuyaos_ble_lock_xxxxxx_demo 上鼠标右击选择build project，随后在弹框处输入自定义固件版本号，等待编译完成。固件通常在..\software.路径下</li>
+<li>请点击<a href="https://developer.tuya.com/cn/docs/iot-device-dev/bluetooth_platform?id=Kc6fd92l28kkm" target="_blank">涂鸦子设备开发平台</a>，根据您所选的蓝牙板或门锁板的芯片型号，按照相应的芯片平台固件烧录教程进行操作。</li>
+<li>烧录成功后，用串口调试助手（SSCOM）打开串口模块2的串口，波特率115200；给开发板复位，可见开发板打印log，即表示固件成功下载并运行。如果配置了打开广播，此时，应该可以使用涂鸦智能APP搜索并绑定该门锁，并进行数据交互。</li>
+</ol>
+<p class="image-container"><img alt="log" src="img/e989c818669a21b1.png"></p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="门锁开发包框架介绍" duration="0">
+        <p class="image-container"><img alt="framework" src="img/777fc91da31c657c.png"></p>
+<h2 is-upgraded>1. <strong>app.components：业务组件</strong></h2>
+<ul>
+<li><strong>tbl_lock_basic_framework</strong>：门锁基础框架组件，包含门锁的基础功能。</li>
+<li><strong>tbl_lock_ble_gw</strong>：蓝牙网关组件。</li>
+<li><strong>tbl_lock_dp_ble_pro</strong>：蓝牙 DP 交互组件。</li>
+<li><strong>tbl_lock_fp</strong>：指纹解锁相关逻辑组件。</li>
+<li><strong>tbl_lock_nfc</strong>：NFC 刷卡解锁相关逻辑组件。</li>
+<li><strong>tbl_lock_pwd</strong>：密码解锁相关逻辑组件。</li>
+<li><strong>tbl_lock_pwd_secure</strong>：离线动态密码相关逻辑组件。</li>
+<li><strong>tbl_lock_bm_face</strong>：人脸解锁相关逻辑组件。</li>
+<li><strong>tbl_lock_combine_auth</strong>：双重验证解锁相关逻辑组件。</li>
+<li><strong>tbl_lock_sleep_mgr</strong>：休眠管理组件。</li>
+<li><strong>tbl_lock_voice_file</strong>：语音文件下发组件。</li>
+<li><strong>tbs_algorithm_fpe</strong>：FPE 算法组件。</li>
+<li><strong>tbs_digital_menu</strong>：数字菜单组件。</li>
+<li><strong>tbs_number_base_conversion</strong>：进制转换组件。</li>
+<li><strong>tbs_storage_env</strong>：ENV 存储组件。</li>
+<li><strong>tfm_lock_peripheral_simulator</strong>：虚拟外设上位机交互组件。</li>
+<li><strong>tdl_lock_port</strong>：外设适配层组件。</li>
+</ul>
+<h2 is-upgraded>2. <strong>app.drivers：驱动组件</strong></h2>
+<ul>
+<li><strong>tdd_button_sensor</strong>：按键驱动组件。</li>
+<li><strong>tdd_voice_fr801x</strong>：8018 音频播放驱动组件。</li>
+<li><strong>tdd_nfc_ws1850s</strong>：WS1850S 芯片刷卡驱动组件。</li>
+<li><strong>tdd_touch_tsm12m</strong>：TSM12M 触摸驱动组件。</li>
+<li><strong>tdd_fp_synochip</strong>：Synochip 协议指纹模组驱动组件。</li>
+<li><strong>tdd_flash_x25x</strong>：X25X 系列 Flash 芯片驱动组件。</li>
+<li><strong>tdd_motor_chip</strong>：电机驱动组件。</li>
+<li><strong>tdd_buzzer_music</strong>：无源蜂鸣器音乐播放驱动组件。</li>
+<li><strong>tdd_battery_measure</strong>：电池电压检测驱动组件。</li>
+<li><strong>tdd_lighting_aw9523b</strong>：AW9523B LED 灯驱动组件。</li>
+</ul>
+<h2 is-upgraded>3. <strong>src：应用逻辑</strong></h2>
+<ul>
+<li><strong>custom_app_button_sensor.c</strong>：按键消息处理逻辑。</li>
+<li><strong>custom_app_dps_report.c</strong>：蓝牙连接时统一上报门锁 DP 状态逻辑。</li>
+<li><strong>custom_app_lighting_mgr.c</strong>：指示灯控制逻辑。</li>
+<li><strong>custom_app_menu_page.c</strong>：菜单设置项定义。</li>
+<li><strong>custom_app_menu_port.c</strong>：菜单框架结构定义。</li>
+<li><strong>custom_app_product_test.c</strong>：涂鸦产测逻辑。</li>
+<li><strong>custom_app_pwd_quick_function.c</strong>：快捷设置功能逻辑。</li>
+<li><strong>custom_app_sleep_mgr.c</strong>：休眠唤醒管理逻辑。</li>
+<li><strong>custom_app_smartlock_interactive.c</strong>：门锁交互层逻辑。</li>
+<li><strong>tuya_ble_protocol_callback.c</strong>：涂鸦蓝牙事件回调逻辑。</li>
+<li><strong>tuya_sdk_callback.c</strong>：SDK 基础逻辑。</li>
+<li><strong>tuya_smartlock_system_init.c</strong>：系统初始化逻辑。</li>
+</ul>
+<h2 is-upgraded>4. <strong>app_config.h：自动生成的功能配置项</strong></h2>
+<h2 is-upgraded>5. <strong>board_config.h：统一配置外设引脚定义</strong></h2>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="蓝牙基础框架介绍" duration="0">
+        <p>tuyaos_ble封装了设备与Tuya Smart App之间的的通信协议，并实现了事件调度功能。 开发者无需关心通信协议的实现细节。 可以通过调用tuya_ble_api.h的API和tuya_ble_protocol_callback.c提供的Callback实现其与Tuya Smart App的互连互通。</p>
+<h2 is-upgraded>1. 常用API</h2>
+<pre><code>tuya_ble_dp_data_send(...)									//!&lt; dp数据发送
+tuya_ble_dp_data_with_time_send(...)						//!&lt; 带时间戳的dp数据发送
+tuya_ble_connect_status_get()								//!&lt; 查询蓝牙连接状态
+tuya_ble_connect_source_type_get()							//!&lt; 查询蓝牙连接的设备类型
+tuya_ble_device_factory_reset()								//!&lt; 重置蓝牙
+tuya_ble_time_req(...)										//!&lt; 主动获取时间
+tuya_ble_custom_event_send(...)								//!&lt; 发送自定义事件
+</code></pre>
+<h2 is-upgraded>2. 常用Callback</h2>
+<pre><code language="language-c" class="language-c">case TUYA_BLE_CB_EVT_CONNECT_STATUS:						//!&lt; 收到蓝牙连接状态更新通知
+case TUYA_BLE_CB_EVT_DP_DATA_RECEIVED:						//!&lt; 收到dp指令通知
+case TUYA_BLE_CB_EVT_TIME_STAMP:							//!&lt; 收到时间戳同步通知
+case TUYA_BLE_CB_EVT_DEVICE_RESET:							//!&lt; 收到恢复出厂设置通知
+case TUYA_BLE_CB_EVT_DP_QUERY:								//!&lt; 收到指定DP同步的请求
+case TUYA_BLE_CB_EVT_OTA_DATA:								//!&lt; 收到OTA数据通知
+case TUYA_BLE_CB_EVT_DP_DATA_SEND_RESPONSE:					//!&lt; 收到DP数据上报结果通知
+case TUYA_BLE_CB_EVT_DP_DATA_WITH_TIME_SEND_RESPONSE:		//!&lt; 收到带时间戳的DP数据上报结果通知
+case TUYA_BLE_CB_EVT_QUERY_EXT_MODULE_DEV_INFO:				//!&lt; 收到查询X模组状态的请求（BLE+X）
+case TUYA_BLE_CB_EVT_EXT_MODULE_ACTIVE_INFO_RECEIVED:		//!&lt; 收到X模组激活信息（BLE+X）
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="app.drivers驱动编写" duration="0">
+        <p>开发者使用tuyaOS门锁开发包进行蓝牙门锁开发包时，仅需根据实际PCBA设计编写调试app.drivers的外设驱动，根据产品需求修改调试apps/src里的自定义应用代码和配置app.conponents的组件配置项即可。</p>
+<p>tuyaos门锁开发包通过函数指针控制门锁外设，所有外设的接口在app.components/tdl_lock_port里定义了虚函数接口，开发者只需重新定义需要使用的函数接口即可。</p>
+<h2 is-upgraded>例1：以TSM12M触摸芯片作为密码输入外设。</h2>
+<ul>
+<li>驱动名称：tdd_touch_tsm12m</li>
+</ul>
+<p>在tdl_lock_port组件中，定义了触摸驱动外设所需实现的函数接口。在触摸驱动的开发中，<code>tdd_touch_into_sleep_immediately</code>、<code>tdd_touch_exit_sleep_immediately</code> 和 <code>tdd_touch_drv_init</code> 是需要实现的核心接口。这些接口的作用如下：</p>
+<ol type="1">
+<li><strong><code>tdd_touch_into_sleep_immediately</code></strong>: 使触摸芯片立即进入休眠模式。</li>
+<li><strong><code>tdd_touch_exit_sleep_immediately</code></strong>: 使触摸芯片立即退出休眠模式。</li>
+<li><strong><code>tdd_touch_drv_init</code></strong>: 初始化触摸驱动，接收一个回调函数指针 <code>cb</code>，用于将按键输入消息传递给应用层组件。</li>
+</ol>
+<p>下面是接口的定义示例：</p>
+<pre><code language="language-c" class="language-c">TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_touch_into_sleep_immediately(VOID_T);
+TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_touch_exit_sleep_immediately(VOID_T);
+TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_touch_drv_init(touch_send_msg_to_app cb);
+</code></pre>
+<p>在 <code>tdl_touch_ops</code> 结构体中，定义了触摸操作接口的实现函数：</p>
+<pre><code language="language-c" class="language-c">tdl_touch_ops_t tdl_touch_ops = {
+    .sleep          = &amp;tdd_touch_into_sleep_immediately,
+    .wakup          = &amp;tdd_touch_exit_sleep_immediately,
+    .init           = &amp;tdd_touch_drv_init,
+};
+</code></pre>
+<p><strong>开发者实现步骤</strong></p>
+<ol type="1">
+<li>实现接口: <ul>
+<li>在 tdd_touch_tsm12m驱动中，实现触摸芯片的休眠和唤醒接口： <ul>
+<li><code>tdd_touch_into_sleep_immediately</code>: 使触摸芯片立即进入休眠状态。</li>
+<li><code>tdd_touch_exit_sleep_immediately</code>: 使触摸芯片立即退出休眠状态。</li>
+<li><code>tdd_touch_drv_init</code>: 实现驱动初始化接口 并传入应用层组件用于接收按键输入消息的回调函数指针 <code>cb</code>。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>组件初始化: <ul>
+<li>在组件初始化完成后，触摸驱动将进行按键检测。这可以通过外部中断或持续扫描实现。</li>
+<li>当检测到按键输入时，将按键值和长按状态通过回调函数 <code>cb</code> 发送给应用层组件。</li>
+</ul>
+</li>
+</ol>
+<p>这种结构确保了触摸芯片能够在需要时快速进入和退出休眠模式，同时有效地将按键输入信息传递到应用层，从而实现高效的触摸控制。</p>
+<p><code>tdd_touch_tsm12m</code> 组件已实现相关功能，开发者可以参考和使用。以下是配置和使用该组件的详细说明。</p>
+<p>在 <code>tdd_touch_tsm12m.h</code> 文件中，定义了 <code>tsm12m</code> 芯片外设的 I2C 使能脚、SDA、SCL 和 INT 脚的 IO 口序号、I2C 硬件序号、芯片地址、触摸通道和实际按键值对应序号，以及每个触摸通道的灵敏度等参数。开发者可以根据实际 PCBA 设计进行调试和修改。为了方便配置和组件更新，这些宏定义均使用 <code>#ifndef</code> 进行修饰，您可以在 <code>apps/board_config.h</code> 中进行统一定义。</p>
+<pre><code language="language-c" class="language-c">#define TOUCH_EN_PIN_ID             	( TUYA_GPIO_NUM_28 )
+#define TOUCH_INT_PIN_ID            	( TUYA_GPIO_NUM_26 )
+#define TOUCH_I2C_SDA_PIN_ID        	( TUYA_GPIO_NUM_25 )
+#define TOUCH_I2C_SCL_PIN_ID        	( TUYA_GPIO_NUM_24 )
+#define TOUCH_I2C_CHANNEL           	( TUYA_I2C_NUM_0 )
+#define TOUCH_I2C_ADDR              	( 0x68 ) // 0xd0
+#define TOUCH_SEQUENCE              	{0,1,2,3,4,5,6,7,8,9,10,11}
+
+#define INDEPENDENCE_SENSITIVITY       ( 1 )
+#if (INDEPENDENCE_SENSITIVITY)  // 可根据需要自行调整
+#define CH0_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH1_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH2_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH3_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH4_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH5_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH6_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH7_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH8_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH9_SENSITIVITY         ( 5 )    // 0~0x0f
+#define CH10_SENSITIVITY        ( 5 )    // 0~0x0f
+#define CH11_SENSITIVITY        ( 5 )    // 0~0x0f
+#else
+#define TOUCH_SENSITIVITY       ( 0xe ) // 0: 最大灵敏度，0xf: 最小灵敏度
+#endif
+</code></pre>
+<p><strong>按键检测流程</strong></p>
+<ol type="1">
+<li><strong>外部中断触发</strong>：INT 脚触发外部中断。</li>
+<li><strong>读取按键寄存器</strong>：通过 I2C 读取按键寄存器值。</li>
+<li><strong>信号分析</strong>：计算信号最强的触摸通道。</li>
+<li><strong>按键映射</strong>：根据通道值对应到实际按键值。</li>
+<li><strong>消抖处理</strong>：进行按键消抖确认，并判断长按或短按状态。</li>
+<li><strong>消息传递</strong>：将处理后的按键输入消息发送到应用层。</li>
+</ol>
+<h2 is-upgraded>例2：指示灯驱动编写</h2>
+<ol type="1">
+<li><strong>查看接口定义</strong>打开 <code>tdl_lock_port_pdl.c</code> 文件，您将看到灯驱接口的结构体定义如下：<pre><code language="language-c" class="language-c">TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_lighting_set_led_brightness_unified(UINT8_T brightness)
+TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_lighting_set_led_brightness_independent(UINT8_T ch, UINT8_T brightness)
+TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_lighting_into_sleep(VOID_T)
+TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_lighting_exit_sleep(VOID_T)
+TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_lighting_drv_init(VOID_T)
+
+tdl_lighting_ops_t tdl_lighting_ops = {
+    .init       = &amp;tdd_lighting_drv_init,
+    .into_sleep = &amp;tdd_lighting_into_sleep,
+    .exit_sleep = &amp;tdd_lighting_exit_sleep,
+
+    .set_led_brightness_unified     = &amp;tdd_lighting_set_led_brightness_unified,
+    .set_led_brightness_independent = &amp;tdd_lighting_set_led_brightness_independent,
+    .set_led_brightness_multiple    = &amp;tdd_lighting_set_led_brightness_multiple,
+};
+</code></pre>
+</li>
+<li><strong>实现驱动接口</strong>自定义创建 <code>tdd_lighting_xx</code> 驱动，并实现相关函数。以下是各个接口函数的示例实现：<pre><code language="language-c" class="language-c">OPERATE_RET tdd_lighting_set_led_brightness_unified(UINT8_T brightness)
+{
+    // TODO: 添加代码实现统一设置所有指示灯的亮灭状态
+    return OPRT_OK;
+}
+
+OPERATE_RET tdd_lighting_set_led_brightness_independent(UINT8_T ch, UINT8_T brightness)
+{
+    // TODO: 添加代码实现设置指定指示灯的亮灭状态
+    return OPRT_OK;
+}
+
+OPERATE_RET tdd_lighting_into_sleep(VOID_T)
+{
+    // TODO: 添加代码实现设置指示灯进入低功耗模式
+    return OPRT_OK;
+}
+
+OPERATE_RET tdd_lighting_exit_sleep(VOID_T)
+{
+    // TODO: 添加代码实现设置指示灯退出低功耗模式
+    return OPRT_OK;
+}
+
+OPERATE_RET tdd_lighting_drv_init(VOID_T)
+{
+    // TODO: 添加代码实现驱动初始化
+    return OPRT_OK;
+}
+</code></pre>
+在这些函数中，您可以根据具体需求添加逻辑来实现指示灯的亮灭设置、低功耗模式的切换和驱动的初始化。</li>
+</ol>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="apps/src 代码编写" duration="0">
+        <h2 is-upgraded>1. <a href="custom_app_smartlock_interactive.c" target="_blank">custom_app_smartlock_interactive.c</a></h2>
+<p>在组件 <code>tbl_lock_basic_framework</code> 中的 <code>tbl_lock_interactive.c</code> 文件中，通过虚函数统一定义了门锁人机交互可能使用到的接口。开发者可以根据实际项目需求，在 <code>custom_app_smartlock_interactive.c</code> 文件中按需重新定义相关接口。例如：</p>
+<pre><code language="language-c" class="language-c">void interactive_open_lock_success(void)
+{
+    custom_app_lights_openlock_success();        // 流水灯
+    interactive_normal_voice_playback(SOUND_OPEN_LOCK_SUCCESS, 1);    // 立即播放开门成功的声音
+}
+</code></pre>
+<h2 is-upgraded>2.<a href="custom_app_button_sensor.c" target="_blank">custom_app_button_sensor.c</a></h2>
+<p>自定义所有门锁按键消息处理（非密码输入的按键消息）。例如：设置按键，短按进入配网模式，长按恢复出厂设置。</p>
+<pre><code language="language-c" class="language-c">VOID_T tbl_lock_button_sensor_event_handler(smartlock_evt_param_t *event)
+{
+    if (event-&gt;sub_evt == BS_SUB_EVT_MSG) {
+        switch (button_sensor_msg-&gt;pin_no) {
+            case BUTTON_SNESOR_FUNCTION: {
+                if (button_sensor_msg-&gt;button_action == BUTTON_PUSH) {
+                    local_reset_factory_timer_reset();
+                } else if (button_sensor_msg-&gt;button_action == BUTTON_RELEASE) {
+                    local_reset_factory_timer_stop();
+
+                    /* 当前状态为本地恢复出厂设置，绑定操作忽略 */
+                    if (tysl_app_mgt_data.local_reset_factory_stage == KEY_LONG_PRESSED || \
+                        tysl_app_mgt_data.local_reset_factory_stage == ADMIN_PERMIT_AUTH)
+                        return;
+
+                    #if (!configLOCK_FACTORY_STU_BLE_ADV)
+                    app_lock_log_info(&#34;短按设置键进入绑定状态&#34;);
+                    tbl_lock_trigger_enter_binding_network_status();
+                    #endif
+                }
+            } break;
+            ...
+        }
+        ...
+    }
+    ...
+}
+</code></pre>
+<h2 is-upgraded>3. <a href="custom_app_dps_report.c" target="_blank">custom_app_dps_report.c</a></h2>
+<p>自定义蓝牙连接时向 APP 上报门锁状态信息。</p>
+<pre><code language="language-c" class="language-c">OPERATE_RET tbl_lock_sync_dps_status_handler(UINT8_T channel, UINT16_T dp_nums, VOID_T *dpid_combine)
+{
+    ......
+    if (dp_nums == 0) {    // 查询所有 DP 状态
+        // 电池电量 DP
+        dps_buf[len++] = TUYA_DP_STATUS_BATTERY_PERCENT;
+        dps_buf[len++] = DT_VALUE;
+        dps_buf[len++] = 0;
+        dps_buf[len++] = 4;
+        dps_buf[len++] = 0;
+        dps_buf[len++] = 0;
+        dps_buf[len++] = 0;
+        dps_buf[len++] = tysl_app_mgt_data_vbat_paras.reliable_percent;
+    
+        // 锁状态 DP
+        dps_buf[len++] = TUYA_DP_STATUS_LOCK_STU;
+        dps_buf[len++] = DT_BOOL;
+        dps_buf[len++] = 0;
+        dps_buf[len++] = 1;
+        dps_buf[len++] = (tysl_app_mgt_data.lock_stu.bits1.already_unlock == 0) ? (FALSE) : (TRUE);
+        
+        // 自动锁设置
+        dps_buf[len++] = TUYA_DP_SETTING_AUTOLOCK_STU;
+        dps_buf[len++] = DT_BOOL;
+        dps_buf[len++] = 0;
+        dps_buf[len++] = 1;
+        dps_buf[len++] = tysl_app_mgt_data.autolock_stu;
+        ......
+    }
+    ......
+}
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="app.components" duration="0">
+        <p>根据实际项目需求，在目录 apps\tuyaos_ble_lock_fr8018h_demo 上鼠标右击选择config project，在Tuya IoT Configuration界面的COMP菜单中设置应用组件的配置项。应用组件源码一般不建议更改。</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="低功耗逻辑" duration="0">
+        <p><strong>注</strong>：建议在所有功能开发和调试完成后，最后进行低功耗调试。</p>
+<p>门锁的低功耗逻辑主要在 <code>tdl_lock_port/tdl_lock_port_lpm</code> 组件中实现。由于不同门锁项目使用的外设有所不同，因此在进入和退出休眠状态时，对外设的操作也有所区别。组件通过虚函数定义了进入休眠和退出休眠时的外设操作接口。</p>
+<pre><code language="language-c" class="language-c">TUYA_WEAK_ATTRIBUTE OPERATE_RET lp_mgr_exit_sleep_prepare_handler(VOID_T)            // TODO... 在自定义应用层完成实现
+TUYA_WEAK_ATTRIBUTE OPERATE_RET lp_mgr_enter_sleep_prepare_handler(VOID_T)           // TODO... 在自定义应用层完成实现
+TUYA_WEAK_ATTRIBUTE BOOL_T lp_mgr_sleep_allowed_check(VOID_T)                        // TODO... 在自定义应用层完成实现
+</code></pre>
+<p>开发者需要在 <code>custom_app_sleep_mgr.c</code> 中重新定义这些接口，以适应具体的应用场景。</p>
+<h2 is-upgraded>休眠唤醒的基本逻辑</h2>
+<ol type="1">
+<li><strong>系统初始化</strong>：在系统启动时，首先设置一个软件定时器，用于控制系统进入休眠状态。当用户操作门锁时，定时器会重新计时。</li>
+<li><strong>进入休眠状态</strong>： <ul>
+<li>定时器超时时，系统将判断当前门锁的状态是否允许进入休眠。</li>
+<li>如果允许进入休眠，系统将依次调用各个外设的休眠接口，使其进入休眠状态。</li>
+<li>最后，调用蓝牙主控的休眠接口，使主控进入休眠状态。</li>
+</ul>
+</li>
+<li><strong>唤醒</strong>： <ul>
+<li>在休眠状态下，系统可以通过定时器中断、外部中断或蓝牙连接事件等方式唤醒蓝牙主控。</li>
+<li>主控被唤醒后，将依次调用各个外设的唤醒接口，恢复门锁的外设设备。</li>
+<li>最后，重新启动用于控制进入休眠状态的软件定时器。</li>
+</ul>
+</li>
+</ol>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="附：tbl_lock_basic_framework介绍" duration="0">
+        <p><code>tbl_lock_basic_framework</code> 是门锁开发包中的核心组件，涵盖智能锁的基础功能模块。</p>
+<p><strong>组件框架</strong>：</p>
+<ul>
+<li>tbl_lock_basic_framework <ul>
+<li>include <ul>
+<li><code>tbl_lock_xxxx.h</code>（各模块的头文件）</li>
+</ul>
+</li>
+<li>src <ul>
+<li><code>tbl_lock_xxxx.c</code>（各模块的实现文件）</li>
+</ul>
+</li>
+<li>IoTOSconfig</li>
+<li><code>README.md</code></li>
+</ul>
+</li>
+</ul>
+<p><strong>模块详解</strong>：</p>
+<p><strong>tuya_smartlock_config.h</strong></p>
+<p>文件包含智能锁的配置选项，定义了一系列宏和枚举，用于配置BLE模块、M2M模块、密码模块、指纹模块、NFC模块、面部识别模块，以及其他外围设备（如电池电压测量、灯光控制、马达控制等）相关的参数。该文件还包括配置错误检测和设备角色设置。开发者可以通过配置工具（如kconfig）修改这些配置，以适应不同的应用场景。</p>
+<p><strong>tbl_lock_button_sensor</strong></p>
+<p>提供按钮传感器的功能和接口定义，主要用于检测按钮操作、判断门锁状态、处理手动操作等。支持通过宏 <code>#if (LATCH_TYPE_DEADBOLT)</code> 控制是否包含与 deadbolt 类型相关的函数。</p>
+<ul>
+<li>虚函数定义：接口用于不同项目中按钮检测和门锁状态判断，开发者可在 <code>apps/src</code> 中的 <code>custom_app_button_sensor.c</code> 和 <code>custom_app_smartlock_deadbolt.c</code> 重新定义函数。</li>
+</ul>
+<p><strong>tbl_lock_comm_def.h</strong></p>
+<p>定义了智能锁系统中消息和事件的结构体，支持生物识别、NFC、按钮传感器、密码等功能。通过联合体管理不同类型的事件数据。</p>
+<ul>
+<li>外部变量：用于管理应用数据。</li>
+</ul>
+<p>tbl_lock_comm</p>
+<p>函数声明:</p>
+<ul>
+<li><code>tbl_lock_common_init()</code>: 初始化智能锁模块。</li>
+<li><code>tbl_lock_repeat_unlock_permission_pending()</code>: 检查重复解锁权限。</li>
+<li><code>tbl_lock_is_within_disturb_mode_timeslot()</code>: 检查是否在干扰模式时间段内。</li>
+<li><code>tbl_lock_system_reboot_timer_reset()</code>: 重置系统重启计时器。</li>
+<li><code>tbl_lock_report_lock_status()</code>: 上报锁的状态。</li>
+<li><code>tbl_lock_auth_type_mapping_to_ekeys_type()</code>: 映射认证类型到钥匙类型。</li>
+<li><code>tbl_lock_auth_success_open_doorlock_pending()</code>: 处理认证成功后的开锁情况。</li>
+<li><code>tbl_lock_push_auth_record_policy()</code>: 推送认证记录策略。</li>
+<li><code>tbl_lock_push_unlock_capture_photo()</code>: 推送解锁捕获的照片。</li>
+<li><code>tbl_lock_doorbell_call_handler()</code>: 处理门铃呼叫。</li>
+<li><code>tbl_lock_release_already_unlock_limit()</code>: 释放已解锁限制。</li>
+<li><code>tbl_lock_trigger_synchronize_time()</code>: 触发时间同步。</li>
+<li><code>tbl_lock_get_binding_status()</code>: 获取绑定状态。</li>
+<li><code>tbl_lock_get_factory_status()</code>: 获取出厂状态。</li>
+<li><code>tbl_lock_local_reset_factory_admin_auth_err_handler()</code>: 处理本地重置出厂设置时的管理员认证错误。</li>
+<li><code>tbl_lock_trigger_enter_binding_network_status()</code>: 触发进入绑定网络状态。</li>
+<li><code>tbl_lock_trigger_enter_local_reset_factory_status()</code>: 触发进入本地重置出厂状态。</li>
+<li><code>tbl_lock_send_local_reset_factory_event()</code>: 发送本地重置出厂事件。</li>
+<li><code>tbl_lock_send_reset_factory_failed_event()</code>: 发送重置出厂失败事件。</li>
+<li><code>tbl_lock_already_unlock_pending_handler()</code>: 处理已解锁待处理情况。</li>
+<li><code>tbl_lock_factory_stu_auth_unlock_handler()</code>: 处理工厂状态认证解锁情况。</li>
+<li><code>tbl_lock_common_event_handler()</code>: 处理智能锁常见事件。</li>
+</ul>
+<p><strong>tbl_lock_dp_parse</strong></p>
+<p>用于定义和处理智能锁的数据点（DP），支持远程解锁、钥匙管理、门锁状态等功能。</p>
+<p>函数声明:</p>
+<ul>
+<li><code>tbl_lock_dp_cmd_parse_handler</code>: 处理智能锁的数据点命令。</li>
+<li><code>tbl_lock_common_online_dp_add_ekeys_handler</code>: 处理添加电子钥匙的请求。</li>
+<li><code>tbl_lock_common_online_dp_del_ekeys_handler</code>: 处理删除电子钥匙的请求。</li>
+<li><code>tbl_lock_common_online_dp_update_ekeys_handler</code>: 处理更新电子钥匙的请求。</li>
+<li><code>tbl_lock_common_online_dp_sync_ekeys_handler</code>: 处理同步电子钥匙列表的请求。</li>
+<li><code>tbl_lock_common_online_dp_config_user_role_handler</code>: 处理配置用户角色的请求。</li>
+<li><code>tbl_lock_remote_unlock_handler</code>: 处理远程解锁的请求。</li>
+<li><code>tbl_lock_common_online_dp_status_report_handler</code>: 处理状态报告的请求。</li>
+</ul>
+<p><strong>tbl_lock_dp_report</strong></p>
+<p>定义智能锁数据点（DP）报告相关的接口函数和常量枚举，用于处理数据点的创建、同步、报告等操作。</p>
+<p>函数声明:</p>
+<ul>
+<li><code>tbl_lock_dp_data_with_time_report</code>: 带时间戳的数据点报告。</li>
+<li><code>tbl_lock_dp_data_combine_report</code>: 合并数据点报告。</li>
+<li><code>tbl_lock_dp_object_report</code>: 数据点对象报告。</li>
+<li><code>tbl_lock_dp_object_report_appoint_ble_panel</code>: 指定蓝牙面板的数据点对象报告。</li>
+<li><code>tbl_lock_dp_object_report_appoint_channel</code>: 指定通道的数据点对象报告。</li>
+<li><code>tbl_lock_dp_object_force_report</code>: 强制数据点对象报告。</li>
+<li><code>tbl_lock_sync_dps_status_handler</code>: 同步数据点状态处理器。</li>
+<li><code>tbl_lock_release_requst_ble_gw_connect_limit</code>: 释放请求蓝牙网关连接限制。</li>
+<li><code>tbl_lock_request_connect_cloud_pending</code>: 请求连接云服务，进入待处理状态。</li>
+</ul>
+<p><strong>tbl_lock_ekeys_locking_mgr</strong></p>
+<p>管理电子钥匙的锁定策略、试错次数及锁定阶段。</p>
+<p>函数声明:</p>
+<ul>
+<li><code>tbl_lock_ekeys_update_match_err_state</code>: 更新电子钥匙的匹配错误状态。</li>
+<li><code>tbl_lock_ekeys_unified_clear_locking_info</code>: 清除统一锁定信息。</li>
+<li><code>tbl_lock_ekeys_independent_clear_locking_info</code>: 清除独立锁定信息。</li>
+</ul>
+<p><strong>tbl_lock_ekeys_mgr</strong></p>
+<p>用于电子钥匙的管理和配置，支持添加、删除、配置及处理临时密码。</p>
+<p>函数声明:</p>
+<ul>
+<li>电子钥匙管理 <ul>
+<li><code>tbl_lock_ekeys_type_pending</code>: 处理电子钥匙类型。</li>
+<li><code>tbl_lock_get_ekeys_info_by_sn</code>: 通过序列号获取电子钥匙信息。</li>
+<li><code>tbl_lock_ekeys_del_specified_ekey</code>: 删除指定的电子钥匙。</li>
+<li><code>tbl_lock_ekeys_add_ekeys_handler</code>: 处理添加电子钥匙。</li>
+<li><code>tbl_lock_ekeys_cancel_local_addition_ekeys</code>: 取消本地添加电子钥匙的过程。</li>
+<li><code>tbl_lock_traverse_expire_unused_ekeys_then_delete</code>: 遍历过期的未使用电子钥匙并删除。</li>
+</ul>
+</li>
+<li>电子钥匙配置 <ul>
+<li><code>tbl_lock_ekeys_cfg_timeliness_attr_under_account</code>: 配置账户下电子钥匙的时间属性。</li>
+<li><code>tbl_lock_config_ekeys_stu</code>: 配置电子钥匙的状态。</li>
+<li><code>tbl_lock_config_user_stu</code>: 配置用户状态。</li>
+</ul>
+</li>
+<li>临时密码处理 <ul>
+<li><code>tbl_lock_ekeys_add_temporary_pwd</code>: 添加临时密码。</li>
+<li><code>tbl_lock_ekeys_pull_temporary_pwd_from_cloud_handler</code>: 从云端拉取临时密码。</li>
+</ul>
+</li>
+</ul>
+<p><strong>tbl_lock_interactive</strong></p>
+<p>用于处理智能锁的用户交互场景，包括声音提示、绑定操作、恢复出厂设置等。</p>
+<p>音效枚举类型 <code>ENUM_AUDIO_PLAYBACK_SOUND_ORDER</code>:</p>
+<ul>
+<li>定义各种音效的常量，例如测试音、按键音、门铃音、警报音等。</li>
+</ul>
+<p>函数声明:</p>
+<ul>
+<li>声音播放相关 <ul>
+<li><code>interactive_normal_voice_playback</code>: 播放普通声音。</li>
+<li><code>interactive_alarm_voice_with_disturb_limit_playback</code>: 播放带干扰限制的警报声音。</li>
+<li><code>interactive_alarm_voice_loop_playback</code>: 循环播放警报声音。</li>
+<li><code>interactive_alarm_voice_loop_playback_stop</code>: 停止循环播放警报声音。</li>
+</ul>
+</li>
+<li>人机交互接口 <ul>
+<li><code>interactive_ble_connect</code>: BLE 连接。</li>
+<li><code>interactive_binding_start</code>: 开始设备绑定。</li>
+<li><code>interactive_binding_success</code>: 绑定成功。</li>
+<li><code>interactive_binding_failed</code>: 绑定失败。</li>
+</ul>
+</li>
+</ul>
+<p><strong>tbl_lock_main</strong></p>
+<p>包含与智能锁相关的函数声明，用于事件处理、数据发送、蓝牙堆栈准备就绪处理等。</p>
+<p>函数声明:</p>
+<ul>
+<li><code>tbl_lock_app_mgt_data_init</code>: 初始化锁应用管理数据。</li>
+<li><code>tuya_smartlock_event_send</code>: 发送智能锁事件。</li>
+<li><code>tuya_smartlock_event_send_with_data</code>: 发送包含数据的智能锁事件。</li>
+<li><code>tbl_lock_ble_stack_ready_handler</code>: 处理蓝牙栈准备完成事件。</li>
+<li><code>tbl_lock_trace_run_state_timer_start</code>: 启动运行状态定时器。</li>
+</ul>
+<p><strong>tbl_lock_operate_lock</strong></p>
+<p>该头文件包含了与锁操作相关的函数声明，涵盖电机参数更新、锁电机控制、定时器创建和事件处理等功能。</p>
+<ul>
+<li><code>tbl_lock_motor_drv_param_update</code>：更新锁电机驱动参数。</li>
+<li><code>tbl_lock_lock_motor_reverse_immediately</code>：立即反转锁电机操作。</li>
+<li><code>tbl_lock_motor_control_custom</code>：自定义控制锁电机的方向和持续时间。</li>
+<li><code>tbl_lock_lock_motor_control</code>：控制锁电机的工作模式。</li>
+<li><code>tbl_lock_custom_open_lock_with_close</code>：自定义开锁并设置自动锁定时间。</li>
+<li><code>tbl_lock_brake_lock_immediately</code>：立即执行刹车锁定操作。</li>
+<li><code>tbl_lock_sleep_lock_immediately</code>：立即进入睡眠锁定状态。</li>
+<li><code>tbl_lock_motor_return_original_state</code>：将电机恢复到初始状态。</li>
+<li><code>tbl_lock_operate_lock_create_related_timer</code>：创建与锁操作相关的定时器。</li>
+<li><code>tbl_lock_operate_lock_event_handler</code>：处理锁操作的相关事件。</li>
+</ul>
+<p><strong>tbl_lock_record_mgr</strong></p>
+<p>此头文件包括与锁记录管理相关的函数声明、宏定义、结构体和枚举类型。主要功能包括记录的存储、推送和处理，涵盖认证记录、锁定记录、警报记录和门铃记录。</p>
+<ul>
+<li>宏定义：<ul>
+<li><code>STORAGE_RECORD_HDR_MAGICNUM</code>：记录头部魔数。</li>
+<li><code>STORAGE_RECORD_QUEUE_MAXSIZE</code>：记录队列的最大容量。</li>
+<li><code>RETRANSMIT_RECORD_TIMES</code>：记录的重传次数。</li>
+</ul>
+</li>
+<li>枚举：<ul>
+<li><code>ENUM_CLOSE_LOCK_RECORD_TYPE</code>：关闭锁的记录类型。</li>
+<li><code>ENUM_OFFLINE_PWD_TYPE</code>：离线密码的类型。</li>
+<li><code>ENUM_ALARM_TYPE</code>：警报的类型。</li>
+</ul>
+</li>
+<li>结构体：<ul>
+<li><code>record_transmit_condition_type</code>：记录传输条件类型。</li>
+<li><code>record_transmit_info_type</code>：记录传输信息类型。</li>
+<li><code>auth_type_with_record_dpid_mapping_table_t</code>：认证类型与记录DPID映射表。</li>
+</ul>
+</li>
+<li>函数：<ul>
+<li><code>tbl_lock_record_push_record_simply</code>：简单推送记录。</li>
+<li><code>tbl_lock_record_push_record_force_storage</code>：强制存储记录。</li>
+<li><code>tbl_lock_record_push_auth_record</code>：推送认证记录。</li>
+<li><code>tbl_lock_record_push_closelock_record</code>：推送锁定记录。</li>
+<li><code>tuya_m2m_push_offline_pwd_record</code>：推送离线密码记录。</li>
+<li><code>tbl_lock_record_push_alarm_record</code>：推送警报记录。</li>
+<li><code>tbl_lock_record_push_doorbell_record</code>：推送门铃记录。</li>
+<li><code>tbl_lock_record_event_handler</code>：记录事件处理器。</li>
+<li><code>tbl_lock_record_mgr_init</code>：初始化记录管理器。</li>
+</ul>
+</li>
+</ul>
+<p><strong>tbl_lock_settings</strong></p>
+<p>该头文件包含与智能锁设置相关的函数声明、枚举类型和宏定义，主要用于配置锁的各类设置，如声音、语言、门的方向、自动锁定模式等。</p>
+<ul>
+<li>枚举：<ul>
+<li><code>ENUM_DOOR_DIRECT_T</code>：门的方向。</li>
+<li><code>ENUM_SETTING_ITEM_T</code>：设置项，包括门铃声音、语音音量、语言、门的方向、自动锁定模式等。</li>
+</ul>
+</li>
+<li>函数：<ul>
+<li><code>tbl_lock_settings_set_doorbell_sound</code>：设置门铃声音。</li>
+<li><code>tbl_lock_settings_set_volume</code>：设置音量。</li>
+<li><code>tbl_lock_settings_set_language</code>：设置语言。</li>
+<li><code>tbl_lock_settings_door_direct</code>：设置门的方向。</li>
+<li><code>tbl_lock_settings_keep_open_mode</code>：设置保持打开模式。</li>
+<li><code>tbl_lock_settings_combine_auth_type</code>：设置组合认证类型（当 <code>configCOMBINE_AUTH_ENABLE</code> 启用时）。</li>
+<li><code>tbl_lock_settings_guard_mode</code>：设置守卫模式（当 <code>configSUPPORT_GUARD_MODE</code> 启用时）。</li>
+<li><code>tbl_lock_settings_tamper_alarm_mode</code>：设置防撬警报模式。</li>
+<li><code>tbl_lock_settings_clear_tamper_alarm</code>：清除防撬警报。</li>
+<li><code>tbl_lock_settings_clear_guard_alarm</code>：清除守卫警报。</li>
+<li><code>tbl_lock_settings_exit_factory_mode</code>：退出出厂模式。</li>
+<li><code>tbl_lock_settings_elec_anti_lock_mode</code>：设置电子反锁模式。</li>
+<li><code>tbl_lock_settings_closelock_verify_mode</code>：设置关锁验证模式。</li>
+<li><code>tbl_lock_settings_disturb_mode</code>：设置勿扰模式。</li>
+<li><code>tbl_lock_settings_disturb_timeslot</code>：设置勿扰时间段。</li>
+<li><code>tbl_lock_settings_common_setting</code>：设置通用设置项。</li>
+</ul>
+</li>
+</ul>
+<p><strong>tbl_lock_storage</strong></p>
+<p>该文件主要用于定义和操作锁设备存储相关的数据结构和函数，支持对锁的配置、记录、离线密码等信息的存取。</p>
+<p>结构体描述</p>
+<ul>
+<li><code>cfg_info_t</code>: 包含锁配置参数，如工厂状态、电机控制参数、密码位图、时间戳和音量等。</li>
+<li><code>ekeys_content_info_t</code>: 保存加密密钥的信息，包括密码、长度和状态等。</li>
+<li><code>ekeys_attribute_into_t</code>: 保存密钥属性的信息，如有效时间和权限控制等。</li>
+<li><code>storage_record_hdr_t</code>: 记录存储头部信息，包括写指针、读指针和记录序列等。</li>
+<li><code>storage_record_t</code>: 存储操作记录，包含用户ID、时间戳和数据等。</li>
+<li><code>offline_pwd_info_t</code>: 存储离线密码的信息，如密码状态、类型和内容等。</li>
+<li><code>master_info_t</code>: 保存主设备信息，包括主ID和随机数等。</li>
+<li><code>storage_desc_info_t</code>: 包含存储描述信息，如加密状态以及重置工厂时是否清除自定义数据。</li>
+</ul>
+<p>函数描述</p>
+<ul>
+<li><code>tbl_lock_storage_write_cfg_info</code>: 写入锁配置参数。</li>
+<li><code>tbl_lock_storage_read_cfg_info</code>: 读取锁配置参数。</li>
+</ul>
+<p><strong>tbl_lock_timer</strong></p>
+<p>该文件主要包含用于管理锁定定时器的函数声明，这些函数涉及重置、释放、启动和停止各种与锁操作相关的定时器。</p>
+<p>函数描述</p>
+<ol type="1">
+<li><code>tbl_lock_m2m_local_stream_timer_reset</code>：重置本地流定时器。</li>
+<li><code>tbl_lock_m2m_local_stream_timer_release</code>：释放本地流定时器。</li>
+<li><code>tbl_lock_binding_timeout_timer_reset</code>：重置绑定超时定时器。</li>
+<li><code>tbl_lock_binding_timeout_timer_stop</code>：停止绑定超时定时器。</li>
+<li><code>tbl_lock_limit_doorbell_call_timer_reset</code>：重置门铃呼叫限制定时器。</li>
+<li><code>tbl_lock_limit_doorbell_call_timer_release</code>：释放门铃呼叫限制定时器。</li>
+<li><code>tbl_lock_voice_set_back_track_timeout_timer_reset</code>：重置语音设置回溯超时定时器。</li>
+<li><code>tbl_lock_voice_set_back_track_timeout_timer_stop</code>：停止语音设置回溯超时定时器。</li>
+<li><code>tbl_lock_factory_binding_timer_start</code>：启动工厂绑定定时器。</li>
+<li><code>tbl_lock_transmit_record_timer_reset</code>：重置传输记录定时器。</li>
+<li><code>tbl_lock_transmit_record_timer_stop</code>：停止传输记录定时器。</li>
+<li><code>tbl_lock_vbat_period_scan_timer_start</code>：启动电池电压周期扫描定时器。</li>
+<li><code>tbl_lock_vbat_delay_measure_timer_reset</code>：重置电池电压延迟测量定时器。</li>
+<li><code>tbl_lock_vbat_delay_measure_timer_release</code>：释放电池电压延迟测量定时器。</li>
+<li><code>tbl_lock_request_ble_gw_connect_timer_reset</code>：重置蓝牙网关连接请求定时器。</li>
+<li><code>tbl_lock_request_ble_gw_connect_timer_stop</code>：停止蓝牙网关连接请求定时器。</li>
+<li><code>tbl_lock_bm_enroll_timeout_timer_reset</code>：重置生物识别注册超时定时器。</li>
+<li><code>tbl_lock_bm_enroll_timeout_timer_stop</code>：停止生物识别注册超时定时器。</li>
+<li><code>tbl_lock_fp_enroll_timeout_timer_reset</code>：重置指纹注册超时定时器。</li>
+<li><code>tbl_lock_fp_enroll_timeout_timer_stop</code>：停止指纹注册超时定时器。</li>
+<li><code>tbl_lock_nfc_binding_timeout_timer_reset</code>：重置NFC绑定超时定时器。</li>
+<li><code>tbl_lock_nfc_binding_timeout_timer_stop</code>：停止NFC绑定超时定时器。</li>
+<li><code>tbl_lock_voice_loop_playback_timer_reset</code>：重置语音循环播放定时器。</li>
+<li><code>tbl_lock_voice_loop_playback_timer_stop</code>：停止语音循环播放定时器。</li>
+<li><code>tbl_lock_factory_test_timer_reset</code>：重置工厂测试定时器。</li>
+<li><code>tbl_lock_factory_test_timer_stop</code>：停止工厂测试定时器。</li>
+</ol>
+<p><strong>tbl_lock_vbat</strong></p>
+<p>该文件定义了处理锁设备电池状态的相关常量、类型、结构体、变量和函数，主要用于电池电量监测、电池状态管理以及电池信息的上传。</p>
+<p>函数描述</p>
+<ol type="1">
+<li><code>tbl_lock_get_vbat_percent</code>：获取电池电量百分比。</li>
+<li><code>tbl_lock_vbat_percent_mapping_to_state</code>：将电池电量百分比映射到相应的电池状态。</li>
+<li><code>tbl_lock_vbat_measure_and_upload</code>：测量电池电压并上传数据。</li>
+<li><code>tbl_lock_vbat_lowpower_pending</code>：处理低电量状态。</li>
+<li><code>tbl_lock_vbat_power_on_record_pending</code>：记录电池开机状态。</li>
+<li><code>tbl_lock_get_vbat_volt_stu</code>：获取电池电压状态。</li>
+<li><code>tbl_lock_vbat_lowpower_led_indicate</code>：通过LED指示低电量状态。</li>
+<li><code>tbl_lock_vbat_app_mgt_data_init</code>：初始化电池管理数据。</li>
+<li><code>tbl_lock_vbat_event_handler</code>：处理与电池相关的事件。</li>
+</ol>
+<p><strong>tuya_smartlock_config.h</strong></p>
+<p>该文件包含智能锁的配置选项，定义了一系列宏和枚举，用于配置BLE模块、M2M模块、密码模块、指纹模块、NFC模块、面部识别模块，以及其他外围设备（如电池电压测量、灯光控制、马达控制等）相关的参数。该文件还包括配置错误检测和设备角色设置。开发者可以通过配置工具（如kconfig）修改这些配置，以适应不同的应用场景。</p>
+<p>IoTOSconfig</p>
+<p>该配置文件描述了tbl_lock_basic_framework组件的配置选项，涉及蓝牙门锁的基本框架、eKeys配置、恢复出厂配置、常规功能配置以及常规参数配置。以下是各部分的详细描述：</p>
+<ol type="1">
+<li>eKeys配置<ul>
+<li>eKeys分配策略：可以选择<code>统一</code>或<code>独立</code>分配策略。如果选择<code>独立</code>，可以分别配置不同类型的eKeys容量（如指纹、密码、NFC、面部、掌静脉、指静脉、虹膜等）。每种eKeys类型的容量有一定的范围，且总和不能超过200。</li>
+<li>eKeys锁定策略：可以选择<code>独立</code>或<code>统一</code>的锁定策略。如果选择<code>独立</code>，每种解锁方式的尝试次数可以单独配置；如果选择<code>统一</code>，则所有解锁方式共享一个总的尝试次数。</li>
+<li>其他设置：包括锁定持续时间、已解锁时暂停eKeys输入等。</li>
+</ul>
+</li>
+<li>恢复出厂配置<ul>
+<li>管理员eKeys验证：可以配置在恢复出厂设置时是否需要管理员eKeys验证。如果启用验证，可以选择需要验证的eKeys类型（如密码、NFC、指纹等），并设置验证超时时间和最大重试次数。</li>
+</ul>
+</li>
+<li>常规功能配置<ul>
+<li>支持守卫模式：启用后，当锁从室内位置被解锁时会触发报警。</li>
+<li>支持自动上锁：配置是否支持自动锁定功能及相关参数，如手动锁定键的选择。</li>
+<li>电子反锁功能：配置是否支持室内电子反锁功能，并设置在反锁模式下是否允许远程解锁或管理员验证解锁。</li>
+<li>语言设置：配置支持语言的设置，如语音或OLED显示语言，并设置语言调整的级别和默认语言。</li>
+</ul>
+</li>
+<li>常规参数配置<ul>
+<li>电机参数：配置电机旋转周期和自动反转周期。</li>
+<li>电池参数：配置电池报告模式（电量百分比或电压状态）、电池电压范围、低电量报警阈值等。</li>
+</ul>
+</li>
+</ol>
+<p>这个配置文件允许开发者根据具体需求定制蓝牙门锁的功能和行为，确保锁的操作符合用户和系统的要求。</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="附：tbl_lock_dp_ble_pro介绍" duration="0">
+        <p>该组件包含以下三个模块：</p>
+<ul>
+<li><code>tbl_lock_ble_parts_storage</code></li>
+<li><code>tbl_lock_dp_parse_ble_pro</code></li>
+<li><code>tbl_lock_ble_parts</code></li>
+</ul>
+<p><code>tbl_lock_dp_parse_ble_pro.h</code> 文件描述</p>
+<p>该头文件主要用于定义和解析智能锁蓝牙协议相关的数据点、报警类型、操作结果等，并提供相应的函数接口。</p>
+<p>宏定义和枚举</p>
+<ul>
+<li>定义了用于处理智能锁蓝牙协议的数据点 (DP) ID，包括添加、删除和配置电子钥匙类型、远程查看、手动关锁等操作。</li>
+<li>包含蓝牙模块相关操作，如远程解锁请求倒计时、实时远程解锁请求等。</li>
+<li>定义了处理不同解锁记录和状态的 DP ID，例如指纹解锁、密码解锁、机械钥匙解锁等。</li>
+<li>包括智能锁的报警类型宏定义，如指纹错误报警、密码错误报警、门未关报警等。</li>
+<li>定义了蓝牙临时密码的类型和错误代码。</li>
+<li>包含不同枚举类型用于描述电子钥匙操作类型、配置结果、删除结果、蓝牙开锁状态等。</li>
+</ul>
+<p>结构体定义</p>
+<ul>
+<li>tuya_report_dp_status_t: 用于报告 DP 状态的结构体，包括重复次数、DP 计数器和数据字段。</li>
+<li>tuya_add_dp_report: 用于添加 DP 报告的结构体，包括解锁类型、步骤、管理员状态、账户 ID、密码序列号等字段。</li>
+<li>tuya_ble_open_lock_dp_type: 用于蓝牙开锁 DP 类型的结构体，包括状态和账户 ID。</li>
+<li>tuay_sync_pwd: 用于同步密码的结构体，包括密码序列号、密码类型和属性 CRC。</li>
+<li>tuya_del_tmp_pwd_type: 用于删除临时密码的结构体。</li>
+<li>tuya_remote_unlock_secret_key_type: 用于远程解锁密钥的结构体。</li>
+<li>req_upload_reocrds_response_type: 定义了上传记录响应的结构体，包括主从 ID、随机数和固定值。</li>
+</ul>
+<p>函数定义</p>
+<ul>
+<li>tbl_lock_public_dp_parse: 解析公共 DP 的函数。</li>
+<li>tbl_lock_stop_request_remote_unlock: 停止远程解锁请求的函数。</li>
+<li>tbl_lock_request_remote_unlock_pop_window: 弹出远程解锁请求窗口的函数。</li>
+</ul>
+<p>该头文件主要用于定义和解析智能锁蓝牙协议相关的数据点、报警类型、操作结果等，并提供相应的函数接口。</p>
+<p><code>tbl_lock_ble_parts.h</code> 文件描述</p>
+<ul>
+<li>文件描述: <code>tbl_lock_ble_parts.h</code> 头文件用于蓝牙锁配件的操作，定义了与蓝牙锁配件相关的操作结果枚举、结构体以及函数接口，涉及蓝牙锁的配对、解锁、远程解锁密钥设置及上传记录处理等功能。</li>
+<li>宏定义:<ul>
+<li><code>MASTER_SRAND_LEN (8)</code>: 定义主随机数的长度为 8 字节。</li>
+</ul>
+</li>
+<li>枚举:<ul>
+<li><code>ENUM_BLE_PARTS_OP_RET</code>: 枚举了蓝牙锁配件操作的返回值，包括操作成功、失败、主从设备 ID 错误、容量已满等。</li>
+</ul>
+</li>
+<li>结构体:<ul>
+<li><code>tuya_set_master_srand_num_type</code>: 包含主设备 ID、从设备 ID、随机数、操作码、新主设备 ID、新随机数等字段，主要用于设置主设备的随机数。</li>
+<li><code>tuya_master_open_lock_type</code>: 包含主设备 ID、从设备 ID、随机数、操作码、时间戳、开锁方式及其信息等字段，主要用于主设备开锁操作。</li>
+<li><code>tuya_master_remote_unlock_secret_key_type</code>: 包含主设备 ID、从设备 ID、随机数和远程解锁密钥等字段，主要用于设置远程解锁密钥。</li>
+</ul>
+</li>
+<li>函数:<ul>
+<li><code>tbl_lock_parts_dp_pair_or_unbind()</code>: 执行配对或解绑操作，返回操作结果。</li>
+<li><code>tbl_lock_parts_dp_master_open_lock()</code>: 执行主设备开锁操作，返回操作结果。</li>
+<li><code>tbl_lock_parts_dp_set_remote_unlock_secret_key()</code>: 设置远程解锁密钥，返回操作结果。</li>
+<li><code>tbl_lock_parts_upload_records_response_handler()</code>: 处理上传记录的响应，返回操作结果。</li>
+<li><code>tbl_lock_parts_request_upload_records()</code>: 请求上传记录，返回操作结果。</li>
+</ul>
+</li>
+</ul>
+<p><code>tbl_lock_ble_parts_storage</code></p>
+<ul>
+<li>文件描述: <code>tbl_lock_ble_parts_storage.h</code> 头文件用于蓝牙锁配件数据的存储操作，定义了与蓝牙锁从设备和主设备信息存储相关的函数接口。</li>
+<li>函数:<ul>
+<li><code>fstorage_ble_parts_slave_info_read_data()</code>: 从指定地址 <code>addr</code> 读取蓝牙锁从设备信息数据到 <code>data</code> 缓冲区，长度为 <code>len</code>。返回操作结果。</li>
+<li><code>fstorage_ble_parts_slave_info_write_data()</code>: 将蓝牙锁从设备信息数据 <code>data</code> 写入指定地址 <code>addr</code>，长度为 <code>len</code>。返回操作结果。</li>
+<li><code>fstorage_ble_parts_master_info_read_data()</code>: 从指定地址 <code>addr</code> 读取蓝牙锁主设备信息数据到 <code>data</code> 缓冲区，长度为 <code>len</code>。返回操作结果。</li>
+<li><code>fstorage_ble_parts_master_info_write_data()</code>: 将蓝牙锁主设备信息数据 <code>data</code> 写入指定地址 <code>addr</code>，长度为 <code>len</code>。返回操作结果。</li>
+</ul>
+</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="固件和应用数据FLASH空间优化指南" duration="0">
+        <p><strong>背景说明</strong></p>
+<p>​		随着SDK的持续迭代和自定义功能的不断开发，应用固件对FLASH空间的需求日益增长。涂鸦固件普遍采用AB双分区热更新方式进行OTA更新，这就可能导致开发者面临FLASH空间紧张或不足的困境。本节将探讨当FLASH分区无法满足OTA固件需求时的优化方案。</p>
+<p><strong>注意：</strong> 任何FLASH空间优化方案的实施都需要充分考虑未来OTA升级的功能扩展的需求，并确保经过全面的测试验证。</p>
+<p><strong>优化方案</strong></p>
+<h2 is-upgraded>方案一：关闭日志输出</h2>
+<ul>
+<li>按照功能参数配置章节取消勾选enable log（ENABLE_LOG）</li>
+<li>预期效果：可节省约100K FLASH空间</li>
+</ul>
+<h2 is-upgraded>方案二：精简功能组件</h2>
+<p>可选择关闭以下非必要组件：</p>
+<ol type="1">
+<li>附加通道OTA功能 [support attach ota -&gt;TUYA_BLE_FEATURE_ATTACH_OTA_ENABLE]</li>
+<li>PCBA产测上位机支持 [enable_product_test_function-&gt;configFTM_ENABLED]</li>
+<li>虚拟外设模拟器 [lock peripheral simulator-&gt;configPDL_SIMULATOR_ENABLE]</li>
+<li>未使用的解锁方式组件和驱动（密码、卡片、指纹、掌静脉、人脸等）</li>
+<li>组合认证解锁（tbl_lock_combine_auth）和数字菜单（tbs_digital_menu）组件</li>
+</ol>
+<h2 is-upgraded>方案三：FLASH分区重新规划</h2>
+<p>​		门锁开发包默认分配48K FLASH用于应用数据存储，采用tbs_storage_env组件管理，组件将FLASH分AB区双备份，即最大有效存储24K数据。**[tbl_lock_basic_framework]<strong>组件的</strong>[tbl_lock_storage.h]**可见门锁应用数据存储结构。</p>
+<pre><code language="language-c" class="language-c">/**@brief   Storage capacity definition, include ekys/record/offline password and others.
+ *
+ * @note    For details see the &lt;flash layout.xlsx&gt; under the sdk directory
+ *
+ * ----------------------------------------------------------------------------------------------
+ * |  storage filed   |   per_object_size  |   support_numbers   |   hdr/other size  |   total  |
+ * |    config info   |         512        |       1[fix]        |         0         |    512   | //门锁配置信息
+ * |    ftm info      |         128        |       1[fix]        |         0         |    128   | //产测信息（预留）
+ * |    ekeys/pwd     |         16         |     200[variable]   |         0         |    ~     | //电子密钥（指密卡等）信息
+ * |  ekeys/pwd attr  |         22         |     200[variable]   |         0         |    ~     | //电子密钥属性（时效等）信息
+ * |     record       |         20/48      |     200[variable]   |        12         |    ~     | //离线缓存日志
+ * |    offline pwd   |         8          |     500[variable]   |         4         |    ~     | //离线密码
+ * |  ble parts info  |         12         |     100[variable]   |        64         |    ~     | //蓝牙配件信息
+ * |     custom1      |         0          |         0           |         0         |    ~     | //自定义信息
+ * ----------------------------------------------------------------------------------------------
+ */
+</code></pre>
+<p>按照默认200条指密卡电子密钥，250条离线日志，500条离线密码，100组蓝牙配件，实际占用的空间为</p>
+<pre><code language="language-ABAP" class="language-ABAP">512 + 128 + 16x200 + 22x200 + 48x200 + 12 + 8x500 + 4 + 12x100 + 64 = 23120（22.58k）
+</code></pre>
+<p>通过简单调整相关的宏，修改为100条电子密钥，100条离线日志，100条离线密码，20组蓝牙配件，此时占用空间为</p>
+<pre><code language="language-ABAP" class="language-ABAP">512 + 128 + (16+22)x100 + 48x100 + 8x100 + 12x20 = 10280（10.04k）
+</code></pre>
+<p>FLASH擦写需以1扇区[一般0x1000(4k)]为最小单位，即当前10280字节数据需要分配12K空间。</p>
+<p>我们代码中相关调整如下：</p>
+<pre><code language="language-c" class="language-c">#define STORAGE_EKEYS_MAX_ITEMS         ( 100 )
+#define STORAGE_RECORD_MAX_ITEMS        ( 200 )
+#define STORAGE_OFFLINE_PWD_MAX_ITEMS   ( 500 )
+#define STORAGE_MASTER_INFO_MAX_ITEMS	( 20 )
+
+STATIC VOID_T tbl_lock_storage_param_init(VOID_T)
+{
+    ......
+    //此时flash总共需12k*2=24k，节省了24k,FALSH的起始地址+24k(0x6000)
+    storage_info.env.env_flash_base_addr        = STORAGE_DEV_INFO_BASE_ADDR+0x6000; 
+    //门锁数据占用3个单位的扇区，算上备份区总共占用2*STORAGE_LOGIC_BLOCK_NUMS个扇区
+    #define STORAGE_LOGIC_BLOCK_NUMS	3
+    storage_info.env.env_sector_logic_nums      = STORAGE_LOGIC_BLOCK_NUMS;
+    ......
+    tbl_lock_storage_init(&amp;storage_info);
+}
+</code></pre>
+<p>​		此时12K的FLASH空间仍有部分盈余，我们可以根据实际需要适当增加电子密钥，离线密码等存储数量以充分使用分配的flash空间。</p>
+<p><strong>tbs_storage_env组件存储机制介绍</strong></p>
+<p>​		门锁应用数据存储采用 tbs_storage_env 组件进行管理。该组件为每组数据分配两个独立扇区进行存储，并对每个扇区的数据进行独立校验。通过采用双扇区交替存储的机制，有效减少了FLASH的擦写次数。当检测到FLASH数据校验异常时，系统会自动切换到备份区的数据，确保数据安全。</p>
+<p>​		针对不同数据类型，我们可以进一步考虑采用差异化的存储策略：对于门锁配置信息和密钥信息等关键数据，继续使用env组件进行双备份管理以增强稳定性；而对于日志等非关键信息，则取消双备份机制，以减少FLASH空间占用。这种策略既保证了重要数据的安全性，又优化了存储空间的使用效率。</p>
+<h2 is-upgraded>方法四：蓝牙基础能力裁剪</h2>
+<p>门锁应用基于蓝牙子设备开发包构建，通过合理裁剪非必要的蓝牙功能，可以有效减少固件体积。以下是具体优化建议：</p>
+<p><strong>默认关闭的高级功能</strong></p>
+<ul>
+<li>文件下发</li>
+<li>大数据上报</li>
+<li>配件OTA</li>
+<li>天气服务</li>
+<li>语音功能</li>
+</ul>
+<p><strong>可裁剪的功能代码</strong></p>
+<ol type="1">
+<li>产测相关功能</li>
+</ol>
+<pre><code language="language-c" class="language-c">// 可选择性关闭的产测指令
+//#define TUYA_BLE_AUC_CMD_QUERY_HID          0x01
+//#define TUYA_BLE_AUC_CMD_GPIO_TEST          0x02
+//#define TUYA_BLE_AUC_CMD_QUERY_FINGERPRINT  0x06
+//#define TUYA_BLE_AUC_CMD_RSSI_TEST          0x08
+//#define TUYA_BLE_AUC_CMD_WRITE_COMM_CFG     0x12
+//#define TUYA_BLE_SDK_TEST_CMD_EXTEND        0xF2
+
+// 注：beacon相关逻辑及蓝牙dongle产测(tuya_ble_product_test_over_air)功能也可考虑关闭
+</code></pre>
+<ol type="1" start="2">
+<li>蓝牙协议指令</li>
+</ol>
+<pre><code language="language-c" class="language-c">// 可选择性关闭的协议指令
+//#define FRM_FACTORY_TEST_CMD                        0x0012 //APP-&gt;BLE
+//#define FRM_FACTORY_TEST_RESP                       0x0012 //BLE-&gt;APP
+//#define FRM_NET_CONFIG_INFO_REQ                     0x0021 //APP-&gt;BLE
+//#define FRM_NET_CONFIG_INFO_RESP                    0x0021 //BLE-&gt;APP
+//#define FRM_NET_CONFIG_RESPONSE_REPORT_REQ          0x0022 //APP-&gt;BLE
+//#define FRM_NET_CONFIG_RESPONSE_REPORT_RESP         0x0022 //BLE-&gt;APP
+//#define FRM_DATA_PASSTHROUGH_REQ                    0x0023 //APP&lt;-&gt;BLE //门锁配件（蓝牙钥匙）需要用到该指令
+//#define FRM_REMOTER_PROXY_AUTH_REQ                  0x8030  //BLE-&gt;APP, refer to FRM_GET_APP_LOCAL_TIME_REQ
+//#define FRM_REMOTER_PROXY_AUTH_RESP                 0x8030  //APP-&gt;BLE
+//#define FRM_REMOTER_GROUP_SET_REQ                   0x8031  //APP-&gt;BLE, refer to FRM_ANOMALY_UNBONDING_REQ
+//#define FRM_REMOTER_GROUP_SET_RESP                  0x8031  //BLE-&gt;APP
+//#define FRM_REMOTER_GROUP_DELETE_REQ                0x8032  //APP-&gt;BLE
+//#define FRM_REMOTER_GROUP_DELETE_RESP               0x8032  //BLE-&gt;APP
+//#define FRM_REMOTER_GROUP_GET_REQ                   0x8033  //APP-&gt;BLE
+//#define FRM_REMOTER_GROUP_GET_RESP                  0x8033  //BLE-&gt;APP
+</code></pre>
+<p><strong>注意事项</strong></p>
+<ol type="1">
+<li>保留核心功能：仅保留涂鸦生产解决方案产测授权必需的基本功能和门锁蓝牙数据交互的基本功能</li>
+<li>调试建议：在调试阶段保持协议指令日志输出，验证所有未注释指令的正常解析和处理，确保指令响应的正确性</li>
+<li>验证流程：在裁剪功能后，需全面测试以确保系统稳定性和功能完整性</li>
+</ol>
+<h2 is-upgraded>方案五：硬件升级</h2>
+<ul>
+<li>更换1M FLASH容量的蓝牙芯片</li>
+<li>增加外部FLASH芯片</li>
+</ul>
+<h2 is-upgraded>方案六：协议栈优化（仅适用于BK3633平台）</h2>
+<p>​		通过裁原厂蓝牙协议栈一些门锁应用暂时未用到的功能，如拓展广播，周期性同步传输，PHY更新，安全管理协议等，这使得stack+app固件可以节省32k左右的flash。如有需求，可联系对接的涂鸦项目经理或FAE</p>
+<p class="image-container"><img src="img/dcdd758be5bde8c3.png"></p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+
+  <script src="https://images.tuyacn.com/smart/embed/package/vscode/tool-claat/js/native-shim.js"></script>
+  <script src="https://images.tuyacn.com/smart/embed/package/vscode/tool-claat/js/custom-elements.min.js"></script>
+  <script src="https://images.tuyacn.com/smart/embed/package/vscode/tool-claat/js/prettify.js"></script>
+  <script src="https://images.tuyacn.com/smart/embed/package/vscode/tool-claat/js/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

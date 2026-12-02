@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "tkl_system.h": "c",
+        "tkl_gpio.h": "c",
+        "tdd_button_sensor.h": "c",
+        "uart.h": "c"
+    }
+}

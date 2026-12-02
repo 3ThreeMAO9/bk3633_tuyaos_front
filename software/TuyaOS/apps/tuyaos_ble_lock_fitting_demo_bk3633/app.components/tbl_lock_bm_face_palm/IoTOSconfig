@@ -1,0 +1,33 @@
+# Ktuya bm conf
+
+menu "tbl_lock_bm config"
+    config configUSE_BM_MODULE
+        bool "support bm unlock"
+        default n
+
+    if (configUSE_BM_MODULE)
+        config configUSE_FACE_MODULE
+            bool "support face unlock"
+            default n
+
+        config SUPPORT_MULTIPLE_FACES_PER_USER
+            bool "support multiple faces per user"
+            depends on configUSE_FACE_MODULE
+            default n
+
+        config configUSE_PALM_VEIN_MODULE
+            bool "support palm unlock"
+            default n
+
+        config  SUPPORT_QRCODE_SCANNING
+            bool "support QR Code Scanning"
+            default n
+
+        config BM_ENROLL_TIMEOUT_DURATION
+            int "bm enroll timeout duration (unit:ms)"
+            depends on configUSE_BM_MODULE
+            range 10000 120000
+            default 30000
+    endif
+endmenu
+

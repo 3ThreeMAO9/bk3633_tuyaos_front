@@ -1,0 +1,23 @@
+# Ktuya comp touch tsm12m conf
+
+menu "tdd_touch_tsm12m config"
+    config configUSE_TOUCH_DRIVER
+        bool "config use touch driver"
+        default n
+
+    # config TOUCH_CHANNEL_NUM
+    #    int "touch channel numbers"
+    #    depends on (configUSE_TOUCH_DRIVER)
+    #    range 12 16
+    #    default 12
+
+    # config TOUCH_UNIFIED_SENSITIVITY
+    #    int #"touch unified sensitivity"
+    #    depends on (configUSE_TOUCH_DRIVER)
+    #    range 0 15
+    #    default 8
+    #    ---help---
+    #    touch unified sensitivity, rang form 0-15
+
+endmenu
+
