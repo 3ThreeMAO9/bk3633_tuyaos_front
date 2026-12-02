@@ -598,8 +598,12 @@ uint8_t sdp_info_direct_register(uint8_t conidx, struct gatt_client_handle_info 
     uint8_t free_env_idx;
     uint16_t malloc_size;
 
-    sdp_service_status_reset(0);
-    sdp_service_status_reset(1);
+    /*
+     * Only release the environment of this link. The old code reset both
+     * conidx 0 and 1, which could destroy the SDP environment of the other
+     * link (e.g. the gateway) in a multi-link scenario.
+     */
+    sdp_service_status_reset(conidx);
 
     uart_printf(" %s and %d!!!!!\r\n",__func__,__LINE__);
     malloc_size = ((sizeof(struct prf_char_inf) * 2) + (sizeof(struct prf_char_desc_inf) * 1));
@@ -609,9 +613,9 @@ uint8_t sdp_info_direct_register(uint8_t conidx, struct gatt_client_handle_info 
         return GAP_ERR_INSUFF_RESOURCES;
     }
     
-    free_env_idx = 1;
+    free_env_idx = sdp_service_free_env_find();
     
-    uart_printf("free_env_idx is %d\r\n",free_env_idx);
+    uart_printf("direct register, conidx:%d, free_env_idx:%d\r\n", conidx, free_env_idx);
     if(free_env_idx >= BLE_NB_PROFILES_ADD_MAX)
     {
         uart_printf("not enough env to store profile!!!!!\r\n");

@@ -329,9 +329,19 @@ static int gapm_activity_stopped_ind_handler(ke_msg_id_t const msgid,
 //         app_env.scan_state = APP_SCAN_STATE_CREATED;
         appm_stop_scaning();
     }
-    else if((app_env.init_state == APP_INIT_STATE_CONECTED || app_env.init_state == APP_INIT_STATE_STOPPING) && (p_param->actv_type == GAPM_ACTV_TYPE_INIT))
-    {     
-         app_env.init_state = APP_INIT_STATE_CREATED;//;
+    else if(p_param->actv_type == GAPM_ACTV_TYPE_INIT)
+    {
+        /*
+         * The init activity can be stopped by the controller at any time
+         * (connection failure, cancel, timeout...). Always return to CREATED
+         * so the next connect request is not silently dropped.
+         * The old code only handled CONECTED/STOPPING, so a failed connection
+         * left init_state stuck in CONECTTING forever.
+         */
+        uart_printf("init activity stopped, init_state:%d -> CREATED\r\n", app_env.init_state);
+        if (app_env.init_state != APP_INIT_STATE_IDLE) {
+            app_env.init_state = APP_INIT_STATE_CREATED;
+        }
     }
 
     return (KE_MSG_CONSUMED);
@@ -659,6 +669,12 @@ static int gapm_cmp_evt_handler(ke_msg_id_t const msgid,
 //                 appm_start_scaning();
 //             }           
 //            #endif
+            if(param->status != GAP_ERR_NO_ERROR && app_env.scan_state == APP_SCAN_STATE_CREATING)
+            {
+                /* Creation failed: fall back to IDLE so the next request retries. */
+                uart_printf("create scan activity failed(%d), back to IDLE\r\n", param->status);
+                app_env.scan_state = APP_SCAN_STATE_IDLE;
+            }
         }break;
     #endif
         
@@ -668,6 +684,12 @@ static int gapm_cmp_evt_handler(ke_msg_id_t const msgid,
             if(param->status == GAP_ERR_NO_ERROR)
             {
                  //appm_init_fsm_next();
+            }
+            else if(app_env.init_state == APP_INIT_STATE_CREATING)
+            {
+                /* Creation failed: fall back to IDLE so the next request retries. */
+                uart_printf("create init activity failed(%d), back to IDLE\r\n", param->status);
+                app_env.init_state = APP_INIT_STATE_IDLE;
             }
         }break;
     #endif
@@ -687,6 +709,12 @@ static int gapm_cmp_evt_handler(ke_msg_id_t const msgid,
                    
                // else if(app_env.mesh_adv_state == APP_ADV_STATE_CREATING)
                //     appm_mesh_adv_fsm_next();  
+            }
+            else if(app_env.adv_state == APP_ADV_STATE_CREATING)
+            {
+                /* Creation failed: fall back to IDLE so the next request retries. */
+                uart_printf("create adv activity failed(%d), back to IDLE\r\n", param->status);
+                app_env.adv_state = APP_ADV_STATE_IDLE;
             }
         }break;
         case (GAPM_SET_ADV_DATA): // 0xA9
@@ -781,6 +809,7 @@ static int gapm_cmp_evt_handler(ke_msg_id_t const msgid,
         }break;
         case (GAPM_STOP_ACTIVITY)://0xA5
         {
+            uart_printf("GAPM_STOP_ACTIVITY, status:%d, init_state:%d\r\n", param->status, app_env.init_state);
             if(param->status == GAP_ERR_NO_ERROR)
             {
                 if(app_env.adv_state == APP_ADV_STATE_STOPPING)
@@ -801,6 +830,17 @@ static int gapm_cmp_evt_handler(ke_msg_id_t const msgid,
                 }
                 #endif
             }
+
+            #if (BLE_CENTRAL)
+            /*
+             * The stop may fail because the controller already stopped the
+             * activity (e.g. connection failure). In either case it cannot be
+             * used anymore, so leave STOPPING instead of staying there forever.
+             */
+            if (app_env.init_state == APP_INIT_STATE_STOPPING) {
+                app_env.init_state = APP_INIT_STATE_CREATED;
+            }
+            #endif
         }break;
         case (GAPM_DELETE_ACTIVITY)://0xA7
         {
@@ -1090,7 +1130,7 @@ static int gapc_param_update_req_ind_handler(ke_msg_id_t const msgid,
                                            ke_task_id_t const src_id)
 {
     app_env.conidx = KE_IDX_GET(src_id);
-    uart_printf("gapc_param_update_req_ind_handler, conidx:%d, intv_min:%d, intv_max:%d\r\n", app_env.conidx, param->intv_min, param->intv_max);
+    uart_printf("gapc_param_update_req_ind_handler, conidx:%d (global app_env.conidx overwritten), intv_min:%d, intv_max:%d\r\n", app_env.conidx, param->intv_min, param->intv_max);
 
     // Check if the received Connection Handle was valid
     if (app_env.conidx != GAP_INVALID_CONIDX)
@@ -1402,7 +1442,17 @@ static int gapc_disconnect_ind_handler(ke_msg_id_t const msgid,
 //            ke_timer_set(APP_START_SCAN_TIMER,TASK_APP,20);
         }
     
-        //app_env.init_state = APP_INIT_STATE_CREATED;
+        /*
+         * A master link has gone away. If the init activity was not reset by
+         * GAPM_ACTIVITY_STOPPED_IND (e.g. the indication was missed), make
+         * sure the next connect request can be accepted.
+         */
+        if (app_env.init_state == APP_INIT_STATE_CONECTED ||
+            app_env.init_state == APP_INIT_STATE_CONECTTING ||
+            app_env.init_state == APP_INIT_STATE_STOPPING) {
+            uart_printf("master disconnected, init_state:%d -> CREATED\r\n", app_env.init_state);
+            app_env.init_state = APP_INIT_STATE_CREATED;
+        }
     }
 
     app_env.connected = 0;

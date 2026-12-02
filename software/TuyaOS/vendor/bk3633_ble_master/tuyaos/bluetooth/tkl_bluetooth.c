@@ -957,7 +957,7 @@ OPERATE_RET tkl_ble_gap_scan_start(TKL_BLE_GAP_SCAN_PARAMS_T CONST *p_scan_param
     } else if (app_env.scan_state == APP_SCAN_STATE_CREATED) {
         TKL_BLE_PRINTF("start scanning, inv: %d, wd: %d", p_scan_params->interval, p_scan_params->window);
         appm_start_scaning_with_param(p_scan_params->interval, p_scan_params->window);
-    } else if (app_env.adv_state == APP_SCAN_STATE_STOPPING) {
+    } else if (app_env.scan_state == APP_SCAN_STATE_STOPPING) {
         // current is stopping
         TKL_BLE_PRINTF("scan is stopping");
     } else {
@@ -1206,7 +1206,23 @@ OPERATE_RET tkl_ble_vendor_command_control(USHORT_T opcode, VOID_T *user_data, U
     TKL_BLE_HEXDUMP("opr data:", user_data, data_len);
     if (opcode == 0x200) {
         UINT8_T *data_ptr = (UINT8_T *)user_data;
-        sdp_info_direct_register(app_env.conidx,(struct gatt_client_handle_info*)(data_ptr+2));
+        UINT16_T conn_idx = 0;
+
+        if (data_ptr == NULL || data_len < (2 + sizeof(struct gatt_client_handle_info))) {
+            TKL_BLE_PRINTF("serv disc filter: invalid data, len:%d", data_len);
+            return OPRT_INVALID_PARM;
+        }
+
+        /*
+         * First two bytes are the connection index carried by the central
+         * library. Do NOT use the global app_env.conidx: with two links
+         * (gateway + lock) it can be overwritten by the gateway connection or
+         * by a connection parameter update, which registers the lock service
+         * handles on the wrong link.
+         */
+        conn_idx = (UINT16_T)(data_ptr[0] | (data_ptr[1] << 8));
+        TKL_BLE_PRINTF("serv disc filter, payload conn_idx:%d, app_env.conidx:%d", conn_idx, app_env.conidx);
+        sdp_info_direct_register((UINT8_T)conn_idx, (struct gatt_client_handle_info*)(data_ptr+2));
         return OPRT_OK;
     } else if (opcode == 0x201) {
         appm_stop_connencting();

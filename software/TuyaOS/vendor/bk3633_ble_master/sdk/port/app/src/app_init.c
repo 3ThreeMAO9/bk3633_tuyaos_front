@@ -111,6 +111,12 @@ uint8_t appm_start_connecting(struct gap_bdaddr bdaddr)
         // Keep the current operation
         app_env.init_state = APP_INIT_STATE_CONECTTING;
     }
+    else
+    {
+        //!< Report the state error to the caller instead of silently dropping the request.
+        uart_printf("appm_start_connecting rejected, init_state:%d\r\n", app_env.init_state);
+        ret = APPM_ERROR_STATE;
+    }
     return ret;
 }
 
@@ -154,6 +160,12 @@ uint8_t appm_start_connecting_with_param(struct gap_bdaddr bdaddr, struct gapc_c
 
         // Keep the current operation
         app_env.init_state = APP_INIT_STATE_CONECTTING;
+    }
+    else
+    {
+        //!< Report the state error to the caller instead of silently dropping the request.
+        uart_printf("appm_start_connecting_with_param rejected, init_state:%d\r\n", app_env.init_state);
+        ret = APPM_ERROR_STATE;
     }
     return ret;
 }

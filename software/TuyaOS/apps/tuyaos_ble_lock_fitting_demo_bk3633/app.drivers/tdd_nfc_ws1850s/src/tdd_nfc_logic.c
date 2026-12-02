@@ -343,10 +343,37 @@ OPERATE_RET mifare_block_write(UINT8_T block_num, UINT8_T *data_buff)
     return OPRT_COM_ERROR;
 }
 
+/**
+ * @brief Dump the LPCD sampled value read from the chip.
+ *
+ * WS1850S is register compatible with MFRC522: register 0x3B is TestADCReg,
+ * which shows the actual ADC I/Q sample value (high/low nibble). Register
+ * 0x3A is also printed as a secondary candidate because the LPCD register
+ * map of WS1850S is not public.
+ *
+ * The LPCD configuration ends with 0x37 = 0x00 (normal page), so the read
+ * below returns the last sample taken by the LPCD engine. It MUST be called
+ * before nfc_chip_soft_reset(), which clears the value.
+ */
+STATIC VOID_T lpcd_dump_sample_value(VOID_T)
+{
+    UINT8_T test_adc  = 0;
+    UINT8_T test_dac2 = 0;
+
+    nfc_get_register_value(0x3b, &test_adc);
+    nfc_get_register_value(0x3a, &test_dac2);
+
+    TDD_NFC_LOGI("lpcd sample: TestADC(0x3B)=0x%02X hi=0x%X lo=0x%X, TestDAC2(0x3A)=0x%02X",
+                 test_adc, (test_adc >> 4) & 0x0F, test_adc & 0x0F, test_dac2);
+}
+
 STATIC UINT8_T lpcd_read_card_event(VOID_T)
 {
     STATIC BOOL_T card_avoid_repeat = FALSE;
     UINT8_T result;
+
+    /* Read the LPCD sampled value before the soft reset clears it. */
+    lpcd_dump_sample_value();
 
     nfc_chip_soft_reset();
     nfc_initial_reader_a();

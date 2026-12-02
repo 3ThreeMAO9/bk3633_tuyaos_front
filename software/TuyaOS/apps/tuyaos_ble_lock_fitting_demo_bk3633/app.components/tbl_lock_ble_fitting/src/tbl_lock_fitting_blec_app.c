@@ -392,6 +392,7 @@ STATIC OPERATE_RET tbl_blec_app_device_status(TAL_BLE_PEER_INFO_T peer_info, TBL
                 fitting_app_mgt_data.pre_conn_handle = peer_info.conn_handle;
             } else {
                 //!< send open lock dp to peer
+                tbl_lock_log_info("====> rebind success, send DP71, conn_handle[0x%x], pre_conn_status[%d]", peer_info.conn_handle, fitting_app_mgt_data.pre_conn_status);
                 tbl_blec_app_transfer_dp71_to_lock(peer_info.conn_handle, &fitting_app_mgt_data.oprt_info);
             }
         } break;
@@ -541,6 +542,9 @@ OPERATE_RET tbl_lock_fitting_blec_app_connect_policy(INT32_T appoint_slave_id)
     }
 
     // do scan
+    tbl_lock_log_info("====> no direct connect target, bond_nbs:%d, pv=%d, addr_zero=%d, fallback to scan",
+                      bond_nbs, slave_info.info.pv.bits.pv,
+                      tal_util_buffer_value_is_all_x(slave_info.info.peer_addr.addr, 6, 0x00));
     scan_need_match_slaveid = appoint_slave_id;
 
     TAL_BLE_SCAN_PARAMS_T tal_scan_param = {
@@ -594,6 +598,8 @@ OPERATE_RET tbl_lock_fitting_blec_app_unlock_policy(INT32_T appoint_slave_id)
         //!< need unlock immediately after connected, so cancel pre_conn status
         fitting_app_mgt_data.pre_conn_status = APP_PRE_CONN_IDLE;
     } else {
+        tbl_lock_log_info("====> unlock policy: not connected, start connect, pre_conn_status:%d, appoint_slave_id:%d",
+                          fitting_app_mgt_data.pre_conn_status, appoint_slave_id);
         tbl_lock_fitting_blec_app_connect_policy(appoint_slave_id);
     }
 
