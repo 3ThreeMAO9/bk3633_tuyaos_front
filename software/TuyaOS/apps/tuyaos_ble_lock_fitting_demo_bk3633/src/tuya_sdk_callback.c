@@ -266,6 +266,12 @@ STATIC VOID_T tuya_ble_evt_callback(TAL_BLE_EVT_PARAMS_T *p_event)
 STATIC VOID_T tuya_log_output_cb(IN CONST CHAR_T *str)
 {
     VOID_T tkl_system_log_output(CONST UINT8_T *buf, UINT32_T size);
+
+    /* 调试用：只输出 NFC 相关日志，屏蔽其他模块日志 */
+    if (strstr(str, "nfc") == NULL && strstr(str, "NFC") == NULL) {
+        return;
+    }
+
     tkl_system_log_output((VOID_T*)str, strlen((VOID_T*)str));
 }
 
