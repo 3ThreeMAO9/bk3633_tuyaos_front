@@ -12,6 +12,7 @@
 #include "tdd_nfc_comm.h"
 #include "tkl_system.h"
 #include "tal_log.h"
+#include "tal_sw_timer.h"
 
 /***********************************************************************
  ********************* constant ( macro and enum ) *********************
@@ -39,6 +40,7 @@ extern UINT8_T      tdd_nfc_get_irq_state(VOID_T);
 extern VOID_T       tdd_nfc_reinit_timer_start(VOID_T);
 
 STATIC VOID_T lpcd_read_adc(VOID_T);
+STATIC VOID_T lpcd_adc_timer_start(VOID_T);
 
 STATIC VOID_T nfc_get_register_value(UINT8_T addr, UINT8_T *regdata)
 {
@@ -253,9 +255,8 @@ VOID_T nfc_lpcd_start(UINT8_T delta, UINT8_T swingscnt)
 	tdd_nfc_write_byte(0X03,0XA0);//IRQ
 	tdd_nfc_write_byte(0x01, 0x10); //PCD soft powerdown
 
-	/* wait one LPCD detection cycle, then dump the ADC values */
-	tkl_system_delay(500);
-	lpcd_read_adc();
+	/* print the ADC values once per second */
+	lpcd_adc_timer_start();
 }
 
 OPERATE_RET mifare_auth(UINT8_T mode, UINT8_T sector, UINT8_T *mifare_key, UINT8_T *card_uid)
@@ -354,7 +355,7 @@ OPERATE_RET mifare_block_write(UINT8_T block_num, UINT8_T *data_buff)
  *
  * Adapted from the reference LPCD driver: select the LPCD analog page,
  * read the ADC reference value (0x31) and the detection value (0x32),
- * then print their difference. Called every time the LPCD is configured.
+ * then print their difference. Called once per second while LPCD runs.
  */
 STATIC VOID_T lpcd_read_adc(VOID_T)
 {
@@ -369,6 +370,26 @@ STATIC VOID_T lpcd_read_adc(VOID_T)
 
     TDD_NFC_LOGI("LPCD ADC: reg[0x31]=%u, reg[0x32]=%u, diff=%d",
                  ref_data, det_data, (INT32_T)ref_data - (INT32_T)det_data);
+}
+
+STATIC TIMER_ID lpcd_adc_timer = NULL;
+
+STATIC VOID_T lpcd_adc_timer_cb(TIMER_ID timer_id, VOID_T *arg)
+{
+    lpcd_read_adc();
+}
+
+STATIC VOID_T lpcd_adc_timer_start(VOID_T)
+{
+    if (lpcd_adc_timer == NULL) {
+        tal_sw_timer_create(lpcd_adc_timer_cb, NULL, &lpcd_adc_timer);
+    }
+
+    if (lpcd_adc_timer == NULL) {
+        return;
+    }
+
+    tal_sw_timer_start(lpcd_adc_timer, 1000, TAL_TIMER_CYCLE);
 }
 
 STATIC UINT8_T lpcd_read_card_event(VOID_T)

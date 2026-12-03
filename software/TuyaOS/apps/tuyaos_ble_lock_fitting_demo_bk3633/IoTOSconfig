@@ -195,8 +195,8 @@ if (configUSE_BLE_MODULE)
 
             config TUYA_APP_BINDING_TIMEOUT_PERIOD
                 int "pair network timeout period(unit:ms)"
-                range 30000 180000
-                default 120000
+                range 1000 180000
+                default 2000
                 ---help---
                 <TUYA_APP_BINDING_TIMEOUT_PERIOD> Pair network timeout period, unit:ms
         endif
