@@ -39,10 +39,10 @@
 #define SEC_ALL_BACKUP_OAD_END_4M_FADDR             (0x7C000) //(512-16) * 1024
 
 #define SEC_PART_IMAGE_ALLOC_START_4M_FADDR         (0x2F000)
-#define SEC_PART_IMAGE_ALLOC_END_4M_FADDR           (0x4E000)
-#define SEC_PART_BACKUP_OAD_HEADER_4M_FADDR         (0x4E000)
-#define SEC_PART_BACKUP_OAD_IMAGE_4M_FADDR          (0x4E010)
-#define SEC_PART_BACKUP_OAD_END_4M_FADDR            (0x6D000) //(512-16) * 1024
+#define SEC_PART_IMAGE_ALLOC_END_4M_FADDR           (0x51000)   // 原 0x4E000 +12KB: App Image 区扩 12KB
+#define SEC_PART_BACKUP_OAD_HEADER_4M_FADDR         (0x51000)   // 跟随 Image End 同步上移
+#define SEC_PART_BACKUP_OAD_IMAGE_4M_FADDR          (0x51010)   // 跟随 Image End 同步上移
+#define SEC_PART_BACKUP_OAD_END_4M_FADDR            (0x7B000)   // 原 0x6D000 +56KB: OTA Backup 扩 44KB, 回收 SDK_Test+Setting 区
 
 #define OAD_APP_PART_UID                    (0x42424242)
 #define OAD_APP_STACK_UID                   (0x53535353)

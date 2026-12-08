@@ -29,7 +29,9 @@ SECTIONS 0x2c400 ALIGN 32
         *(+ZI)
     } 
 	
-    ScatterAssert((LoadLength(ROM) + LoadLength(RAM_DATA)) < 0x53000 )
+    ; 新分区: Bootloader SEC_PART_IMAGE_ALLOC_END_4M_FADDR=0x51000, APP SECTIONS base=0x2C400
+    ; LoadLength 上限 = 0x51000 - 0x2C400 = 0x24C00 = 150KB (从原 0x53000 调整为与 Bootloader Image 区对齐的严格值)
+    ScatterAssert((LoadLength(ROM) + LoadLength(RAM_DATA)) < 0x24C00 )
 	
 	
 	

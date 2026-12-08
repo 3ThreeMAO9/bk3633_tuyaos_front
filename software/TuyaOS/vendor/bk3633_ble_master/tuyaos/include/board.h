@@ -50,25 +50,34 @@ extern "C"
 #define BOARD_CHIP_TYPE                         ( 0 )
 #endif
 
+// 新分区（扩 App Image + OTA Backup, 回收闲置 SDK_Test + 缩 OTA_Setting 合并到 NVS）
+// 必须同步修改 boot_for_all_roles/app/bim_updataImage.h 的 4M 分区宏并重新编译 bootloader
+// Flash 布局:
+//   0x00000 ~ 0x1F000: Bootloader bin
+//   0x1F000 ~ 0x2C400: RWIP Stack bin
+//   0x2C400 ~ 0x2F000: OAD Header + 间隔
+//   0x2F000 ~ 0x51000: App Image 区 (Bootloader 定义, 含间隔 11KB)
+//   0x51000 ~ 0x7B000: OTA Backup 区 (168KB, 扩 44KB)
+//   0x7B000 ~ 0x80000: NVS(TUYA_INFO) + OTA_Setting + 余量 (20KB, 原 SDK_Test 闲置 + Setting 缩)
 #if (BOARD_CHIP_TYPE == 0)
 #ifndef BOARD_FLASH_TUYA_INFO_START_ADDR
-#define BOARD_FLASH_TUYA_INFO_START_ADDR        (0x79000)
+#define BOARD_FLASH_TUYA_INFO_START_ADDR        (0x7B000)   // 原 0x79000 → 与 Setting 合并到同一擦除块
 #endif
 
 #ifndef BOARD_FLASH_SDK_TEST_START_ADDR
-#define BOARD_FLASH_SDK_TEST_START_ADDR         (0x75000)
+#define BOARD_FLASH_SDK_TEST_START_ADDR         (0x7B000)   // 闲置区回收, 与 TUYA_INFO 合并; 无 Attach OTA/FTM 时不再使用
 #endif
 
 #ifndef BOARD_FLASH_OTA_START_ADDR
-#define BOARD_FLASH_OTA_START_ADDR              (0x4E000)//修改这个还需要修改boot
+#define BOARD_FLASH_OTA_START_ADDR              (0x51000)   // 原 0x4E000 + 3KB, 同步 Boot SEC_PART_BACKUP_OAD_HEADER_4M_FADDR
 #endif
 
 #ifndef BOARD_FLASH_OTA_END_ADDR
-#define BOARD_FLASH_OTA_END_ADDR                (0x6D000)
+#define BOARD_FLASH_OTA_END_ADDR                (0x7B000)   // 原 0x6D000 + 56KB, 同步 Boot SEC_PART_BACKUP_OAD_END_4M_FADDR
 #endif
 
 #ifndef BOARD_FLASH_OTA_SETTING_ADDR
-#define BOARD_FLASH_OTA_SETTING_ADDR            (0x7D000)
+#define BOARD_FLASH_OTA_SETTING_ADDR            (0x7B000)   // 原 0x7D000, 移到 NVS 合并区起点 (结构体仅 72B, 擦除单位 4KB)
 #endif
 
 #ifndef BOARD_FLASH_OTA_SIZE
