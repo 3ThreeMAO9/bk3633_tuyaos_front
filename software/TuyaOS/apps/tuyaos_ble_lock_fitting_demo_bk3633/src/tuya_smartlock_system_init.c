@@ -64,7 +64,7 @@ STATIC VOID_T tdl_lock_fp_module_param_init(VOID_T)
     fp_cfg_paras_t fp_paras = {
         .baud               = 57600,
         .pwrup_wait_period  = 80,
-        .enroll_counter     = 6,//ÕâÀïÒªÍ¬²½¸ÄÂ¼Èë´ÎÊı£¬·ñÔòappÏÔÊ¾´íÎó
+        .enroll_counter     = 6,//è¿™é‡Œè¦åŒæ­¥æ”¹å½•å…¥æ¬¡æ•°ï¼Œå¦åˆ™appæ˜¾ç¤ºé”™è¯¯
         .security_level     = 0,
         .default_int_level  = 0,
     };
@@ -124,9 +124,9 @@ STATIC VOID_T custom_lock_menu_init(VOID_T)
 STATIC INT16_T custom_vbat_calc_callback(INT32_T adc_val)
 {
     INT16_T vol;
-    /* vbat = result * 3.3 * divider_ratio *1000 / 1023, unit:mV */
-    float f_vol = (adc_val * 3.3 * VBAT_AMPLIFICATION * 1000) / 1023;
-    vol = (INT16_T)(f_vol);
+    /* vbat = result * 3.3 * divider_ratio *1000 / 1023, unit:mV
+     * çº¯æ•´æ•°è¿ç®—, 3.3*1000=3300, æ¶ˆå» float ä¾èµ–çœ ~5-7KB æµ®ç‚¹åº“ ROM */
+    vol = (INT16_T)(((UINT32_T)adc_val * 3300U * (UINT32_T)VBAT_AMPLIFICATION) / 1023U);
     return vol;
 }
 

@@ -139,9 +139,9 @@ STATIC VOID_T custom_lock_menu_init(VOID_T)
 STATIC INT16_T custom_vbat_calc_callback(INT32_T adc_val)
 {
     INT16_T vol;
-    /* vbat = result * 3.3 * divider_ratio *1000 / 1023, unit:mV */
-    float f_vol = (adc_val * 3.3 * VBAT_AMPLIFICATION * 1000) / 1023;
-    vol = (INT16_T)(f_vol);
+    /* vbat = result * 3.3 * divider_ratio *1000 / 1023, unit:mV
+     * 纯整数运算, 3.3*1000=3300, 消去 float 依赖省 ~5-7KB 浮点库 ROM */
+    vol = (INT16_T)(((UINT32_T)adc_val * 3300U * (UINT32_T)VBAT_AMPLIFICATION) / 1023U);
     return vol;
 }
 
