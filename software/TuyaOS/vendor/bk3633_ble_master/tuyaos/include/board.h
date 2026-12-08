@@ -23,7 +23,7 @@ extern "C"
  ********************* constant ( macro and enum ) *********************
  **********************************************************************/
 #ifndef BOARD_ENABLE_LOG
-#define BOARD_ENABLE_LOG                        (1)
+#define BOARD_ENABLE_LOG                        (0)   // 关 BLE SDK 层日志 (量产/节省 Flash, ENABLE_LOG 已关)
 #endif
 
 #if (BOARD_ENABLE_LOG)

@@ -16,20 +16,21 @@
 #define STORAGE_DEV_INFO_BASE_ADDR 0x6D000
 // CONFIG_TUYA_SDK_DEBUG_MODE is not set
 #define TUYA_SDK_DEBUG_MODE 1
+#define TUYA_SDK_TEST 0   // 关 TUYA SDK 测试函数 (与 configFTM_ENABLED 配合, 授权码读写不受影响)
 #define BOARD_TIMER_MAX_NUM 48
 #define BOARD_GPIO_IRQ_NUM 16
 #define TUYA_BLE_AUTO_REQUEST_TIME_CONFIGURE 3
-#define ENABLE_LOG 1
+#define ENABLE_LOG 0   // 关所有日志 (量产/节省 Flash)
 
 //
 // log config
 //
 // CONFIG_BOARD_ENABLE_LOG is not set
 // CONFIG_TUYA_BLE_LOG_ENABLE is not set
-#define TUYA_GLOBAL_ERR_LOG_ENABLE 1
-#define TAPP_LOCK_LOG_ENABLE 1
-#define TBL_LOCK_LOG_ENABLE 1
-#define TDD_LOCK_LOG_ENABLE 1
+#define TUYA_GLOBAL_ERR_LOG_ENABLE 0   // ENABLE_LOG=0 后不生效, 显式关省死代码
+#define TAPP_LOCK_LOG_ENABLE 0
+#define TBL_LOCK_LOG_ENABLE 0
+#define TDD_LOCK_LOG_ENABLE 0
 // end of log config
 
 #define configUSE_BLE_MODULE 1
@@ -45,6 +46,7 @@
 #define TUYA_BLE_APP_ON_DEMAND_ADV_PERIOD 30000
 #define TUYA_BLE_MAX_CONNECTIONS 1
 // CONFIG_TUYA_BLE_FEATURE_ATTACH_OTA_ENABLE is not set
+#define TUYA_BLE_FEATURE_ATTACH_OTA_ENABLE 0   // 关闭 Attach OTA (SDK_Test 闲置区一起回收)
 #define TUYA_BLE_CENTRAL_ENABLE 1
 #define BLEC_BOND_SLAVE_MAX_NUM 4
 #define MASTER_CONN_LINK_MAX_NUM 1
@@ -83,7 +85,7 @@
 // end of sensor config
 
 #define configUSE_LIGHT_MODULE 1
-#define configFTM_ENABLED 1
+#define configFTM_ENABLED 0   // 关产测 FTM (量产版, 授权码写入读出独立不受影响)
 #define configPDL_SIMULATOR_ENABLE 0
 #define configSUPORT_SLEEP_MODE 1
 

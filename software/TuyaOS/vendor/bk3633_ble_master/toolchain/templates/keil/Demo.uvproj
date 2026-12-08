@@ -413,7 +413,7 @@
             <ScatterFile>..\vendor\bk3633_ble_master\sdk\BK3633_DesignKit_V06_2512\SDK\src\system\all_roles_app_link_1.txt</ScatterFile>
             <IncludeLibs></IncludeLibs>
             <IncludeLibsPath></IncludeLibsPath>
-            <Misc>--entry sys_Reset ..\vendor\bk3633_ble_master\sdk\BK3633_DesignKit_V06_2512\SDK\src\system\all_roles_stack_symbol.txt</Misc>
+            <Misc>--entry sys_Reset ..\vendor\bk3633_ble_master\sdk\BK3633_DesignKit_V06_2512\SDK\src\system\all_roles_stack_symbol.txt --remove --merge</Misc>
             <LinkerInputFile></LinkerInputFile>
             <DisabledWarnings></DisabledWarnings>
           </LDads>
