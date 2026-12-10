@@ -56,8 +56,8 @@ extern "C"
 //   0x00000 ~ 0x1F000: Bootloader bin
 //   0x1F000 ~ 0x2C400: RWIP Stack bin
 //   0x2C400 ~ 0x2F000: OAD Header + 间隔
-//   0x2F000 ~ 0x51000: App Image 区 (Bootloader 定义, 含间隔 11KB)
-//   0x51000 ~ 0x7B000: OTA Backup 区 (168KB, 扩 44KB)
+//   0x2F000 ~ 0x55000: App Image 区 (152KB)
+//   0x55000 ~ 0x7B000: OTA Backup 区 (152KB, 由原 168KB 匀 16KB 给 App)
 //   0x7B000 ~ 0x80000: NVS(TUYA_INFO) + OTA_Setting + 余量 (20KB, 原 SDK_Test 闲置 + Setting 缩)
 #if (BOARD_CHIP_TYPE == 0)
 #ifndef BOARD_FLASH_TUYA_INFO_START_ADDR
@@ -69,11 +69,11 @@ extern "C"
 #endif
 
 #ifndef BOARD_FLASH_OTA_START_ADDR
-#define BOARD_FLASH_OTA_START_ADDR              (0x51000)   // 原 0x4E000 + 3KB, 同步 Boot SEC_PART_BACKUP_OAD_HEADER_4M_FADDR
+#define BOARD_FLASH_OTA_START_ADDR              (0x55000)   // 同步 Boot SEC_PART_BACKUP_OAD_HEADER_4M_FADDR
 #endif
 
 #ifndef BOARD_FLASH_OTA_END_ADDR
-#define BOARD_FLASH_OTA_END_ADDR                (0x7B000)   // 原 0x6D000 + 56KB, 同步 Boot SEC_PART_BACKUP_OAD_END_4M_FADDR
+#define BOARD_FLASH_OTA_END_ADDR                (0x7B000)   // 不动, 同步 Boot SEC_PART_BACKUP_OAD_END_4M_FADDR (OTA 区 152KB)
 #endif
 
 #ifndef BOARD_FLASH_OTA_SETTING_ADDR
