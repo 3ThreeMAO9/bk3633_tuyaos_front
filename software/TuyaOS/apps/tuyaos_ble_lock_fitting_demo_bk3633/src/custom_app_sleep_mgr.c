@@ -158,14 +158,17 @@ BOOL_T lp_mgr_sleep_allowed_check(VOID_T)
     }
 #endif
 
+#if (!DEV_ROLE_AS_FITTING)
     // 电机正在动作时绝不允许休眠。
     // 休眠会挂起软件定时器与角度采集，电机就失去"按角度到位停止"和"超时停止"
     // 的依据，只能等下一次唤醒才被制动。现场表现为：网关下发开锁后打印立刻出来
     // (motor start)，但锁要几十秒后才真正动作。
+    // 注意：fitting(前面板)工程 DEV_ROLE_AS_FITTING=1，tdl_motor_ops 未定义。
     if (tdl_motor_ops.get_speed() != 0) {
         tuya_pm_log("sleep not allowed: motor running");
         return FALSE;
     }
+#endif
 
     return TRUE;
 }
