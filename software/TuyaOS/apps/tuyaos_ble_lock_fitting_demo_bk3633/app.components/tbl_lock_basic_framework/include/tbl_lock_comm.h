@@ -128,6 +128,15 @@ BOOL_T tbl_lock_is_within_disturb_mode_timeslot(VOID_T);
 OPERATE_RET tbl_lock_ble_advertising_pending_start(lock_adv_evt_t adv_evt, UINT32_T period);
 
 /**
+ * @brief tbl_lock_ble_sleep_adv_prepare
+ *
+ * @param[in] none: none
+ *
+ * @return TRUE if allow to sleep; FALSE to delay sleep (advertising is being started)
+ */
+BOOL_T tbl_lock_ble_sleep_adv_prepare(VOID_T);
+
+/**
  * @brief tbl_lock_ble_advertising_stop
  *
  * @param[in] none: none
