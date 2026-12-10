@@ -170,13 +170,25 @@ STATIC VOID_T tuya_ble_evt_callback(TAL_BLE_EVT_PARAMS_T *p_event)
             tuya_ble_attach_ota_disconn_handler();
 #endif
 
-#if defined(TUYA_BLE_FEATURE_OTA_ENABLE) && (TUYA_BLE_FEATURE_OTA_ENABLE == 1)
-            if (tuya_ble_ota_disconn_handler() == 1) {
-                tbl_lock_ble_advertising_pending_start(ADV_BLE_EVT_DISCONNECT, TUYA_BLE_APP_CONTINUE_ADV_PERIOD_AFTER_DISCONNECT);
-            }
+            /* 只有在没有其它 BLE 链路时才重启广播。
+             * is_allow_start_advertising() 读取的 connect_status[] 由 Tuya 任务异步更新，
+             * 断连回调瞬间可能仍是 BONDING_CONN；connum 已在回调前自减，用真实连接数兜底。 */
+#if (TUYA_BLE_MAX_CONNECTIONS > 1)
+            if (tal_ble_conn_num_get() == 0 ||
+                tuya_ble_multi_link_is_allow_start_advertising() == TRUE) {
 #else
-            tbl_lock_ble_advertising_pending_start(ADV_BLE_EVT_DISCONNECT, TUYA_BLE_APP_CONTINUE_ADV_PERIOD_AFTER_DISCONNECT);
+            {
 #endif
+#if defined(TUYA_BLE_FEATURE_OTA_ENABLE) && (TUYA_BLE_FEATURE_OTA_ENABLE == 1)
+                if (tuya_ble_ota_disconn_handler() == 1) {
+                    tbl_lock_ble_advertising_pending_start(ADV_BLE_EVT_DISCONNECT, TUYA_BLE_APP_CONTINUE_ADV_PERIOD_AFTER_DISCONNECT);
+                }
+#else
+                tbl_lock_ble_advertising_pending_start(ADV_BLE_EVT_DISCONNECT, TUYA_BLE_APP_CONTINUE_ADV_PERIOD_AFTER_DISCONNECT);
+#endif
+            } else {
+                TAL_PR_INFO("skip adv restart: other BLE link still active");
+            }
             tal_app_server_conn_handle = 0xFFFF;
         } break;
 

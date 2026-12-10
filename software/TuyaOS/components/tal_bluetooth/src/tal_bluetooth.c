@@ -761,6 +761,16 @@ OPERATE_RET tal_ble_advertising_stop(VOID_T)
     return tkl_ble_gap_adv_stop();
 }
 
+BOOL_T tal_ble_advertising_is_started(VOID_T)
+{
+    return tkl_ble_gap_adv_is_started();
+}
+
+UINT8_T tal_ble_conn_num_get(VOID_T)
+{
+    return tkl_ble_gap_conn_num_get();
+}
+
 OPERATE_RET tal_ble_advertising_data_update(TAL_BLE_DATA_T *p_adv, TAL_BLE_DATA_T *p_scan_rsp)
 {
     TKL_BLE_DATA_T adv_data = {0};

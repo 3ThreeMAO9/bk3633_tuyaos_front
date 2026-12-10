@@ -117,6 +117,9 @@ STATIC VOID_T tuya_ble_protocol_callback(tuya_ble_cb_evt_param_t* event)
                 tuya_ble_update_conn_param_timer_start();
 
                 tuya_ble_app_communicate_timeout_timer_start();
+#if (TUYA_BLE_MAX_CONNECTIONS > 1)
+                tbl_lock_ble_advertising_pending_start(ADV_BLE_EVT_CONNECT, TUYA_BLE_APP_CONTINUES_ADV_PERIOD);
+#endif
 #if (configSUPORT_SLEEP_MODE)
                 dev_lp_mgr_ops.wakeup_handler(FALSE);
 #endif
@@ -124,7 +127,17 @@ STATIC VOID_T tuya_ble_protocol_callback(tuya_ble_cb_evt_param_t* event)
                 tfm_lock_simulator_sync_ble_connect_state(TRUE);
 #endif
             } else if (event->connect_status == BONDING_UNCONN) {
+#if (TUYA_BLE_MAX_CONNECTIONS > 1)
+                tuya_ble_multi_link_connect_monitor_timer_stop(event->conn_idx);
+                /* 断连回调里 is_allow_start_advertising() 可能读到旧的连接状态而跳过重启广播，
+                 * 状态真正更新为 UNCONN 后再兜底检查一次，避免广播永久停掉。 */
+                if (tuya_ble_multi_link_is_allow_start_advertising() &&
+                    !tal_ble_advertising_is_started()) {
+                    tbl_lock_ble_advertising_pending_start(ADV_BLE_EVT_DISCONNECT, TUYA_BLE_APP_CONTINUE_ADV_PERIOD_AFTER_DISCONNECT);
+                }
+#else
                 tuya_ble_connect_monitor_timer_stop();
+#endif
 #if (configPDL_SIMULATOR_ENABLE)
                 tfm_lock_simulator_sync_ble_connect_state(FALSE);
 #endif

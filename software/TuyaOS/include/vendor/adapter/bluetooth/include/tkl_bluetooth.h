@@ -89,6 +89,28 @@ OPERATE_RET tkl_ble_gap_adv_start(TKL_BLE_GAP_ADV_PARAMS_T CONST *p_adv_params);
 OPERATE_RET tkl_ble_gap_adv_stop(VOID);
 
 /**
+ * @brief   Check whether advertising is currently running
+ * @param   VOID
+ * @return  TRUE: advertising is started, FALSE: not advertising
+ * */
+BOOL_T tkl_ble_gap_adv_is_started(VOID);
+
+/**
+ * @brief   Force rebuild advertising (delete all activities then create/start again)
+ * @param   VOID
+ * @return  OPRT_OK on success
+ * @note    Used to recover from a stuck adv state machine (e.g. lost command completion).
+ * */
+OPERATE_RET tkl_ble_gap_adv_force_restart(VOID);
+
+/**
+ * @brief   Get the number of active BLE connections
+ * @param   VOID
+ * @return  active connection count
+ * */
+UINT8_T tkl_ble_gap_conn_num_get(VOID);
+
+/**
  * @brief   Setting advertising data
  * @param   [in] p_adv:         Data to be used in advertisement packets, and include adv data len
  *          [in] p_scan_rsp:    Data to be used in advertisement respond packets, and include rsp data len

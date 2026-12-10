@@ -880,6 +880,42 @@ OPERATE_RET tkl_ble_gap_adv_stop(VOID)
     return OPRT_OK;
 }
 
+OPERATE_RET tkl_ble_gap_adv_force_restart(VOID)
+{
+    TKL_BLE_PRINTF("%s, adv_state=%d", __func__, app_env.adv_state);
+
+    // 强制重建广播：清掉所有等待/中间标志，绕过 STOPPING/STARTING 等可能已经卡死的状态，
+    // 直接走"删除所有 activity -> 重新创建广播"的路径。
+    tkl_ble_mgr_info.is_adv_restart_need_update_param = FALSE;
+    tkl_ble_mgr_info.wanted_to_stop_adv              = FALSE;
+    tkl_ble_mgr_info.is_adv_restart_after_stop_cb    = TRUE;
+
+    if (app_env.adv_state == APP_ADV_STATE_STARTED) {
+        // 广播仍在运行(周期性重建会走到这里)：先正常停止，stop 完成回调里会自动
+        // delete + create，不要对已启动的 activity 直接下发删除命令。
+        appm_stop_advertising();
+        return OPRT_OK;
+    }
+
+    tkl_ble_mgr_info.is_advertising                  = FALSE;
+
+    // 先置 IDLE，保证 delete 完成回调(adv_del_evt)里的 create 能执行
+    app_env.adv_state = APP_ADV_STATE_IDLE;
+    appm_delete_advertising();
+
+    return OPRT_OK;
+}
+
+BOOL_T tkl_ble_gap_adv_is_started(VOID)
+{
+    return (app_env.adv_state == APP_ADV_STATE_STARTED) ? TRUE : FALSE;
+}
+
+UINT8_T tkl_ble_gap_conn_num_get(VOID)
+{
+    return (UINT8_T)app_env.connum;
+}
+
 OPERATE_RET tkl_ble_gap_adv_rsp_data_set(TKL_BLE_DATA_T CONST *p_adv, TKL_BLE_DATA_T CONST *p_scan_rsp)
 {
     // set adv data
