@@ -246,7 +246,7 @@ OPERATE_RET tuya_smartlock_business_logic_init(VOID_T)
 #endif
 
 #if (configUSE_OFFLINE_PWD)
-    tbl_lock_offline_pwd_init(STORAGE_OFFLINE_PWD_MAX_ITEMS, NULL);
+    tbl_lock_offline_pwd_init(STORAGE_OFFLINE_PWD_MAX_ITEMS);
 #endif
 
 #if (configUSE_NFC_MODULE)

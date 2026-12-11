@@ -39,7 +39,7 @@ extern "C" {
 #endif
 
 #ifndef STORAGE_OFFLINE_PWD_MAX_ITEMS
-#define STORAGE_OFFLINE_PWD_MAX_ITEMS   ( 0 )    //!< 本产品关闭离线密码(configUSE_OFFLINE_PWD=0), 存储区不再预留 4000B
+#define STORAGE_OFFLINE_PWD_MAX_ITEMS   ( 150 )  //!< 离线密码条数: 每条 8B, 150 条 = 1200B, ENV 16KB 剩余约 520B 余量 (上限 215)
 #endif
 
 #ifndef STORAGE_MASTER_INFO_MAX_ITEMS
