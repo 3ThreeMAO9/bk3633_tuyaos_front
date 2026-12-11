@@ -752,8 +752,23 @@ OPERATE_RET tkl_ble_gatt_callback_register(TKL_BLE_GATT_EVT_FUNC_CB p_gatt_evt)
 
 OPERATE_RET tkl_ble_gap_addr_set(TKL_BLE_GAP_ADDR_T CONST *p_addr)
 {
-    tkl_flash_erase(flash_env.bdaddr_def_addr_abs, FLASH_ERASE_SECTOR_SIZE);
-    tkl_flash_write(flash_env.bdaddr_def_addr_abs, p_addr->addr, 6);
+    /* 临时排查用: 用 SDK 调试口直接打印, 不受 ENABLE_LOG 影响 */
+    extern int uart2_printf(const char *fmt, ...);
+    OPERATE_RET er_ret;
+    OPERATE_RET wr_ret;
+    UINT8_T rb[6] = {0};
+
+    uart2_printf("\r\n[BD] set addr=0x%X type=%d in=%02X:%02X:%02X:%02X:%02X:%02X\r\n",
+                 (unsigned int)flash_env.bdaddr_def_addr_abs, (int)p_addr->type,
+                 p_addr->addr[0], p_addr->addr[1], p_addr->addr[2],
+                 p_addr->addr[3], p_addr->addr[4], p_addr->addr[5]);
+
+    er_ret = tkl_flash_erase(flash_env.bdaddr_def_addr_abs, FLASH_ERASE_SECTOR_SIZE);
+    wr_ret = tkl_flash_write(flash_env.bdaddr_def_addr_abs, p_addr->addr, 6);
+
+    tkl_flash_read(flash_env.bdaddr_def_addr_abs, rb, 6);
+    uart2_printf("[BD] erase=%d write=%d readback=%02X:%02X:%02X:%02X:%02X:%02X\r\n",
+                 (int)er_ret, (int)wr_ret, rb[0], rb[1], rb[2], rb[3], rb[4], rb[5]);
 
     memcpy(co_default_bdaddr.addr, p_addr->addr, 6);
 
@@ -772,6 +787,15 @@ OPERATE_RET tkl_ble_gap_address_get(TKL_BLE_GAP_ADDR_T *p_addr)
     // read the bdaddr from flash
     UINT8_T mac_addr[6];
     tkl_flash_read(flash_env.bdaddr_def_addr_abs, mac_addr, 6);
+
+    {
+        /* 临时排查用: 上电时 BD 扇区的原始内容 */
+        extern int uart2_printf(const char *fmt, ...);
+        uart2_printf("[BD] get addr=0x%X raw=%02X:%02X:%02X:%02X:%02X:%02X\r\n",
+                     (unsigned int)flash_env.bdaddr_def_addr_abs,
+                     mac_addr[0], mac_addr[1], mac_addr[2],
+                     mac_addr[3], mac_addr[4], mac_addr[5]);
+    }
 
     p_addr->type = 0;
     //memcpy(p_addr->addr, co_default_bdaddr.addr, 6);
