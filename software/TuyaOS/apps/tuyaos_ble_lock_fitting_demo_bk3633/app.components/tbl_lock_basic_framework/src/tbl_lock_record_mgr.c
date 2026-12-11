@@ -160,7 +160,6 @@ STATIC VOID_T modify_storage_record_hdr(VOID_T)
     tbl_lock_storage_write_record_hdr_data(0, (UINT8_T *)(&record_hdr), SIZEOF(storage_record_hdr_type));
 }
 
-#if (configUSE_OFFLINE_PWD)
 STATIC OPERATE_RET general_offline_pwd_record_data(CHAR_T *raw_pwd_ascii, UINT8_T *record_data)
 {
     UINT8_T key[16], iv[16];
@@ -190,7 +189,6 @@ STATIC OPERATE_RET general_offline_pwd_record_data(CHAR_T *raw_pwd_ascii, UINT8_
 
     return OPRT_OK;
 }
-#endif
 
 STATIC INT32_T transmit_record_pkt(UINT32_T dst_addr, VOID_T *p_data, UINT16_T size)
 {
@@ -207,13 +205,9 @@ STATIC INT32_T transmit_record_pkt(UINT32_T dst_addr, VOID_T *p_data, UINT16_T s
 #endif
 
     storage_record_type *record = (storage_record_type *)(p_data);
-#if (configUSE_OFFLINE_PWD)
     if (record->info.dp_id != TUYA_DP_RECORD_OFFLINE_PWD_LOCK_OPENED && \
         record->info.dp_id != TUYA_DP_RECORD_OFFLINE_PWD_CLEAR_ONE && \
         record->info.dp_id != TUYA_DP_RECORD_OFFLINE_PWD_CLEAR_ALL) {
-#else
-    {
-#endif
         dp_object_len = (4 + record->info.dp_len);
 
         pdata = (UINT8_T *)tal_malloc(dp_object_len);
@@ -227,9 +221,8 @@ STATIC INT32_T transmit_record_pkt(UINT32_T dst_addr, VOID_T *p_data, UINT16_T s
         tbl_lock_dp_data_with_time_report(channel, record->info.timestamp, pdata, dp_object_len);
 //        tbl_lock_log_info("record final timestamp:%d", record->info.timestamp);
         tal_free(pdata);
-    }
-#if (configUSE_OFFLINE_PWD) && ( (configUSE_BLE_MODULE) || ((TUYA_M2M_SUPPORT_MATTER && MATTER_OVER_THREAD_WITH_BLE_DUAL_MODE)) )
-    else {
+    } else {
+#if ( (configUSE_BLE_MODULE) || ((TUYA_M2M_SUPPORT_MATTER && MATTER_OVER_THREAD_WITH_BLE_DUAL_MODE)) )
         /* encrypt offline pwd */
         UINT8_T new_record[32] = {0};
         UINT8_T output[16];
@@ -249,8 +242,8 @@ STATIC INT32_T transmit_record_pkt(UINT32_T dst_addr, VOID_T *p_data, UINT16_T s
         new_record[3] = 16;
         memcpy(&new_record[4], output, 16);
         return tbl_lock_dp_data_with_time_report(channel, record->info.timestamp, new_record, 20);
-    }
 #endif
+    }
 
     return 0;
 }
@@ -373,7 +366,6 @@ OPERATE_RET tbl_lock_record_push_record_simply(UINT8_T user_id, UINT8_T dp_id, U
     info.oprt_meth = dp_id;
     info.oprt_timestamp = ts;
 
-#if (configUSE_OFFLINE_PWD)
     if (dp_id == TUYA_DP_RECORD_OFFLINE_PWD_LOCK_OPENED || \
         dp_id == TUYA_DP_RECORD_OFFLINE_PWD_CLEAR_ONE || \
         dp_id == TUYA_DP_RECORD_OFFLINE_PWD_CLEAR_ALL) {
@@ -387,9 +379,7 @@ OPERATE_RET tbl_lock_record_push_record_simply(UINT8_T user_id, UINT8_T dp_id, U
 
         info.oprt_meth_info_len = 16;
         memcpy(info.oprt_meth_info, output, 16);
-    } else
-#endif
-    {
+    } else {
         info.oprt_meth_info_len = dp_dlen;
         memcpy(info.oprt_meth_info, dp_data, dp_dlen);
     }
