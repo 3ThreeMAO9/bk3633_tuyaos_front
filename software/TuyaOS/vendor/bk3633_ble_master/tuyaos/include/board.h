@@ -53,31 +53,32 @@ extern "C"
 // 新分区（扩 App Image + OTA Backup, 回收闲置 SDK_Test + 缩 OTA_Setting 合并到 NVS）
 // 必须同步修改 boot_for_all_roles/app/bim_updataImage.h 的 4M 分区宏并重新编译 bootloader
 // Flash 布局:
-//   0x00000 ~ 0x1F000: Bootloader bin
-//   0x1F000 ~ 0x2C400: RWIP Stack bin
-//   0x2C400 ~ 0x2F000: OAD Header + 间隔
-//   0x2F000 ~ 0x55000: App Image 区 (152KB)
-//   0x55000 ~ 0x7B000: OTA Backup 区 (152KB, 由原 168KB 匀 16KB 给 App)
-//   0x7B000 ~ 0x80000: NVS(TUYA_INFO) + OTA_Setting + 余量 (20KB, 原 SDK_Test 闲置 + Setting 缩)
+//   0x00000 ~ 0x20EC: Bootloader bin
+//   0x20EC ~ 0x2F000: RWIP Stack bin (运行地址 0x1F00)
+//   0x2F000 ~ 0x53000: App Image 区 (144KB)
+//   0x53000 ~ 0x77000: OTA Backup 区 (144KB, 含 0x10 OAD header, 与 App Image 对称)
+//   0x77000 ~ 0x7B000: 业务存储 tbs_storage_env (16KB = 2 逻辑块 x 2 扇区)
+//   0x7B000 ~ 0x7F000: NVS(TUYA_INFO)
+//   0x7F000 ~ 0x80000: 余量 (4KB)
 #if (BOARD_CHIP_TYPE == 0)
 #ifndef BOARD_FLASH_TUYA_INFO_START_ADDR
-#define BOARD_FLASH_TUYA_INFO_START_ADDR        (0x7B000)   // 原 0x79000 → 与 Setting 合并到同一擦除块
+#define BOARD_FLASH_TUYA_INFO_START_ADDR        (0x7B000)
 #endif
 
 #ifndef BOARD_FLASH_SDK_TEST_START_ADDR
-#define BOARD_FLASH_SDK_TEST_START_ADDR         (0x7B000)   // 闲置区回收, 与 TUYA_INFO 合并; 无 Attach OTA/FTM 时不再使用
+#define BOARD_FLASH_SDK_TEST_START_ADDR         (0x7B000)   // 闲置区回收; 无 Attach OTA/FTM 时不使用
 #endif
 
 #ifndef BOARD_FLASH_OTA_START_ADDR
-#define BOARD_FLASH_OTA_START_ADDR              (0x55000)   // 同步 Boot SEC_PART_BACKUP_OAD_HEADER_4M_FADDR
+#define BOARD_FLASH_OTA_START_ADDR              (0x53000)   // 同步 Boot SEC_PART_BACKUP_OAD_HEADER_4M_FADDR
 #endif
 
 #ifndef BOARD_FLASH_OTA_END_ADDR
-#define BOARD_FLASH_OTA_END_ADDR                (0x7B000)   // 不动, 同步 Boot SEC_PART_BACKUP_OAD_END_4M_FADDR (OTA 区 152KB)
+#define BOARD_FLASH_OTA_END_ADDR                (0x77000)   // 同步 Boot SEC_PART_BACKUP_OAD_END_4M_FADDR (OTA 区 144KB)
 #endif
 
 #ifndef BOARD_FLASH_OTA_SETTING_ADDR
-#define BOARD_FLASH_OTA_SETTING_ADDR            (0x7B000)   // 原 0x7D000, 移到 NVS 合并区起点 (结构体仅 72B, 擦除单位 4KB)
+#define BOARD_FLASH_OTA_SETTING_ADDR            (0x7B000)   // 与 NVS 合并区起点 (结构体仅 72B, 擦除单位 4KB)
 #endif
 
 #ifndef BOARD_FLASH_OTA_SIZE

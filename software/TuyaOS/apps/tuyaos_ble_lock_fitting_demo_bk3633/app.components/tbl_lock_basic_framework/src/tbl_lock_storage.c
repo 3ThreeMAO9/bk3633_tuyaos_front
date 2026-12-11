@@ -383,6 +383,7 @@ OPERATE_RET tbl_lock_storage_record_restore_factory_settings(VOID_T)
     return OPRT_OK;
 }
 
+#if (STORAGE_OFFLINE_PWD_MAX_ITEMS > 0)
 OPERATE_RET tbl_lock_storage_offline_pwd_t0_read_data(UINT32_T addr, UINT8_T *data, UINT16_T len)
 {
     addr = 0;
@@ -425,6 +426,7 @@ OPERATE_RET tbl_lock_storage_offline_pwd_restore_factory_settings(VOID_T)
     tbl_lock_storage_offline_pwd_t0_write_data(0, (UINT8_T *)&t0, 4);
     return OPRT_OK;
 }
+#endif // (STORAGE_OFFLINE_PWD_MAX_ITEMS > 0)
 
 OPERATE_RET tbl_lock_storage_clear_local_user_data(VOID_T)
 {
@@ -440,7 +442,9 @@ OPERATE_RET tbl_lock_storage_clear_local_user_data(VOID_T)
     tbl_lock_storage_record_restore_factory_settings();
 
     /* clear offline pwd data */
+#if (STORAGE_OFFLINE_PWD_MAX_ITEMS > 0)
     tbl_lock_storage_offline_pwd_restore_factory_settings();
+#endif
 
     /* clear ble parts master&slave data */
     tbl_lock_storage_ble_parts_restore_factory_settings();
@@ -470,7 +474,9 @@ OPERATE_RET tbl_lock_storage_restore_factory_settings(VOID_T)
 
     tbl_lock_storage_record_restore_factory_settings();
 
+#if (STORAGE_OFFLINE_PWD_MAX_ITEMS > 0)
     tbl_lock_storage_offline_pwd_restore_factory_settings();
+#endif
 
     tbl_lock_storage_ble_parts_restore_factory_settings();
 

@@ -35,7 +35,7 @@ extern "C" {
 #define DEFAULT_FLASH_SECTOR_SIZE                   ( 4096 )    /* sector size */
 #define DEFAULT_FLASH_SECTOR_SIZE_POWER_OF_2        ( 12 )      /* 2^n = FLASH_SECTOR_SIZE */
 #define DEFAULT_STORAGE_DEV_INFO_BASE_ADDR          ( 0x6C000 )
-#define DEFAULT_STORAGE_LOGIC_BLOCK_NUMS            ( 6 )       /* total 2*STORAGE_LOGIC_BLOCK_NUMS sectors */
+#define DEFAULT_STORAGE_LOGIC_BLOCK_NUMS            ( 2 )       /* total 2*STORAGE_LOGIC_BLOCK_NUMS sectors: 2块=16KB, 数据容量 2*4084B */
 
 /***********************************************************************
  ********************* struct ******************************************
