@@ -69,7 +69,9 @@ extern "C" {
 
 // CONFIG_ENABLE_ICC is not set
 
-#define TUYA_BLE_FEATURE_PRODUCT_TEST_ENABLE 1
+// 量产版关闭 BLE 产测: 省约 5KB Flash (tuya_ble_product_test.o + over_air.o)。
+// 授权码量产烧写不走这条 BLE 产测通道; 若后续产线需要 BLE 产测, 改回 1 即可。
+#define TUYA_BLE_FEATURE_PRODUCT_TEST_ENABLE 0
 
 #define TUYA_BLE_FEATURE_OTA_ENABLE 1
 
