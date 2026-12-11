@@ -203,7 +203,7 @@
 //
 // tbl_lock_nfc config
 //
-#define configUSE_NFC_MODULE 0
+#define configUSE_NFC_MODULE 1
 #define NFC_BINDING_TIMEOUT_DURATION 30000
 #define configUSE_SPI_CHANNEL 1
 #define NFC_DETECTION_MODE_LPCD 1
