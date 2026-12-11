@@ -24,7 +24,6 @@
 #include "gattc_task.h"
 #include "ke_timer.h"
 #include "tkl_flash.h"
-#include "tkl_uart.h"
 #define TKL_BLUETOOTH_SUPPORT_SCAN      ( 1 )
 #if (TKL_BLUETOOTH_SUPPORT_SCAN)
 #include "app_scan.h"
@@ -751,90 +750,25 @@ OPERATE_RET tkl_ble_gatt_callback_register(TKL_BLE_GATT_EVT_FUNC_CB p_gatt_evt)
     return OPRT_OK;
 }
 
-/* 临时排查用: ENABLE_LOG=0 时 main.c 不会初始化调试串口, 这里自己初始化一次 */
-STATIC VOID_T tkl_bd_dbg_uart_init(VOID_T)
-{
-    static UINT8_T inited = 0;
-
-    if (inited == 0) {
-        TUYA_UART_BASE_CFG_T uart_cfg = {
-            .baudrate = 1000000,
-            .parity   = TUYA_UART_PARITY_TYPE_NONE,
-            .databits = TUYA_UART_DATA_LEN_8BIT,
-            .stopbits = TUYA_UART_STOP_LEN_1BIT,
-            .flowctrl = TUYA_UART_FLOWCTRL_NONE,
-        };
-        tkl_uart_init(TUYA_UART_NUM_0, &uart_cfg);
-        inited = 1;
-    }
-}
-
-/* 临时排查用: 拼字符串后直接写 UART, 不依赖 printf / 日志宏 */
-STATIC CHAR_T s_bd_dbg_buf[64];
-
-STATIC VOID_T tkl_bd_dbg_hex_byte(UINT8_T v, UINT32_T *p_pos)
-{
-    CONST CHAR_T *p_hex = "0123456789ABCDEF";
-
-    s_bd_dbg_buf[(*p_pos)++] = p_hex[(v >> 4) & 0x0F];
-    s_bd_dbg_buf[(*p_pos)++] = p_hex[v & 0x0F];
-}
-
-STATIC VOID_T tkl_bd_dbg_mac(CONST CHAR_T *p_tag, UINT8_T CONST *p_mac)
-{
-    UINT32_T pos = 0;
-    UINT8_T  i;
-
-    tkl_bd_dbg_uart_init();
-
-    while ((*p_tag != '\0') && (pos < 20)) {
-        s_bd_dbg_buf[pos++] = *p_tag++;
-    }
-    for (i = 0; i < 6; i++) {
-        if (i != 0) {
-            s_bd_dbg_buf[pos++] = ':';
-        }
-        tkl_bd_dbg_hex_byte(p_mac[i], &pos);
-    }
-    s_bd_dbg_buf[pos++] = '\r';
-    s_bd_dbg_buf[pos++] = '\n';
-
-    tkl_uart_write(TUYA_UART_NUM_0, s_bd_dbg_buf, (UINT16_T)pos);
-}
-
-STATIC VOID_T tkl_bd_dbg_val(CONST CHAR_T *p_tag, UINT8_T v)
-{
-    UINT32_T pos = 0;
-
-    tkl_bd_dbg_uart_init();
-
-    while ((*p_tag != '\0') && (pos < 20)) {
-        s_bd_dbg_buf[pos++] = *p_tag++;
-    }
-    s_bd_dbg_buf[pos++] = '0';
-    s_bd_dbg_buf[pos++] = 'x';
-    tkl_bd_dbg_hex_byte(v, &pos);
-    s_bd_dbg_buf[pos++] = '\r';
-    s_bd_dbg_buf[pos++] = '\n';
-
-    tkl_uart_write(TUYA_UART_NUM_0, s_bd_dbg_buf, (UINT16_T)pos);
-}
-
 OPERATE_RET tkl_ble_gap_addr_set(TKL_BLE_GAP_ADDR_T CONST *p_addr)
 {
+    /* 临时排查用: 用 SDK 调试口直接打印, 不受 ENABLE_LOG 影响 */
+    extern int uart2_printf(const char *fmt, ...);
     OPERATE_RET er_ret;
     OPERATE_RET wr_ret;
     UINT8_T rb[6] = {0};
 
-    tkl_bd_dbg_mac("[BD] set in=", p_addr->addr);
+    uart2_printf("\r\n[BD] set addr=0x%X type=%d in=%02X:%02X:%02X:%02X:%02X:%02X\r\n",
+                 (unsigned int)flash_env.bdaddr_def_addr_abs, (int)p_addr->type,
+                 p_addr->addr[0], p_addr->addr[1], p_addr->addr[2],
+                 p_addr->addr[3], p_addr->addr[4], p_addr->addr[5]);
 
     er_ret = tkl_flash_erase(flash_env.bdaddr_def_addr_abs, FLASH_ERASE_SECTOR_SIZE);
     wr_ret = tkl_flash_write(flash_env.bdaddr_def_addr_abs, p_addr->addr, 6);
 
     tkl_flash_read(flash_env.bdaddr_def_addr_abs, rb, 6);
-    tkl_bd_dbg_val("[BD] er=", (UINT8_T)er_ret);
-    tkl_bd_dbg_val("[BD] wr=", (UINT8_T)wr_ret);
-    tkl_bd_dbg_mac("[BD] rd=", rb);
+    uart2_printf("[BD] erase=%d write=%d readback=%02X:%02X:%02X:%02X:%02X:%02X\r\n",
+                 (int)er_ret, (int)wr_ret, rb[0], rb[1], rb[2], rb[3], rb[4], rb[5]);
 
     memcpy(co_default_bdaddr.addr, p_addr->addr, 6);
 
@@ -856,7 +790,11 @@ OPERATE_RET tkl_ble_gap_address_get(TKL_BLE_GAP_ADDR_T *p_addr)
 
     {
         /* 临时排查用: 上电时 BD 扇区的原始内容 */
-        tkl_bd_dbg_mac("[BD] get raw=", mac_addr);
+        extern int uart2_printf(const char *fmt, ...);
+        uart2_printf("[BD] get addr=0x%X raw=%02X:%02X:%02X:%02X:%02X:%02X\r\n",
+                     (unsigned int)flash_env.bdaddr_def_addr_abs,
+                     mac_addr[0], mac_addr[1], mac_addr[2],
+                     mac_addr[3], mac_addr[4], mac_addr[5]);
     }
 
     p_addr->type = 0;
