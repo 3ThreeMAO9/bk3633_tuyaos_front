@@ -196,7 +196,7 @@
 //
 // tbl_lock_fp config
 //
-#define configUSE_FP_MODULE 0   // 前板无指纹硬件, 关闭省约 3.9KB (tdd_fp_protocol + tdd_fp_comm + tdd_fp_port)
+#define configUSE_FP_MODULE 1   // 前板无指纹硬件, 关闭省约 3.9KB (tdd_fp_protocol + tdd_fp_comm + tdd_fp_port)
 #define FP_ENROLL_TIMEOUT_DURATION 30000
 // end of tbl_lock_fp config
 
