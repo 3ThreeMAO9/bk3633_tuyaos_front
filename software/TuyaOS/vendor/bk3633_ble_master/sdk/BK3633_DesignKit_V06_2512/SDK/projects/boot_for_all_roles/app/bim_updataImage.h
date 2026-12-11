@@ -39,10 +39,10 @@
 #define SEC_ALL_BACKUP_OAD_END_4M_FADDR             (0x7C000) //(512-16) * 1024
 
 #define SEC_PART_IMAGE_ALLOC_START_4M_FADDR         (0x2F000)
-#define SEC_PART_IMAGE_ALLOC_END_4M_FADDR           (0x53000)   // App Image 区 144KB (与 Backup 对称, 镜像必定 <= 包 <= 144KB, 拷贝不会越界)
-#define SEC_PART_BACKUP_OAD_HEADER_4M_FADDR         (0x53000)
-#define SEC_PART_BACKUP_OAD_IMAGE_4M_FADDR          (0x53010)
-#define SEC_PART_BACKUP_OAD_END_4M_FADDR            (0x77000)   // OTA Backup 区 144KB, 之后 16KB 给业务存储
+#define SEC_PART_IMAGE_ALLOC_END_4M_FADDR           (0x52000)   // App Image 区 140KB (镜像 139KB)
+#define SEC_PART_BACKUP_OAD_HEADER_4M_FADDR         (0x52000)
+#define SEC_PART_BACKUP_OAD_IMAGE_4M_FADDR          (0x52010)
+#define SEC_PART_BACKUP_OAD_END_4M_FADDR            (0x77000)   // OTA Backup 区 148KB (OTA 包 147KB), 之后 16KB 给业务存储
 
 #define OAD_APP_PART_UID                    (0x42424242)
 #define OAD_APP_STACK_UID                   (0x53535353)
