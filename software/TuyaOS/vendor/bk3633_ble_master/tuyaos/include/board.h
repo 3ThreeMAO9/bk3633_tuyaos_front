@@ -56,14 +56,14 @@ extern "C"
 //   0x00000 ~ 0x20EC: Bootloader bin
 //   0x20EC ~ 0x2F000: RWIP Stack bin (运行地址 0x1F00)
 //   0x2F000 ~ 0x52000: App Image 区 (140KB)
-//   0x52000 ~ 0x76000: OTA Backup 区 (144KB, 含 0x10 OAD header)
-//   0x76000 ~ 0x7A000: 业务存储 tbs_storage_env (16KB = 2 逻辑块 x 2 扇区)
-//   0x7A000 ~ 0x7E000: NVS(TUYA_INFO) 4 扇区 (必须止于 0x7E000, 0x7E000 是 BK BD 地址)
+//   0x52000 ~ 0x75000: OTA Backup 区 (140KB, 含 0x10 OAD header)
+//   0x75000 ~ 0x79000: 业务存储 tbs_storage_env (16KB = 2 逻辑块 x 2 扇区)
+//   0x79000 ~ 0x7D000: NVS(TUYA_INFO) 4 扇区 (必须止于 0x7E000, 0x7E000 是 BK BD 地址)
 //   0x7E000 ~ 0x7F000: BK BD 地址 (MAC)
 //   0x7F000 ~ 0x80000: BK NVDS (协议栈配对/绑定信息)
 #if (BOARD_CHIP_TYPE == 0)
 #ifndef BOARD_FLASH_TUYA_INFO_START_ADDR
-#define BOARD_FLASH_TUYA_INFO_START_ADDR        (0x7A000)   // 4 扇区 0x7A000~0x7E000, 不能覆盖 0x7E000(BD 地址)/0x7F000(NVDS)
+#define BOARD_FLASH_TUYA_INFO_START_ADDR        (0x79000)   // 4 扇区 0x79000~0x7D000, 不覆盖 0x7D000(OTA 信息)/0x7E000(BD 地址)/0x7F000(NVDS)
 #endif
 
 #ifndef BOARD_FLASH_SDK_TEST_START_ADDR
@@ -75,11 +75,11 @@ extern "C"
 #endif
 
 #ifndef BOARD_FLASH_OTA_END_ADDR
-#define BOARD_FLASH_OTA_END_ADDR                (0x76000)   // 同步 Boot SEC_PART_BACKUP_OAD_END_4M_FADDR (OTA 区 144KB)
+#define BOARD_FLASH_OTA_END_ADDR                (0x75000)   // 同步 Boot SEC_PART_BACKUP_OAD_END_4M_FADDR (OTA 区 140KB)
 #endif
 
 #ifndef BOARD_FLASH_OTA_SETTING_ADDR
-#define BOARD_FLASH_OTA_SETTING_ADDR            (0x7D000)   // 借用 NVS 第 4 扇区的空闲空间 (结构体仅 72B, 擦除单位 4KB)
+#define BOARD_FLASH_OTA_SETTING_ADDR            (0x7D000)   // NVS 之后的独立扇区 (结构体仅 72B, 擦除单位 4KB)
 #endif
 
 #ifndef BOARD_FLASH_OTA_SIZE

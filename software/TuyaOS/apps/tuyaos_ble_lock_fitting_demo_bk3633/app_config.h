@@ -13,7 +13,7 @@
 // CONFIG_BLE_PLATFORM_GR551X is not set
 #define BLE_PLATFORM_BK3633 1
 #define BOARD_HEAP_SIZE 20480
-#define STORAGE_DEV_INFO_BASE_ADDR 0x76000   // 业务存储区: 接 OTA Backup(止于0x76000), 16KB 至 0x7A000 供 TUYA_NV
+#define STORAGE_DEV_INFO_BASE_ADDR 0x75000   // 业务存储区: 接 OTA Backup(止于0x75000), 16KB 至 0x79000 供 TUYA_NV
 // CONFIG_TUYA_SDK_DEBUG_MODE is not set
 #define TUYA_SDK_DEBUG_MODE 1
 #define TUYA_SDK_TEST 0   // 关 TUYA SDK 测试函数 (与 configFTM_ENABLED 配合, 授权码读写不受影响)
