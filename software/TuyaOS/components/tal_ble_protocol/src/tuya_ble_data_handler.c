@@ -4236,6 +4236,23 @@ STATIC VOID_T tuya_ble_handle_business_passthrough_data(UINT16_T cmd, UINT8_T* p
 
 #endif // TUYA_BLE_FEATURE_APP_PASSTHROUGH_ENABLE
 
+/* 纯十进制字符串转无符号数, 等价 atoll/atol 对 13/10 位时间戳串的处理,
+   避免链接 strtol/strtoll 一整套 C 库(约 0.8KB) */
+STATIC UINT64_T tuya_ble_dec_string_to_u64(CONST CHAR_T *str, UINT8_T len)
+{
+    UINT64_T value = 0;
+    UINT8_T i;
+
+    for (i = 0; i < len; i++) {
+        if ((str[i] < '0') || (str[i] > '9')) {
+            break;
+        }
+        value = value * 10 + (UINT64_T)(str[i] - '0');
+    }
+
+    return value;
+}
+
 STATIC VOID_T tuya_ble_handle_unix_time_char_ms_resp(UINT8_T*recv_data, UINT16_T recv_len)
 {
     INT16_T zone_temp = 0;
@@ -4253,7 +4270,7 @@ STATIC VOID_T tuya_ble_handle_unix_time_char_ms_resp(UINT8_T*recv_data, UINT16_T
     if (!buffer_value_is_all_x(&recv_data[13], 13,0)) {
         memcpy(current_timems_string, &recv_data[13], 13);
         zone_temp  = (INT16_T)((recv_data[26]<<8)|recv_data[27]);
-        time_stamp_ms = atoll(current_timems_string);
+        time_stamp_ms = tuya_ble_dec_string_to_u64(current_timems_string, 13);
         TUYA_BLE_LOG_INFO("received unix time_zone = %d\n", zone_temp);
         time_stamp = time_stamp_ms/1000;
         if (time_stamp_ms%1000 >= 500) {
@@ -4477,7 +4494,7 @@ STATIC VOID_T tuya_ble_handle_unix_time_with_dst_date_resp(UINT8_T*recv_data, UI
 
     if (!buffer_value_is_all_x(&recv_data[13], 10,0)) {
         memcpy(current_time_string, &recv_data[13], 10);
-        time_stamp = atol(current_time_string);
+        time_stamp = (UINT32_T)tuya_ble_dec_string_to_u64(current_time_string, 10);
 
         zone_temp  = (INT16_T)((recv_data[23]<<8)|recv_data[24]);
         TUYA_BLE_LOG_INFO("received unix time_zone = %d\n", zone_temp);
