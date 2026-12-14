@@ -160,6 +160,18 @@ STATIC VOID_T modify_storage_record_hdr(VOID_T)
     tbl_lock_storage_write_record_hdr_data(0, (UINT8_T *)(&record_hdr), SIZEOF(storage_record_hdr_type));
 }
 
+/* pwd[1..9] 写入 9 位补零十进制, 等价 sprintf(&pwd[1], "%09d", pwd_val), 不引入 printf 库 */
+STATIC VOID_T offline_pwd_fill_9digits(CHAR_T *pwd, UINT32_T pwd_val)
+{
+    UINT32_T v = pwd_val % 1000000000U;
+    INT32_T i;
+
+    for (i = 9; i >= 1; i--) {
+        pwd[i] = (CHAR_T)('0' + (v % 10));
+        v /= 10;
+    }
+}
+
 STATIC OPERATE_RET general_offline_pwd_record_data(CHAR_T *raw_pwd_ascii, UINT8_T *record_data)
 {
     UINT8_T key[16], iv[16];
@@ -233,7 +245,7 @@ STATIC INT32_T transmit_record_pkt(UINT32_T dst_addr, VOID_T *p_data, UINT16_T s
         memcpy(&offline_pwd, record->info.dp_data, SIZEOF(UINT32_T));
 
         pwd[0] = record->info.user_id;
-        sprintf(&pwd[1], "%09d", offline_pwd);
+        offline_pwd_fill_9digits(pwd, offline_pwd);
         general_offline_pwd_record_data(pwd, output);
 
         new_record[0] = record->info.dp_id;
@@ -374,7 +386,7 @@ OPERATE_RET tbl_lock_record_push_record_simply(UINT8_T user_id, UINT8_T dp_id, U
 
         UINT32_T offline_pwd = *(UINT32_T *)dp_data;
         pwd[0] = user_id;
-        sprintf(&pwd[1], "%09d", offline_pwd);
+        offline_pwd_fill_9digits(pwd, offline_pwd);
         general_offline_pwd_record_data(pwd, output);
 
         info.oprt_meth_info_len = 16;

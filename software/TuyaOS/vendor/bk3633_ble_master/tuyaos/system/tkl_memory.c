@@ -61,12 +61,8 @@ STATIC VOID_T heap_exit_critical(VOID_T)
 
 STATIC VOID_T myprintf(CHAR_T* fmt, ...)
 {
-    CHAR_T buf[256] = {0};
-    va_list args;
-
-    va_start(args, fmt);
-    UINT32_T len = vsprintf(buf, fmt, args);
-    va_end(args);
+    /* 堆调试钩子没有实际输出通道(原实现只格式化到局部缓冲后丢弃), 置空以避免链接 printf 库 */
+    (VOID_T) fmt;
 }
 
 VOID_T tuya_memory_init(VOID_T)

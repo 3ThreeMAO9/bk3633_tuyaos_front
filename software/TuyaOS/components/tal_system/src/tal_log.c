@@ -331,6 +331,14 @@ VOID_T tal_log_hex_dump(CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST I
 
 OPERATE_RET tal_log_module_print(CONST CHAR_T *name, CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST INT_T line, CONST CHAR_T *fmt, ...)
 {
+#if !defined(ENABLE_LOG) || (ENABLE_LOG != 1)
+    (VOID_T) name;
+    (VOID_T) level;
+    (VOID_T) file;
+    (VOID_T) line;
+    (VOID_T) fmt;
+    return OPRT_OK;
+#else
     UINT8_T index;
     OPERATE_RET ret = 0;
 
@@ -352,10 +360,19 @@ OPERATE_RET tal_log_module_print(CONST CHAR_T *name, CONST TAL_LOG_LEVEL_E level
 //    TAL_EXIT_CRITICAL();
 
     return ret;
+#endif
 }
 
 OPERATE_RET tal_log_print(CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST INT_T line, CONST CHAR_T *fmt, ...)
 {
+#if !defined(ENABLE_LOG) || (ENABLE_LOG != 1)
+    /* 日志全局关闭: 无输出终端时原实现循环体本就不执行, 直接返回可避免链接 printf 库 */
+    (VOID_T) level;
+    (VOID_T) file;
+    (VOID_T) line;
+    (VOID_T) fmt;
+    return OPRT_OK;
+#else
     UINT8_T i;
     OPERATE_RET ret = 0;
 
@@ -377,6 +394,7 @@ OPERATE_RET tal_log_print(CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST
 //    TAL_EXIT_CRITICAL();
 
     return ret;
+#endif
 }
 
 OPERATE_RET tal_log_create_manage_and_init(CONST TAL_LOG_LEVEL_E level, CONST INT_T buf_len, CONST TAL_LOG_OUTPUT_CB output)

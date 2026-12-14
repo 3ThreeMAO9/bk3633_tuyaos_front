@@ -60,7 +60,7 @@ STATIC OPERATE_RET tkl_pwm_config(TUYA_PWM_NUM_E ch_id, CONST TUYA_PWM_BASE_CFG_
     pwm_params.contiu_mode     = 0;
     pwm_params.cpedg_sel       = (tkl_pwm_cfg.polarity == TUYA_PWM_POSITIVE) ? 1 : 2;
     pwm_params.end_value       = (unsigned int)(TKL_PWM_CLOCK/tkl_pwm_cfg.frequency);
-    pwm_params.duty_cycle      = (unsigned int)((pwm_params.end_value*((float)tkl_pwm_cfg.duty/tkl_pwm_cfg.cycle)));
+    pwm_params.duty_cycle      = (unsigned int)(((unsigned long long)pwm_params.end_value * tkl_pwm_cfg.duty) / tkl_pwm_cfg.cycle);
     pwm_params.int_en          = 0;
     pwm_params.en              = 1;
     pwm_params.mode            = PWM_MODE_PWM;

@@ -76,7 +76,7 @@ INT16_T tdd_get_vbat_vol(VOID_T)
 		
     if(vol_result1-vol_result2){
         k = 825000/(vol_result1-vol_result2);
-        vol = (vol_result-vol_result2) * k * 0.011f;
+        vol = (vol_result-vol_result2) * k * 11 / 1000; /* 等价 *0.011f, 消除浮点库 */
         vol += 200;//补偿二级管0.2V
     }
 	//adc_deinit(2);

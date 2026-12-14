@@ -40,7 +40,7 @@
 #pragma pack(1)
 typedef struct {
     const UINT16_T* pTune;
-    const float* pDurt;
+    const UINT16_T* pDurt;
     UINT32_T size;
 } ty_music_t;
 #pragma pack()
@@ -72,8 +72,8 @@ STATIC const UINT16_T tune1[]= {    //TY_MUSIC_SHORT_ONCE = 0,
     NTD1
 };
 //简谱->节拍
-STATIC const float durt1[]= {
-    1
+STATIC const UINT16_T durt1[]= {
+    10
 };
 
 /*********************************************************  长鸣一声 *********************************************************/
@@ -82,8 +82,8 @@ STATIC const UINT16_T tune2[]= {    //TY_MUSIC_LONG_ONCE,                //长�
     NTD3
 };
 //简谱->节拍
-STATIC const float durt2[]= {
-    6
+STATIC const UINT16_T durt2[]= {
+    60
 };
 
 /*********************************************************  嘀2声  平调*********************************************************/
@@ -93,8 +93,8 @@ STATIC const UINT16_T tune3[]= {    //TY_MUSIC_SHORT_TWICE,              //短�
 };
 
 //简谱->节拍
-STATIC const float durt3[]= {
-    1,0.8,1
+STATIC const UINT16_T durt3[]= {
+    10,8,10
 };
 
 /*********************************************************  嘀2声  降调*********************************************************/
@@ -103,8 +103,8 @@ STATIC const UINT16_T tune4[]= {    //TY_MUSIC_FAIL_TWICE,              //降调
     NTD3,0,NTD1
 };
 //简谱->节拍
-STATIC const float durt4[]= {
-    1,0.8,1
+STATIC const UINT16_T durt4[]= {
+    10,8,10
 };
 
 /*********************************************************  嘀2声  升调*********************************************************/
@@ -113,8 +113,8 @@ STATIC const UINT16_T tune5[]= {    //TY_MUSIC_SUCCESS_TWICE,            //升�
     NTD1,0,NTD4
 };
 //简谱->节拍
-STATIC const float durt5[]= {
-    1,0.8,1
+STATIC const UINT16_T durt5[]= {
+    10,8,10
 };
 
 /*********************************************************  短鸣七声 降调 *********************************************************/
@@ -123,8 +123,8 @@ STATIC const UINT16_T tune6[]= {    //TY_MUSIC_SHORT_SEVEN,              //短�
     NTD7,0,NTD6,0,NTD5,0,NTD4,0,NTD3,0,NTD2,0,NTD1
 };
 //简谱->节拍
-STATIC const float durt6[]= {
-    1,0.4,1,0.4,1,0.4,1,0.4,1,0.4,1,0.4,1,
+STATIC const UINT16_T durt6[]= {
+    10,4,10,4,10,4,10,4,10,4,10,4,10,
 };
 
 /*********************************************************  长鸣三声 *********************************************************/
@@ -133,8 +133,8 @@ STATIC const UINT16_T tune7[]= {        //TY_MUSIC_LONG_THREE
     NTD3,0,NTD3,0,NTD3
 };
 //简谱->节拍
-STATIC const float durt7[]= {
-    2,0.4,2,0.4,2
+STATIC const UINT16_T durt7[]= {
+    20,4,20,4,20
 };
 
 /*********************************************************  长鸣六声 *********************************************************/
@@ -143,8 +143,8 @@ STATIC const UINT16_T tune8[]= {        //TY_MUSIC_LONG_SEX
     NTD3,0,NTD3,0,NTD3,0,NTD3,0,NTD3,0,NTD3
 };
 //简谱->节拍
-STATIC const float durt8[]= {
-    2,0.4,2,0.4,2,0.4,2,0.4,2,0.4,2
+STATIC const UINT16_T durt8[]= {
+    20,4,20,4,20,4,20,4,20,4,20
 };
 
 /*********************************************************  嘀3声 升调 *********************************************************/
@@ -153,8 +153,8 @@ STATIC const UINT16_T tune9[]= {
     NTD1,0,NTD2,0,NTD5
 };
 //简谱->节拍
-STATIC const float durt9[]= {
-    1,0.4,1,0.4,2
+STATIC const UINT16_T durt9[]= {
+    10,4,10,4,20
 };
 
 /*********************************************************  嘀3声 降调 *********************************************************/
@@ -163,8 +163,8 @@ STATIC const UINT16_T tune10[]= {
     NTD5,0,NTD3,0,NTD1
 };
 //简谱->节拍
-STATIC const float durt10[]= {
-    1,0.4,1,0.4,2
+STATIC const UINT16_T durt10[]= {
+    10,4,10,4,20
 };
 
 /*********************************************************  嘀5声 升调 *********************************************************/
@@ -173,8 +173,8 @@ STATIC const UINT16_T tune11[]= {   //TY_MUSIC_SUCCESS_FIVE
     NTD1,0,NTD3,0,NTD5,NTD3,0,NTD5
 };
 //简谱->节拍
-STATIC const float durt11[]= {
-    1,0.4,1,0.4,1,0.4,1,0.4,2
+STATIC const UINT16_T durt11[]= {
+    10,4,10,4,10,4,10,4,20
 };
 
 /*********************************************************  升调长短*********************************************************/
@@ -183,8 +183,8 @@ STATIC const UINT16_T tune12[]= {    //TY_MUSIC_SUCCESS_LONG_SHORT,
     NTD1,0,NTD4
 };
 //简谱->节拍
-STATIC const float durt12[]= {
-    6,0.8,1
+STATIC const UINT16_T durt12[]= {
+    60,8,10
 };
 
 /*********************************************************  降调长短*********************************************************/
@@ -193,8 +193,8 @@ STATIC const UINT16_T tune13[]= {    //TY_MUSIC_FAIL_LONG_SHORT,
     NTD3,0,NTD1
 };
 //简谱->节拍
-STATIC const float durt13[]= {
-    6,0.8,1
+STATIC const UINT16_T durt13[]= {
+    60,8,10
 };
 
 /*********************************************************  嘀5声 降调 *********************************************************/
@@ -203,8 +203,8 @@ STATIC const UINT16_T tune14[]= {   //TY_MUSIC_FAIL_FIVE
     NTD3,0,NTD3,0,NTD3,NTD3,0,NTD3
 };
 //简谱->节拍
-STATIC const float durt14[]= {
-    1,1,1,1,1,1,1,1,2
+STATIC const UINT16_T durt14[]= {
+    10,10,10,10,10,10,10,10,20
 };
 
 /*********************************************************  音乐指针  *********************************************************/
@@ -326,7 +326,7 @@ STATIC VOID_T music_updata_beat_timer_reset(UINT32_T ticks)
 STATIC VOID_T __music_update_beat_timeout_handler(TIMER_ID timer_id, VOID_T *arg)
 {
     if (ty_music_handler(&tmp_param) != 0) {
-        music_updata_beat_timer_reset(tmp_param.out_durt*tmp_param.durt_factor);
+        music_updata_beat_timer_reset(tmp_param.out_durt * tmp_param.durt_factor / 10);
     }
 }
 
@@ -396,7 +396,7 @@ UINT32_T ty_music_start(ty_music_param_t* param)
     buzzing_stu = 1;
 
     UINT16_T tune = music[s_music_idx].pTune[s_tune_idx];
-    float durt = music[s_music_idx].pDurt[s_tune_idx];
+    UINT16_T durt = music[s_music_idx].pDurt[s_tune_idx];
 
     ty_music_buzzer_start(tune*param->tune_factor);
     param->out_durt = durt;
@@ -418,7 +418,7 @@ STATIC UINT32_T ty_music_handler(ty_music_param_t* param)
         ty_music_delay_ms(param->pause_ms);
 
         UINT16_T tune = music[s_music_idx].pTune[s_tune_idx];
-        float durt = music[s_music_idx].pDurt[s_tune_idx];
+        UINT16_T durt = music[s_music_idx].pDurt[s_tune_idx];
 
         ty_music_buzzer_start(tune*param->tune_factor);
         param->out_durt = durt;
@@ -468,7 +468,7 @@ STATIC VOID_T tdd_voice_direct_playback_sound(UINT8_T voice_index)
 
     tmp_param.music_idx = voice_index;
     ty_music_start(&tmp_param);
-    music_updata_beat_timer_reset(tmp_param.out_durt*tmp_param.durt_factor);
+    music_updata_beat_timer_reset(tmp_param.out_durt * tmp_param.durt_factor / 10);
 }
 
 OPERATE_RET tdd_voice_playback_sound(UINT8_T voice_order, UINT8_T pause_flg)

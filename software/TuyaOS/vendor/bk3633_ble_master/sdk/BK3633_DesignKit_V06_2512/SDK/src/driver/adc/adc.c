@@ -195,7 +195,7 @@ void check_low_volt_sleep(void)
         calib_temp += adc_get_value_inquire(7,1);
     }
 
-    voltage= (uint16_t)((calib_temp * 1000 / CHECK_VOLT_COUNT) / 256 * 1.05 * 4);
+    voltage= (uint16_t)(((calib_temp * 1000 / CHECK_VOLT_COUNT) / 256) * 42 / 10); /* 等价 /256*1.05*4 */
 //    uart_printf("voltage=%d mV\r\n",voltage);
 
     XVR_ANALOG_REG_BAK[7] &= ~(1<<19);

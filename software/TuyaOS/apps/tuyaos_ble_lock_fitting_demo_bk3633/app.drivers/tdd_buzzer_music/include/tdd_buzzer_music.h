@@ -114,7 +114,7 @@ typedef struct {
     UINT32_T tune_factor;
     UINT32_T durt_factor;
     UINT32_T pause_ms;
-    float out_durt;
+    UINT16_T out_durt;      //!< 节拍, 单位 0.1 拍 (存整数以省浮点库)
 } ty_music_param_t;
 #pragma pack()
 
