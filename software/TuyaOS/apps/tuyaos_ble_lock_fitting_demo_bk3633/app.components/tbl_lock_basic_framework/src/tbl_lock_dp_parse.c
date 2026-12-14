@@ -109,12 +109,21 @@ VOID_T tbl_lock_dp_cmd_parse_handler(UINT8_T channel, UINT8_T *dps, UINT16_T dps
 OPERATE_RET tbl_lock_dp_response_add_ekeys_stu(UINT8_T step, UINT8_T cnt, UINT8_T ret, UINT16_T pwd_sn)
 {
 #if (configUSE_BLE_MODULE || TUYA_M2M_LOW_POWER_DEV || M2M_BLE_MODULE)
+    OPERATE_RET report_ret;
+
     (VOID_T) pwd_sn;
 
     add_dp_report.step          = step;
     add_dp_report.capture_cnt   = cnt;
     add_dp_report.reslut        = ret;
-    return tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&add_dp_report, SIZEOF(tuya_add_dp_report));
+    report_ret = tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&add_dp_report, SIZEOF(tuya_add_dp_report));
+
+    /* 添加钥匙成功后主动上报一次全量列表, 避免云端直到网关开锁时才发现列表不一致 */
+    if ((ADD_STEP_FINISH == step) && ((ADD_RET_RSV == ret) || (ADD_RET_SUCCESS == ret))) {
+        (VOID_T)tbl_lock_common_online_dp_sync_all_ekeys_list(NULL, 0);
+    }
+
+    return report_ret;
 #else
     return OPRT_NOT_SUPPORTED;
 #endif
@@ -345,6 +354,11 @@ OPERATE_RET tbl_lock_common_online_dp_delete_ekeys(tuya_del_dp_type *info)
         }
     }
 
+    if (OPRT_OK == ret) {
+        /* 删除钥匙成功后主动上报一次全量列表 */
+        (VOID_T)tbl_lock_common_online_dp_sync_all_ekeys_list(NULL, 0);
+    }
+
     return ret;
 }
 
@@ -406,12 +420,22 @@ ENUM_CFG_EKEYS_RET tbl_lock_common_online_dp_config_ekeys(tuya_cfg_dp_type *info
         global_err_log_info("unsupport ekey type: %d", info->cfg_type);
         ret = OP_CODE_ERR_PARAS;
     }
+
+    if (OP_CODE_SUCCESS == ret) {
+        /* 修改钥匙成功后主动上报一次全量列表 */
+        (VOID_T)tbl_lock_common_online_dp_sync_all_ekeys_list(NULL, 0);
+    }
     return ret;
 }
 
 STATIC BOOL_T is_open_lock_type_within_query_rang(ENUM_OPEN_LOCK_EKEYS_TYPE type, UINT8_T *data, UINT16_T dlen)
 {
     BOOL_T pending = FALSE;
+
+    /* dlen 为 0 表示查询全部类型, 供钥匙变更后主动上报全量列表使用 */
+    if ((data == NULL) || (dlen == 0)) {
+        return TRUE;
+    }
 
     for (INT32_T i=0; i<dlen; i++) {
         if (type == data[i]) {
@@ -429,7 +453,8 @@ OPERATE_RET tbl_lock_common_online_dp_sync_all_ekeys_list(UINT8_T *data, UINT16_
     OPERATE_RET err_code = OPRT_OK;
     ekeys_store_t ram_ekeys_data;
     UINT8_T *sync_buf = NULL;
-    UINT8_T sync_counter = 0, pkg_seq = 0, offset = 0;
+    UINT8_T sync_counter = 0, pkg_seq = 0;
+    UINT16_T offset = 0;    //!< fitting 形态每条 6 字节, 50 条时 294 会溢出 UINT8_T
     UINT8_T ekeys_type;
     UINT8_T pwd_sn = 0;
     UINT8_T per_sync_data_size = 4;
