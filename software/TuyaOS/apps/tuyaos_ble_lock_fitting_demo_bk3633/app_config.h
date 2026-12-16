@@ -17,7 +17,7 @@
 // CONFIG_TUYA_SDK_DEBUG_MODE is not set
 #define TUYA_SDK_DEBUG_MODE 1
 #define TUYA_SDK_TEST 0   // 关 TUYA SDK 测试函数 (与 configFTM_ENABLED 配合, 授权码读写不受影响)
-#define BOARD_TIMER_MAX_NUM 48
+#define BOARD_TIMER_MAX_NUM 24   // fitting 实际约 23 个 timer, 留 1 余量
 #define BOARD_GPIO_IRQ_NUM 16
 #define TUYA_BLE_AUTO_REQUEST_TIME_CONFIGURE 3
 #define ENABLE_LOG 0   // 关所有日志 (量产/节省 Flash)
