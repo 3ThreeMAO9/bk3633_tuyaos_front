@@ -3,10 +3,10 @@
  * @brief 触摸/按键驱动实现
  *
  *   通过 configUSE_TOUCH_GTX314L 选择:
- *     1 = GTX314L (Si314) I2C 触摸芯片 —— 见下文 "GTX314L I2C 分支"
- *     0 = 原有矩阵键盘扫描            —— 见 "矩阵键盘扫描分支"
+ *     1 = GTX314L (Si314, GT14) I2C 触摸芯片 —— 参照官方 IIC_touch.c (DEV_SEL_GT14)
+ *     0 = 原有矩阵键盘扫描
  *
- * @version 1.1
+ * @version 1.2
  * @date 2026-12-16
  */
 #include "uart.h"
@@ -21,6 +21,7 @@
 #include "tuya_ble_api.h"
 #include "BK3633_RegList.h"
 #include "gpio.h"
+#include "tuya_ble_port.h"   // for tuya_ble_device_delay_us()
 
 /***********************************************************************
  ********************* common ******************************************
@@ -36,10 +37,6 @@
 #define TDD_TOUCH_LOGD(...)
 #endif
 
-#ifndef KEY_VALUE_TAB
-#define KEY_VALUE_TAB                TOUCH_KEY_VALUE_TAB
-#endif
-
 STATIC touch_send_msg_to_app touch_send_msg_to_app_cb = NULL;
 
 /***********************************************************************
@@ -50,7 +47,7 @@ STATIC INT32_T tdd_touch_sched_event_send_only_evt(INT32_T sched_event)
     tuya_ble_custom_evt_t custom_evt;
     custom_evt.evt_id = sched_event;
     custom_evt.data = NULL;
-    custom_evt.custom_event_handler = NULL;   // 由各分支实现
+    custom_evt.custom_event_handler = NULL;
     return tuya_ble_custom_event_send(custom_evt);
 }
 
@@ -70,201 +67,372 @@ STATIC INT32_T tdd_touch_sched_event_post_with_data(INT32_T sched_event, UINT8_T
 
 /* =================================================================
  *          configUSE_TOUCH_GTX314L = 1  —— GTX314L I2C 触摸芯片
+ *          严格参照官方例程 IIC_touch.c 的 DEV_SEL_GT14 分支
  * ================================================================= */
 #if (configUSE_TOUCH_GTX314L)
 
 /* -------------------------------------------------------------------
- *  软件 I2C bit-bang (BK3633 硬件 I2C 驱动不支持动态 GPIO)
- *
- *  注意: beken 原生 gpio_set()/gpio_config()/gpio_get_input()
- *        使用 beken gpio_id (hex 格式, 如 P30 = 0x30),
- *        不是 tuya 的 TUYA_GPIO_NUM 十进制值!
+ *  软件 I2C bit-bang (beken 原生 gpio_id = Pxx)
+ *  SCL = P31 (0x31),  SDA = P32 (0x32)
+ *  延时用 tuya_ble_device_delay_us(), 微秒级!
  * ------------------------------------------------------------------- */
-// beken gpio_id: P30=0x30, P31=0x31, P32=0x32, P10=0x10
-#define I2C_SCL_GPIO        ( 0x31 )   // P31 (TOUCH_I2C_SCL_PIN_ID)
-#define I2C_SDA_GPIO        ( 0x32 )   // P32 (TOUCH_I2C_SDA_PIN_ID)
-#define I2C_DELAY()         tkl_system_delay(1)
+#define I2C_SCL_GPIO        ( 0x31 )
+#define I2C_SDA_GPIO        ( 0x32 )
 
-#define I2C_SCL_HIGH()      gpio_set(I2C_SCL_GPIO, TUYA_GPIO_LEVEL_HIGH)
-#define I2C_SCL_LOW()       gpio_set(I2C_SCL_GPIO, TUYA_GPIO_LEVEL_LOW)
-#define I2C_SDA_HIGH()      gpio_set(I2C_SDA_GPIO, TUYA_GPIO_LEVEL_HIGH)
-#define I2C_SDA_LOW()       gpio_set(I2C_SDA_GPIO, TUYA_GPIO_LEVEL_LOW)
-#define I2C_SDA_READ()      (gpio_get_input(I2C_SDA_GPIO) == TUYA_GPIO_LEVEL_HIGH)
+#define SET_SCL_HIGH()      gpio_set(I2C_SCL_GPIO, TUYA_GPIO_LEVEL_HIGH)
+#define SET_SCL_LOW()       gpio_set(I2C_SCL_GPIO, TUYA_GPIO_LEVEL_LOW)
+#define SET_SDA_HIGH()      gpio_set(I2C_SDA_GPIO, TUYA_GPIO_LEVEL_HIGH)
+#define SET_SDA_LOW()       gpio_set(I2C_SDA_GPIO, TUYA_GPIO_LEVEL_LOW)
+#define READ_SDA()          (gpio_get_input(I2C_SDA_GPIO) == TUYA_GPIO_LEVEL_HIGH)
+#define I2C_DELAY_US(x)     tuya_ble_device_delay_us(x)
 
-STATIC VOID_T s_i2c_start(VOID_T)
+/* I2C 地址: 官方例程 GT14 (GTX314L) = 0xB6 */
+#define IIC_TOUCH_ADDR      ( 0xB6 )
+#define d_WRITE             ( 0 )
+#define d_READ              ( 1 )
+#define d_ACK               ( 0 )
+#define d_NAK               ( 1 )
+
+/* ---- I2C 时序函数 (严格对照官方例程) ---- */
+STATIC VOID_T iic_start_touch(VOID_T)
 {
     gpio_config(I2C_SCL_GPIO, OUTPUT, PULL_HIGH);
     gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
-    I2C_SDA_HIGH();
-    I2C_SCL_HIGH();
-    I2C_DELAY();
-    I2C_SDA_LOW();
-    I2C_DELAY();
-    I2C_SCL_LOW();
+    SET_SDA_HIGH();
+    SET_SCL_HIGH();
+    I2C_DELAY_US(5);
+    SET_SDA_LOW();
+    I2C_DELAY_US(5);
+    SET_SCL_LOW();
+    I2C_DELAY_US(5);
 }
 
-STATIC VOID_T s_i2c_stop(VOID_T)
+STATIC VOID_T iic_stop_touch(VOID_T)
 {
     gpio_config(I2C_SCL_GPIO, OUTPUT, PULL_HIGH);
     gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
-    I2C_SDA_LOW();
-    I2C_SCL_LOW();
-    I2C_DELAY();
-    I2C_SCL_HIGH();
-    I2C_DELAY();
-    I2C_SDA_HIGH();
-    I2C_DELAY();
+    SET_SDA_LOW();
+    SET_SCL_LOW();
+    I2C_DELAY_US(5);
+    SET_SCL_HIGH();
+    I2C_DELAY_US(5);
+    SET_SDA_HIGH();
+    I2C_DELAY_US(5);
 }
 
-STATIC VOID_T s_i2c_send_byte(UINT8_T data)
+STATIC UINT8_T iic_get_ack_touch(VOID_T)
+{
+    UINT8_T ack_wait = 10;
+    gpio_config(I2C_SDA_GPIO, INPUT, PULL_HIGH);
+    SET_SDA_HIGH();
+    I2C_DELAY_US(2);
+    SET_SCL_HIGH();
+    do {
+        I2C_DELAY_US(2);
+        ack_wait--;
+    } while (READ_SDA() && ack_wait);
+    SET_SCL_LOW();
+    I2C_DELAY_US(5);
+    return READ_SDA() ? 1 : 0;
+}
+
+STATIC VOID_T iic_send_ack_touch(UINT8_T ack)
+{
+    gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
+    if (ack == d_ACK)
+        SET_SDA_LOW();
+    else
+        SET_SDA_HIGH();
+    I2C_DELAY_US(2);
+    SET_SCL_HIGH();
+    I2C_DELAY_US(5);
+    SET_SCL_LOW();
+    I2C_DELAY_US(2);
+}
+
+STATIC VOID_T iic_write_byte_touch(UINT8_T dat)
 {
     gpio_config(I2C_SCL_GPIO, OUTPUT, PULL_HIGH);
     gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
-    for (INT8_T i = 7; i >= 0; i--) {
-        if (data & (1 << i))
-            I2C_SDA_HIGH();
+    for (INT8_T loop = 8; loop > 0; loop--) {
+        if (dat & 0x80)
+            SET_SDA_HIGH();
         else
-            I2C_SDA_LOW();
-        I2C_DELAY();
-        I2C_SCL_HIGH();
-        I2C_DELAY();
-        I2C_SCL_LOW();
+            SET_SDA_LOW();
+        I2C_DELAY_US(2);
+        SET_SCL_HIGH();
+        I2C_DELAY_US(5);
+        SET_SCL_LOW();
+        I2C_DELAY_US(2);
+        dat <<= 1;
     }
-    // ACK
-    gpio_config(I2C_SDA_GPIO, INPUT, PULL_HIGH);
-    I2C_SDA_HIGH();
-    I2C_DELAY();
-    I2C_SCL_HIGH();
-    I2C_DELAY();
-    I2C_SCL_LOW();
-    gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
 }
 
-STATIC UINT8_T s_i2c_read_byte(VOID_T)
+STATIC UINT8_T iic_read_byte_touch(VOID_T)
 {
-    UINT8_T data = 0;
+    UINT8_T ret = 0;
     gpio_config(I2C_SCL_GPIO, OUTPUT, PULL_HIGH);
     gpio_config(I2C_SDA_GPIO, INPUT, PULL_HIGH);
-    I2C_SDA_HIGH();
-    for (INT8_T i = 7; i >= 0; i--) {
-        I2C_SCL_HIGH();
-        I2C_DELAY();
-        if (I2C_SDA_READ())
-            data |= (1 << i);
-        I2C_SCL_LOW();
-        I2C_DELAY();
+    SET_SDA_HIGH();
+    for (INT8_T loop = 8; loop > 0; loop--) {
+        I2C_DELAY_US(2);
+        SET_SCL_HIGH();
+        I2C_DELAY_US(2);
+        ret <<= 1;
+        if (READ_SDA()) ret |= 1;
+        SET_SCL_LOW();
+        I2C_DELAY_US(5);
     }
-    // NACK
-    gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
-    I2C_SDA_HIGH();
-    I2C_DELAY();
-    I2C_SCL_HIGH();
-    I2C_DELAY();
-    I2C_SCL_LOW();
-    return data;
+    return ret;
+}
+
+/** 写寄存器地址的多字节写入 (对照 IIC_Page_Write_Touch) */
+STATIC UINT8_T iic_page_write_touch(UINT8_T addr, UINT8_T *p_dat, INT8_T len)
+{
+    UINT8_T ack;
+    iic_start_touch();
+    iic_write_byte_touch(IIC_TOUCH_ADDR | d_WRITE);
+    ack = iic_get_ack_touch();
+    if (ack != d_ACK) { iic_stop_touch(); return 0; }
+
+    iic_write_byte_touch(addr);
+    ack = iic_get_ack_touch();
+    if (ack != d_ACK) { iic_stop_touch(); return 0; }
+
+    for (INT8_T i = 0; i < len; i++) {
+        iic_write_byte_touch(p_dat[i]);
+        ack = iic_get_ack_touch();
+        if (ack != d_ACK) { iic_stop_touch(); return 0; }
+    }
+    iic_stop_touch();
+    return 1;
+}
+
+/** 寄存器随机读 (对照 IIC_Random_Read_Touch) */
+STATIC UINT8_T iic_random_read_touch(UINT8_T addr, UINT8_T *p_dat, INT8_T len)
+{
+    UINT8_T ack;
+    iic_start_touch();
+    iic_write_byte_touch(IIC_TOUCH_ADDR | d_WRITE);
+    ack = iic_get_ack_touch();
+    if (ack != d_ACK) { iic_stop_touch(); return 0; }
+
+    iic_write_byte_touch(addr);
+    ack = iic_get_ack_touch();
+    if (ack != d_ACK) { iic_stop_touch(); return 0; }
+
+    iic_start_touch();   // repeated start
+    iic_write_byte_touch(IIC_TOUCH_ADDR | d_READ);
+    ack = iic_get_ack_touch();
+    if (ack != d_ACK) { iic_stop_touch(); return 0; }
+
+    for (INT8_T i = 0; i < len; i++) {
+        p_dat[i] = iic_read_byte_touch();
+        if (i < (len - 1))
+            iic_send_ack_touch(d_ACK);
+        else
+            iic_send_ack_touch(d_NAK);
+    }
+    iic_stop_touch();
+    return 1;
+}
+
+STATIC INLINE VOID_T s_write_reg8(UINT8_T reg, UINT8_T val)
+{
+    iic_page_write_touch(reg, &val, 1);
 }
 
 /* -------------------------------------------------------------------
- *  GTX314L 寄存器读写
+ *  GTX314L 初始化 (对照官方 touch_set_register + touch_init)
  * ------------------------------------------------------------------- */
-STATIC VOID_T s_gtx_write_reg(UINT8_T reg, UINT8_T val)
+// 默认灵敏度: 官方用 TOUCH_IC_CHx = 18 (0x12)
+#ifndef TOUCH_DEFAULT_SENS
+#define TOUCH_DEFAULT_SENS  ( 0x12 )
+#endif
+STATIC const UINT8_T s_default_sensity[16] = {
+    TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS,
+    TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS,
+    TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS,
+    TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS, TOUCH_DEFAULT_SENS,
+};
+
+// 配置灵敏度 (对照 touch_set_sensity, GT14 分支, 从 0x20 连续写 14 字节)
+STATIC VOID_T touch_set_sensity(VOID_T)
 {
-    s_i2c_start();
-    s_i2c_send_byte(TOUCH_I2C_ADDR);     // 0xB0
-    s_i2c_send_byte(reg);
-    s_i2c_send_byte(val);
-    s_i2c_stop();
+    iic_page_write_touch(0x20, (UINT8_T *)s_default_sensity, 14);
 }
 
-STATIC UINT8_T s_gtx_read_reg(UINT8_T reg)
+// 寄存器完整配置 (对照官方 touch_set_register, GT14 分支)
+STATIC VOID_T touch_set_register(VOID_T)
 {
-    s_i2c_start();
-    s_i2c_send_byte(TOUCH_I2C_ADDR);
-    s_i2c_send_byte(reg);
-    s_i2c_start();                        // repeated start
-    s_i2c_send_byte(TOUCH_I2C_ADDR | 1);  // 0xB1
-    UINT8_T val = s_i2c_read_byte();
-    s_i2c_stop();
-    return val;
+    // 先软复位到睡眠模式
+    s_write_reg8(0x0B, 0x01);   // Soft_Mode = 睡眠
+    tkl_system_delay(5);
+    s_write_reg8(0x0B, 0x00);   // Soft_Mode = 操作模式
+    tkl_system_delay(5);
+
+    s_write_reg8(0x10, 0x00);   // Int_Mode=脉冲, Multi_Mode=单点触摸
+    s_write_reg8(0x14, 0x00);   // SEN_IDLE_TIME = 1ms
+    s_write_reg8(0x66, 0x02);
+    s_write_reg8(0x19, 0x01);   // SLIDE_MODE = 开启
+    s_write_reg8(0x40, 0x01);
+    s_write_reg8(0x41, 0x01);
+    s_write_reg8(0x42, 0x01);
+    s_write_reg8(0x43, 0x00);
+    s_write_reg8(0x44, 0x02);
+    s_write_reg8(0x45, 0x03);
+    s_write_reg8(0x46, 0x00);
+    s_write_reg8(0x47, 0x02);
+    s_write_reg8(0x13, 0x05);   // CAL_TIME = 校准时间
+
+    touch_set_sensity();
 }
 
-STATIC VOID_T s_gtx_read_multi(UINT8_T reg_start, UINT8_T *buf, UINT8_T len)
+// 写寄存器地址 0x04/0x05 启用通道 (默认全启用: 0xFF / 0x7F)
+STATIC VOID_T touch_set_enable(UINT8_T enable)
 {
-    s_i2c_start();
-    s_i2c_send_byte(TOUCH_I2C_ADDR);
-    s_i2c_send_byte(reg_start);
-    s_i2c_start();
-    s_i2c_send_byte(TOUCH_I2C_ADDR | 1);
-    for (UINT8_T i = 0; i < len; i++) {
-        buf[i] = s_i2c_read_byte();
+    UINT8_T dat;
+    if (enable) {
+        dat = 0xFF; iic_page_write_touch(0x04, &dat, 1);
+        dat = 0x7F; iic_page_write_touch(0x05, &dat, 1);
+    } else {
+        dat = 0x00; iic_page_write_touch(0x04, &dat, 1);
+        dat = 0x00; iic_page_write_touch(0x05, &dat, 1);
     }
-    s_i2c_stop();
+}
+
+// 检查通讯是否正常 (对照 Check_Touch_Sta)
+STATIC UINT8_T check_touch_sta(VOID_T)
+{
+    UINT8_T dat[2];
+    if (iic_random_read_touch(0x20, dat, 2) == 1) {
+        return 1;
+    }
+    return 0;
 }
 
 /* -------------------------------------------------------------------
- *  GTX314L 初始化
+ *  触摸状态读取 (对照 touch_read / convert_newBoard)
  * ------------------------------------------------------------------- */
-#define KEY_SCAN_PERIOD_MS              ( 20 )
-#define TOUCH_DEBOUNCE_COUNT            ( 2 )
+// 读 0x02/0x03 两个寄存器, 返回 14bit 通道状态 (bit0=SIN1, bit13=SIN14)
+STATIC UINT16_T touch_read_channel_bits(VOID_T)
+{
+    UINT8_T dat[2];
+    if (iic_random_read_touch(0x02, dat, 2) == 1) {
+        // dat[0]=0x02(SIN1~SIN8), dat[1]=0x03(SIN9~SIN14)
+        return ((UINT16_T)dat[1] << 8) | dat[0];
+    }
+    return 0xFFFF;   // 返回全 1 表示通讯失败
+}
+
+/* -------------------------------------------------------------------
+ *  扫描 + 按键判定
+ * ------------------------------------------------------------------- */
+#define KEY_SCAN_PERIOD_MS              ( 10 )   // 官方 10ms
+#define TOUCH_OUT_TH                   ( 2 )    // 官方 "消抖次数", 可设 1-3
 
 STATIC TIMER_ID sg_touch_scan_timer = NULL;
 STATIC BOOL_T s_touch_sleep_state = TRUE;
 
-// 按键扫描状态
-STATIC UINT8_T  s_last_pressed_idx = KEY_NULL;
-STATIC UINT16_T s_press_countdown  = 0;   // 长按倒计时 (循环次数)
-STATIC UINT16_T s_long_press_cnt   = 0;
-STATIC UINT16_T s_no_key_count     = 0;
+STATIC UINT8_T  s_last_key    = 0xFF;
+STATIC UINT16_T s_key_count   = 0;
+STATIC UINT8_T  s_key_stable  = 0xFF;   // 稳定后的有效键
 
-STATIC VOID_T s_gtx_irq_handler(VOID_T *args);
+// 默认按键值映射: SINn → 按键值 (按 PCB 丝印调整)
+static const UINT8_T s_key_value_tab[] = TOUCH_KEY_VALUE_TAB;
 
-STATIC VOID_T s_gtx_hw_reset(VOID_T)
+// SIN 编号 (1~14) → TOUCH_KEY_VALUE_TAB 的索引 (0~11), 对应 SIN3~SIN14
+// SIN1/SIN2 虽然 enable 了但不映射按键
+STATIC UINT8_T s_sin_to_key_idx(UINT8_T sin)
 {
-    TUYA_GPIO_BASE_CFG_T cfg = {
-        .mode   = TUYA_GPIO_PUSH_PULL,
-        .direct = TUYA_GPIO_OUTPUT,
-        .level  = TUYA_GPIO_LEVEL_HIGH,
-    };
-    tkl_gpio_init(TOUCH_RST_PIN_ID, &cfg);
-    tkl_gpio_write(TOUCH_RST_PIN_ID, TUYA_GPIO_LEVEL_LOW);
-    tkl_system_delay(10);
-    tkl_gpio_write(TOUCH_RST_PIN_ID, TUYA_GPIO_LEVEL_HIGH);
-    tkl_system_delay(600);    // 数据手册: tI2C ≥ 500ms
+    if (sin >= 3 && sin <= 14) return (sin - 3);
+    return 0xFF;
 }
 
-STATIC OPERATE_RET s_gtx_config_chip(VOID_T)
+STATIC VOID_T s_send_key_msg(UINT8_T key, UINT8_T long_press)
 {
-    // 解锁写保护
-    s_gtx_write_reg(TOUCH_REG_WRITE_PROTECT, 0x5A);
-    tkl_system_delay(2);
-
-    // 通道使能: SIN3~SIN14 (排除 SIN1/SIN2)
-    s_gtx_write_reg(TOUCH_REG_CH_EN1, GTX314L_CH_EN1_VALUE);   // 0xFC
-    s_gtx_write_reg(TOUCH_REG_CH_EN2, GTX314L_CH_EN2_VALUE);   // 0x3F
-    tkl_system_delay(2);
-
-    // 灵敏度 SIN3~SIN14 (寄存器 0x22~0x2D, 共 12 个)
-    for (UINT8_T i = 0; i < TOUCH_CHANNEL_NUM; i++) {
-        s_gtx_write_reg(TOUCH_REG_SENS_BASE + 2 + i, TOUCH_SENSITIVITY_DEFAULT);
+    if (touch_send_msg_to_app_cb != NULL) {
+        pwd_msg_t msg = {0};
+        msg.key_press_value = (key & 0x7F);
+        msg.key_long_press_stu = long_press;
+        touch_send_msg_to_app_cb(&msg);
+        TDD_TOUCH_LOGD("GTX314L key=%d long=%d", msg.key_press_value, long_press);
     }
-    tkl_system_delay(2);
+}
 
-    // INT 模式: 脉冲 + 多点触摸 (默认 0x11, 保持)
-    s_gtx_write_reg(TOUCH_REG_INT_MODE, 0x11);
-    tkl_system_delay(2);
+STATIC VOID_T s_touch_scan(VOID_T *arg)
+{
+    (VOID_T)arg;
+    UINT16_T channel_bits = touch_read_channel_bits();
 
-    // 退出休眠, 进入操作模式
-    s_gtx_write_reg(TOUCH_REG_SOFT_RST, 0x00);
-    tkl_system_delay(10);
-
-    // 读 ID 验证 (应为 0xB0)
-    UINT8_T chip_id = s_gtx_read_reg(TOUCH_REG_CHIP_ID);
-    TDD_TOUCH_LOGI("GTX314L chip ID = 0x%02X", chip_id);
-    if (chip_id != 0xB0) {
-        TDD_TOUCH_LOGE("GTX314L ID mismatch, expect 0xB0");
-        return OPRT_NOT_FOUND;
+    if (channel_bits == 0xFFFF) {
+        // 通讯失败, 等待下一轮
+        TDD_TOUCH_LOGE("GTX314L I2C comm fail");
+        return;
     }
-    return OPRT_OK;
+
+    // 找第一个被按下的通道 bit
+    UINT8_T pressed_sin = 0;
+    for (INT8_T i = 0; i < 14; i++) {
+        if (channel_bits & (1 << i)) {
+            pressed_sin = i + 1;     // bit 0 = SIN1
+            break;
+        }
+    }
+
+    UINT8_T pressed_key_idx = 0xFF;
+    if (pressed_sin != 0) {
+        pressed_key_idx = s_sin_to_key_idx(pressed_sin);
+    }
+
+    if (pressed_key_idx == 0xFF) {
+        // 无按键 (或按下 SIN1/SIN2)
+        if (s_key_stable != 0xFF) {
+            // 之前有稳定按键, 现在释放
+            TDD_TOUCH_LOGD("key release");
+        }
+        s_last_key   = 0xFF;
+        s_key_count  = 0;
+        s_key_stable = 0xFF;
+        return;
+    }
+
+    UINT8_T pressed_val = s_key_value_tab[pressed_key_idx];
+
+    if (pressed_val == s_last_key) {
+        // 同一个键持续按下
+        s_key_count++;
+        if (s_key_count >= TOUCH_OUT_TH && s_key_stable == 0xFF) {
+            // 消抖通过, 确认稳定按键
+            s_key_stable = pressed_val;
+            s_send_key_msg(pressed_val, 0);   // 短按
+        }
+    } else {
+        // 新按键
+        s_last_key  = pressed_val;
+        s_key_count = 1;
+        // 如果之前有其他稳定按键, 认为已释放
+        s_key_stable = 0xFF;
+    }
+}
+
+/* -------------------------------------------------------------------
+ *  IRQ + 定时器 + 休眠
+ * ------------------------------------------------------------------- */
+STATIC VOID_T s_gtx_irq_handler(VOID_T *args)
+{
+    (VOID_T)args;
+    TUYA_GPIO_LEVEL_E level;
+    tkl_gpio_read(TOUCH_INT_PIN_ID, &level);
+    if (level == TUYA_GPIO_LEVEL_LOW) {
+#if (configSUPORT_SLEEP_MODE)
+        extern OPERATE_RET tuya_sleep_wakeup_handler(BOOL_T is_irq_context_env);
+        if (s_touch_sleep_state) tuya_sleep_wakeup_handler(TRUE);
+#endif
+        TDD_TOUCH_LOGD("GTX314L IRQ");
+        // 立即读一次, 不等定时器
+        s_touch_scan(NULL);
+    }
 }
 
 STATIC VOID_T s_gtx_irq_config(VOID_T)
@@ -275,7 +443,7 @@ STATIC VOID_T s_gtx_irq_config(VOID_T)
         .level  = TUYA_GPIO_LEVEL_HIGH,
     };
     TUYA_GPIO_IRQ_T irq_cfg = {
-        .mode = TUYA_GPIO_IRQ_FALL,    // INT 低脉冲触发
+        .mode = TUYA_GPIO_IRQ_FALL,
         .cb   = s_gtx_irq_handler,
         .arg  = NULL,
     };
@@ -284,7 +452,7 @@ STATIC VOID_T s_gtx_irq_config(VOID_T)
     tkl_gpio_irq_enable(TOUCH_INT_PIN_ID);
 }
 
-STATIC VOID_T s_gtx_scan_timer_start(VOID_T)
+STATIC VOID_T s_scan_timer_start(VOID_T)
 {
     if (sg_touch_scan_timer == NULL) {
         tal_sw_timer_create(NULL, NULL, &sg_touch_scan_timer);
@@ -292,167 +460,25 @@ STATIC VOID_T s_gtx_scan_timer_start(VOID_T)
     tal_sw_timer_start(sg_touch_scan_timer, KEY_SCAN_PERIOD_MS, TAL_TIMER_CYCLE);
 }
 
-STATIC VOID_T s_gtx_scan_timer_stop(VOID_T)
+STATIC VOID_T s_scan_timer_stop(VOID_T)
 {
     if (sg_touch_scan_timer != NULL) {
         tal_sw_timer_stop(sg_touch_scan_timer);
     }
 }
 
-/* -------------------------------------------------------------------
- *  触摸状态读取 + 按键判定
- * ------------------------------------------------------------------- */
-// 返回 SIN1~SIN14 哪个被按下, 0xFF 表示无
-STATIC UINT8_T s_gtx_read_pressed_channel(VOID_T)
+STATIC VOID_T touch_sleep(VOID_T)
 {
-    UINT8_T out1 = s_gtx_read_reg(TOUCH_REG_TOUCH_OUT1);
-    UINT8_T out2 = s_gtx_read_reg(TOUCH_REG_TOUCH_OUT2);
-
-    // SIN1~SIN8 在 out1 bit0~7
-    for (UINT8_T i = 0; i < 8; i++) {
-        if (out1 & (1 << i)) return (i + 1);   // SIN编号 = bit+1
-    }
-    // SIN9~SIN14 在 out2 bit0~5
-    for (UINT8_T i = 0; i < 6; i++) {
-        if (out2 & (1 << i)) return (8 + i + 1);
-    }
-    return KEY_NULL;
-}
-
-// SIN编号 → 逻辑索引 (0~11), SIN1/SIN2 除外
-STATIC UINT8_T s_sin_to_idx(UINT8_T sin)
-{
-    if (sin >= 3 && sin <= 14) return (sin - 3);
-    return KEY_NULL;
-}
-
-STATIC VOID_T s_gtx_detect_key(VOID_T)
-{
-    UINT8_T sin = s_gtx_read_pressed_channel();
-    UINT8_T idx = s_sin_to_idx(sin);
-
-    tkl_system_delay(2);   // 防止刚进入就反复触发
-
-    if (idx == KEY_NULL) {
-        // 没有触摸
-        if (s_press_countdown > 0) {
-            // 从按下变释放
-            if (s_long_press_cnt > 0) {
-                // 长按完成, 发送一次短按 (释放)
-            } else if (s_no_key_count > TOUCH_DEBOUNCE_COUNT) {
-                // 短按释放
-            }
-            s_press_countdown = 0;
-            s_long_press_cnt = 0;
-            s_no_key_count = 0;
-            s_last_pressed_idx = KEY_NULL;
-        }
-        return;
-    }
-
-    // 有触摸
-    if (s_press_countdown == 0) {
-        // 首次检测到
-        s_last_pressed_idx = idx;
-        s_press_countdown  = TOUCH_LONG_PRESS_TIME_MS / KEY_SCAN_PERIOD_MS;
-        s_no_key_count     = 0;
-        return;
-    }
-
-    if (idx == s_last_pressed_idx) {
-        // 持续按压, 计时
-        s_no_key_count++;
-        if (s_press_countdown > 0) s_press_countdown--;
-
-        // 连续消抖确认, 发送短按
-        if (s_no_key_count == TOUCH_DEBOUNCE_COUNT) {
-            // 立即确认一次按键
-            const UINT8_T key_tab[] = TOUCH_KEY_VALUE_TAB;
-            if (idx < TOUCH_CHANNEL_NUM && touch_send_msg_to_app_cb != NULL) {
-                pwd_msg_t msg = {0};
-                msg.key_press_value = key_tab[idx];
-                touch_send_msg_to_app_cb(&msg);
-                TDD_TOUCH_LOGD("GTX314L short press idx=%d key=%d", idx, msg.key_press_value);
-            }
-        }
-
-        // 长按判定
-        if (s_press_countdown == 0 && s_long_press_cnt == 0) {
-            s_long_press_cnt = 1;
-            const UINT8_T key_tab[] = TOUCH_KEY_VALUE_TAB;
-            if (idx < TOUCH_CHANNEL_NUM && touch_send_msg_to_app_cb != NULL) {
-                pwd_msg_t msg = {0};
-                msg.key_press_value = key_tab[idx] | 0x80;
-                msg.key_long_press_stu = 1;
-                touch_send_msg_to_app_cb(&msg);
-                TDD_TOUCH_LOGD("GTX314L long press idx=%d key=%d", idx, msg.key_press_value);
-            }
-        }
-    }
-}
-
-/* -------------------------------------------------------------------
- *  IRQ / 扫描定时器
- * ------------------------------------------------------------------- */
-STATIC VOID_T s_gtx_irq_handler(VOID_T *args)
-{
-    TUYA_GPIO_LEVEL_E level;
-    tkl_gpio_read(TOUCH_INT_PIN_ID, &level);
-    if (level == 0) {
-        TDD_TOUCH_LOGD("GTX314L IRQ fired");
-#if (configSUPORT_SLEEP_MODE)
-        extern OPERATE_RET tuya_sleep_wakeup_handler(BOOL_T is_irq_context_env);
-        if (s_touch_sleep_state) tuya_sleep_wakeup_handler(TRUE);
-#endif
-        s_gtx_detect_key();
-    }
-}
-
-/* -------------------------------------------------------------------
- *  休眠 / 唤醒
- * ------------------------------------------------------------------- */
-STATIC VOID_T s_gtx_enter_sleep(VOID_T)
-{
-    // 配置 INT 为电平中断 (低电平保持, 用于 MCU 唤醒)
-    s_gtx_write_reg(TOUCH_REG_WRITE_PROTECT, 0x5A);
-    tkl_system_delay(1);
-    s_gtx_write_reg(TOUCH_REG_INT_MODE, 0x10);   // INT_MODE=1 电平模式
-    tkl_system_delay(1);
-
-    // 进入软件休眠
-    s_gtx_write_reg(TOUCH_REG_SOFT_RST, 0x01);
-    tkl_system_delay(2);
-
-    s_gtx_scan_timer_stop();
-    s_touch_sleep_state = TRUE;
+    s_write_reg8(0x14, 0x02);   // SEN_IDLE_TIME
+    s_write_reg8(0x19, 0x00);   // SLIDE_MODE 关闭
     TDD_TOUCH_LOGI("GTX314L enter sleep");
 }
 
-STATIC VOID_T s_gtx_exit_sleep(VOID_T)
+STATIC VOID_T touch_wake(VOID_T)
 {
-    // 退出软件休眠
-    s_gtx_write_reg(TOUCH_REG_SOFT_RST, 0x00);
-    tkl_system_delay(10);
-
-    // INT 改回脉冲模式
-    s_gtx_write_reg(TOUCH_REG_WRITE_PROTECT, 0x5A);
-    tkl_system_delay(1);
-    s_gtx_write_reg(TOUCH_REG_INT_MODE, 0x11);
-    tkl_system_delay(1);
-
-    // 重新校准
-    s_gtx_write_reg(TOUCH_REG_MON_RST, 0x00);   // 清除复位标志
-    tkl_system_delay(10);
-
-    // 重置按键状态
-    s_last_pressed_idx = KEY_NULL;
-    s_press_countdown = 0;
-    s_long_press_cnt = 0;
-    s_no_key_count = 0;
-
-    s_gtx_scan_timer_start();
-    s_touch_sleep_state = FALSE;
-    TDD_TOUCH_LOGI("GTX314L exit sleep");
+    s_write_reg8(0x14, 0x00);   // SEN_IDLE_TIME = 1ms
+    s_write_reg8(0x19, 0x01);   // SLIDE_MODE 开启
+    TDD_TOUCH_LOGI("GTX314L wake");
 }
 
 /* -------------------------------------------------------------------
@@ -460,23 +486,39 @@ STATIC VOID_T s_gtx_exit_sleep(VOID_T)
  * ------------------------------------------------------------------- */
 OPERATE_RET tdd_touch_drv_init(touch_send_msg_to_app cb)
 {
-    OPERATE_RET ret;
     touch_send_msg_to_app_cb = cb;
 
-    s_gtx_hw_reset();
-    tkl_system_delay(50);
+    // GPIO 初始化为上拉 (对照官方 touch_init)
+    gpio_config(I2C_SCL_GPIO, INPUT, PULL_HIGH);
+    gpio_config(I2C_SDA_GPIO, INPUT, PULL_HIGH);
+    SET_SCL_HIGH();
+    SET_SDA_HIGH();
 
-    ret = s_gtx_config_chip();
-    if (ret != OPRT_OK) {
-        TDD_TOUCH_LOGE("GTX314L config failed: %d", ret);
-        return ret;
+    // NRST 引脚保持高 (官方 GT14 分支不做硬件复位!)
+    gpio_config(TOUCH_RST_PIN_ID, OUTPUT, PULL_HIGH);
+    gpio_set(TOUCH_RST_PIN_ID, TUYA_GPIO_LEVEL_HIGH);
+
+    // 上电至少延时 200ms (官方 touch_init)
+    tkl_system_delay(200);
+
+    // 完整寄存器配置
+    touch_set_register();
+    touch_set_enable(1);   // 全通道 enable
+
+    // 测试通讯
+    if (!check_touch_sta()) {
+        TDD_TOUCH_LOGE("GTX314L I2C init fail, check wiring");
+        // 即使失败也继续, 让用户看日志
+    } else {
+        TDD_TOUCH_LOGI("GTX314L I2C ok (addr=0xB6, GT14)");
     }
 
+    // 配中断
     s_gtx_irq_config();
-    s_gtx_scan_timer_start();
+    s_scan_timer_start();
     s_touch_sleep_state = FALSE;
 
-    TDD_TOUCH_LOGI("GTX314L init ok (12 ch: SIN3~SIN14)");
+    TDD_TOUCH_LOGI("GTX314L init ok");
     return OPRT_OK;
 }
 
@@ -488,13 +530,21 @@ OPERATE_RET tdd_touch_drv_init_enhanced(touch_common_paras_t *param, touch_send_
 
 OPERATE_RET tdd_touch_into_sleep_immediately(VOID_T)
 {
-    if (!s_touch_sleep_state) s_gtx_enter_sleep();
+    if (!s_touch_sleep_state) {
+        s_scan_timer_stop();
+        touch_sleep();
+        s_touch_sleep_state = TRUE;
+    }
     return OPRT_OK;
 }
 
 OPERATE_RET tdd_touch_exit_sleep_immediately(VOID_T)
 {
-    if (s_touch_sleep_state) s_gtx_exit_sleep();
+    if (s_touch_sleep_state) {
+        touch_wake();
+        s_touch_sleep_state = FALSE;
+        s_scan_timer_start();
+    }
     return OPRT_OK;
 }
 
@@ -502,7 +552,7 @@ OPERATE_RET tdd_touch_exit_sleep_immediately(VOID_T)
 /* =================================================================
  *          configUSE_TOUCH_GTX314L = 0  —— 矩阵键盘扫描
  * ================================================================= */
-#else  /* #elif 保留原矩阵键盘代码, 未做改动 */
+#else /* 矩阵键盘分支, 保留原实现不动 */
 
 typedef struct {
     TUYA_GPIO_NUM_E     pin_id;
@@ -512,27 +562,6 @@ typedef struct {
 #define KEY_VALUE_TAB                {KEY_OK_1, KEY_NUM_7, KEY_NUM_5, KEY_NUM_1, \
                                          KEY_NUM_0, KEY_NUM_9, KEY_NUM_4, KEY_NUM_3, \
                                          KEY_OK_2, KEY_NUM_8, KEY_NUM_6, KEY_NUM_2}
-
-typedef enum{
-    KEY_NUM_0 = 0,
-    KEY_NUM_1,
-    KEY_NUM_2,
-    KEY_NUM_3,
-    KEY_NUM_4,
-    KEY_NUM_5,
-    KEY_NUM_6,
-    KEY_NUM_7,
-    KEY_NUM_8,
-    KEY_NUM_9,
-    KEY_OK_1,
-    KEY_OK_2,
-
-    KEY_CNT,
-
-    KEY_LOCK,
-    KEY_NULL = 0xFF,
-
-}key_value_t;
 
 static const matrix_key_gpio_t matrix_key_gpio = {ROW_PIN, COLUMN_PIN};
 static const uint8_t keyValueTab[] = KEY_VALUE_TAB;
@@ -574,35 +603,6 @@ STATIC BOOL_T touch_sleep_state = TRUE;
 
 STATIC VOID_T __touch_period_scan_timeout_handler(TIMER_ID timer_id, VOID_T *arg);
 
-STATIC INT32_T tdd_touch_sched_event_send_only_evt(INT32_T sched_event)
-{
-    tuya_ble_custom_evt_t custom_evt;
-
-    custom_evt.evt_id = sched_event;
-    custom_evt.data = NULL;
-    custom_evt.custom_event_handler = touch_sched_event_handler;
-
-    return tuya_ble_custom_event_send(custom_evt);
-}
-
-STATIC INT32_T tdd_touch_sched_event_post_with_data(INT32_T sched_event, UINT8_T *data, UINT16_T len)
-{
-    tuya_ble_custom_evt_t custom_evt;
-
-    UINT8_T *custom_data = tal_malloc(len);
-    if (custom_data == NULL) {
-        return OPRT_MALLOC_FAILED;
-    }
-
-    memcpy(custom_data, data, len);
-
-    custom_evt.evt_id = sched_event;
-    custom_evt.data = custom_data;
-    custom_evt.custom_event_handler = touch_sched_event_handler;
-
-    return tuya_ble_custom_event_send(custom_evt);
-}
-
 STATIC VOID_T __touch_period_scan_timeout_handler(TIMER_ID timer_id, VOID_T *arg)
 {
     tdd_touch_sched_event_send_only_evt(TOUCH_SCANED_KEY_EVENT);
@@ -641,7 +641,6 @@ STATIC UINT8_T touch_read_press_key(VOID_T)
                 matrixKeyHandle.realValue = keyValueTab[id];
                 matrixKeyHandle.flag = true;
             }
-            TDD_TOUCH_LOGD("matrixKeyHandle.realValue:%d",matrixKeyHandle.realValue);
         }
     }
 
@@ -710,7 +709,6 @@ static void matrixKeyConfigSleep(void)
 VOID_T touch_into_sleep_mode(VOID_T)
 {
     matrixKeyConfigSleep();
-    TDD_TOUCH_LOGD("touch sleep down");
 }
 
 STATIC UINT8_T  pre_valid_key = 0xff, pre_temp_key = 0xff;
@@ -719,7 +717,6 @@ VOID_T touch_exit_sleep_mode(VOID_T)
 {
     matrixKeyInit();
     pre_valid_key = 0xff;
-    TDD_TOUCH_LOGD("touch wake up");
 }
 
 VOID_T tdd_touch_irq_interrupt_handler(VOID_T *args)
@@ -728,7 +725,6 @@ VOID_T tdd_touch_irq_interrupt_handler(VOID_T *args)
     button_sensor_mapping_t *bs = (button_sensor_mapping_t *)args;
     tkl_system_delay(5);
     tkl_gpio_read(bs->pin_id, &gpio_level);
-    TDD_TOUCH_LOGD("touch irq, sleep state: %d ,gpio[%d]", touch_sleep_state, gpio_level);
     if (touch_sleep_state != FALSE && gpio_level == 0) {
 #if (configSUPORT_SLEEP_MODE)
         extern OPERATE_RET tuya_sleep_wakeup_handler(BOOL_T is_irq_context_env);
@@ -770,12 +766,10 @@ STATIC UINT8_T touch_read_key_comfirm(UINT8_T temp_key_val)
 
     if ((normal_key_count >= 1) && (pre_valid_key == 0xff)) {
         pre_valid_key = temp_key_val;
-        TDD_TOUCH_LOGD("key short press: %d", pre_valid_key);
         return pre_valid_key;
     }
     if ((normal_key_count >= (LONG_PRESS_TIME/(KEY_SCAN_PERIOD*MATRIX_KEY_ROW_CNT))) &&(key_long_stu == 0)) {
         key_long_stu = 1;
-        TDD_TOUCH_LOGD("key long press: %d", pre_valid_key);
         return (pre_valid_key|0x80);
     }
 
@@ -785,8 +779,6 @@ STATIC UINT8_T touch_read_key_comfirm(UINT8_T temp_key_val)
 STATIC VOID_T touch_sched_event_handler(INT32_T evt_id, VOID_T *data)
 {
     UINT8_T key;
-    if(evt_id != TOUCH_SCANED_KEY_EVENT)
-        TDD_TOUCH_LOGD("touch sched event handler: %d", evt_id);
     switch (evt_id) {
         case TOUCH_IRQ_EVENT:
         case TOUCH_EXIT_SLEEP_EVENT: {
@@ -794,7 +786,6 @@ STATIC VOID_T touch_sched_event_handler(INT32_T evt_id, VOID_T *data)
                 touch_exit_sleep_mode();
                 touch_scan_key_timer_reset(KEY_SCAN_PERIOD);
                 touch_sleep_state = FALSE;
-                TDD_TOUCH_LOGI("touch exit sleep");
             }
 
             if (evt_id == TOUCH_IRQ_EVENT) {
@@ -813,15 +804,11 @@ STATIC VOID_T touch_sched_event_handler(INT32_T evt_id, VOID_T *data)
                 touch_scan_key_timer_stop();
                 touch_sleep_state = TRUE;
                 touch_into_sleep_mode();
-                TDD_TOUCH_LOGI("touch into sleep");
             }
         } break;
 
         case TOUCH_SCANED_KEY_EVENT:
-            if (touch_sleep_state) {
-                TDD_TOUCH_LOGE("touch scan event, but touch sleep!");
-                break;
-            }
+            if (touch_sleep_state) break;
             key = touch_read_key_comfirm(touch_read_press_key());
 
             if (key != 0xFF) {
@@ -837,8 +824,7 @@ STATIC VOID_T touch_sched_event_handler(INT32_T evt_id, VOID_T *data)
             }
             break;
 
-        default: {
-        } break;
+        default: break;
     }
 
     if (data != NULL) {

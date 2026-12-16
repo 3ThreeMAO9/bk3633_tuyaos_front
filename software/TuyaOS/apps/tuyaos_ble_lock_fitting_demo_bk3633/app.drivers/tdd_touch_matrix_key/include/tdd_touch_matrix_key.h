@@ -59,7 +59,7 @@ extern "C" {
 #endif
 
 // ---- GTX314L I2C 地址 ----
-#define TOUCH_I2C_ADDR                  ( 0xB0 )   // 8-bit 写地址 (设备内部固定 0xB0)
+#define TOUCH_I2C_ADDR                  ( 0xB6 )   // 官方例程 DEV_SEL_GT14 = 0xB6
 
 // ---- GTX314L 寄存器表 ----
 #define TOUCH_REG_CHIP_ID               ( 0x01 )   // R, 固定 0xB0
