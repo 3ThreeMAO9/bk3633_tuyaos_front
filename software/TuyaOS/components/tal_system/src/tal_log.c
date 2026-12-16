@@ -8,6 +8,8 @@
  *
  */
 
+#if defined(ENABLE_LOG) && (ENABLE_LOG == 1)
+
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -86,7 +88,7 @@ UINT8_T __find_free_module(CONST CHAR_T *name)
     return INVALID_MD_INDEX;
 }
 
-#if defined(ENABLE_LOG) && (ENABLE_LOG == 1)
+
 OPERATE_RET __v_printf(va_list ap, UINT8_T index, LOG_LEVEL level, const char *file, INT_T line, const char *fmt, ...)
 {
     INT_T cnt = 0;
@@ -148,7 +150,6 @@ OPERATE_RET __v_raw_printf(va_list ap, UINT8_T index, const char *fmt, ...)
 
     return OPRT_OK;
 }
-#endif /* ENABLE_LOG */
 
 OPERATE_RET tal_log_add_output_term(CONST CHAR_T *name, CONST TAL_LOG_OUTPUT_CB term)
 {
@@ -262,7 +263,6 @@ OPERATE_RET tal_log_get_module_level(CONST PCHAR_T module_name, TAL_LOG_LEVEL_E 
     return OPRT_OK;
 }
 
-#if defined(ENABLE_LOG) && (ENABLE_LOG == 1)
 OPERATE_RET tal_log_print_raw(CONST PCHAR_T pFmt, ...)
 {
     UINT8_T i;
@@ -331,18 +331,9 @@ VOID_T tal_log_hex_dump(CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST I
 
     tal_log_print_raw("\r\n");
 }
-#endif /* ENABLE_LOG */
 
 OPERATE_RET tal_log_module_print(CONST CHAR_T *name, CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST INT_T line, CONST CHAR_T *fmt, ...)
 {
-#if !defined(ENABLE_LOG) || (ENABLE_LOG != 1)
-    (VOID_T) name;
-    (VOID_T) level;
-    (VOID_T) file;
-    (VOID_T) line;
-    (VOID_T) fmt;
-    return OPRT_OK;
-#else
     UINT8_T index;
     OPERATE_RET ret = 0;
 
@@ -364,19 +355,10 @@ OPERATE_RET tal_log_module_print(CONST CHAR_T *name, CONST TAL_LOG_LEVEL_E level
 //    TAL_EXIT_CRITICAL();
 
     return ret;
-#endif
 }
 
 OPERATE_RET tal_log_print(CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST INT_T line, CONST CHAR_T *fmt, ...)
 {
-#if !defined(ENABLE_LOG) || (ENABLE_LOG != 1)
-    /* 日志全局关闭: 无输出终端时原实现循环体本就不执行, 直接返回可避免链接 printf 库 */
-    (VOID_T) level;
-    (VOID_T) file;
-    (VOID_T) line;
-    (VOID_T) fmt;
-    return OPRT_OK;
-#else
     UINT8_T i;
     OPERATE_RET ret = 0;
 
@@ -398,7 +380,6 @@ OPERATE_RET tal_log_print(CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST
 //    TAL_EXIT_CRITICAL();
 
     return ret;
-#endif
 }
 
 OPERATE_RET tal_log_create_manage_and_init(CONST TAL_LOG_LEVEL_E level, CONST INT_T buf_len, CONST TAL_LOG_OUTPUT_CB output)
@@ -423,3 +404,83 @@ OPERATE_RET tal_log_create_manage_and_init(CONST TAL_LOG_LEVEL_E level, CONST IN
     return OPRT_OK;
 }
 
+#else /* ENABLE_LOG == 0: 全 stub, 避免链接任何日志相关代码/数据 */
+
+#include "tal_log.h"
+
+OPERATE_RET tal_log_create_manage_and_init(CONST TAL_LOG_LEVEL_E level, CONST INT_T buf_len, CONST TAL_LOG_OUTPUT_CB output)
+{
+    (VOID_T) level; (VOID_T) buf_len; (VOID_T) output;
+    return OPRT_OK;
+}
+
+OPERATE_RET tal_log_add_output_term(CONST CHAR_T *name, CONST TAL_LOG_OUTPUT_CB term)
+{
+    (VOID_T) name; (VOID_T) term;
+    return OPRT_OK;
+}
+
+VOID_T tal_log_del_output_term(CONST CHAR_T *name)
+{
+    (VOID_T) name;
+}
+
+OPERATE_RET tal_log_set_manage_attr(CONST TAL_LOG_LEVEL_E level)
+{
+    (VOID_T) level;
+    return OPRT_OK;
+}
+
+OPERATE_RET tal_log_get_log_manage_attr(TAL_LOG_LEVEL_E *level)
+{
+    (VOID_T) level;
+    return OPRT_OK;
+}
+
+VOID_T tal_log_release_manager(VOID_T)
+{
+}
+
+OPERATE_RET tal_log_set_manage_ms_info(BOOL_T if_ms_level)
+{
+    (VOID_T) if_ms_level;
+    return OPRT_NOT_SUPPORTED;
+}
+
+OPERATE_RET tal_log_add_module_level(CONST PCHAR_T module_name, CONST TAL_LOG_LEVEL_E level)
+{
+    (VOID_T) module_name; (VOID_T) level;
+    return OPRT_NOT_SUPPORTED;
+}
+
+OPERATE_RET tal_log_delete_module_level(CONST PCHAR_T module_name)
+{
+    (VOID_T) module_name;
+    return OPRT_NOT_SUPPORTED;
+}
+
+OPERATE_RET tal_log_set_module_level(CONST PCHAR_T module_name, TAL_LOG_LEVEL_E level)
+{
+    (VOID_T) module_name; (VOID_T) level;
+    return OPRT_OK;
+}
+
+OPERATE_RET tal_log_get_module_level(CONST PCHAR_T module_name, TAL_LOG_LEVEL_E *level)
+{
+    (VOID_T) module_name; (VOID_T) level;
+    return OPRT_OK;
+}
+
+OPERATE_RET tal_log_module_print(CONST CHAR_T *name, CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST INT_T line, CONST CHAR_T *fmt, ...)
+{
+    (VOID_T) name; (VOID_T) level; (VOID_T) file; (VOID_T) line; (VOID_T) fmt;
+    return OPRT_OK;
+}
+
+OPERATE_RET tal_log_print(CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST INT_T line, CONST CHAR_T *fmt, ...)
+{
+    (VOID_T) level; (VOID_T) file; (VOID_T) line; (VOID_T) fmt;
+    return OPRT_OK;
+}
+
+#endif /* ENABLE_LOG */

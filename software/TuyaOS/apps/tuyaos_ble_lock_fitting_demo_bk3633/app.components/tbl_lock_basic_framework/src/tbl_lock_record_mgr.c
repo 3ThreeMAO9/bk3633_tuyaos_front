@@ -15,7 +15,6 @@
 #include "tdl_lock_port.h"
 #include "tbl_lock_include.h"
 #include <string.h>
-#include <stdio.h>
 #if (configUSE_M2M_MODULE)
 #include "tuya_m2m_basic_api.h"
 #include "tuya_m2m_config.h"

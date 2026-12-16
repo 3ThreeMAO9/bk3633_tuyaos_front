@@ -11,7 +11,6 @@
 
 #include "tbl_lock_include.h"
 #include "tal_sw_timer.h"
-#include <stdlib.h>
 
 /***********************************************************************
  ********************* constant ( macro and enum ) *********************
@@ -104,7 +103,7 @@ STATIC VOID_T execute_vbat_measure(BOOL_T need_force_update)
         tbl_lock_log_info("vol->[%d]; last_percent[%d] now_percent->[%d] diff[%d]", \
                 vol, tysl_app_mgt_data_vbat_paras.last_percent, percent, diff);
         tysl_app_mgt_data_vbat_paras.last_percent = percent;
-        if (abs(diff) > MAX_PERCENTAGE_DIFF) {
+        if ((diff < 0 ? -diff : diff) > MAX_PERCENTAGE_DIFF) { /* 避免引入 abs() 库函数 */
             check_cnt = 0;
         } else {
             if (++check_cnt >= MAX_VOL_CHECK_CNT) {
