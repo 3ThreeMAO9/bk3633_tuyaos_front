@@ -212,7 +212,7 @@
 //
 // tbl_lock_pwd config
 //
-#define configUSE_PWD_MODULE 1
+#define configUSE_PWD_MODULE 0   // 关键盘/密码模块
 #define KEYPAD_SUPPORT_MIN_NUMS 0
 #define KEYPAD_SUPPORT_MAX_NUMS 10
 #define KEYPAD_SUPPORT_MULTIPLEX_DOORBELL 0//门铃复用键盘按键
