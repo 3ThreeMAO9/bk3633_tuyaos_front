@@ -75,19 +75,26 @@ STATIC INT32_T tdd_touch_sched_event_post_with_data(INT32_T sched_event, UINT8_T
 
 /* -------------------------------------------------------------------
  *  软件 I2C bit-bang (BK3633 硬件 I2C 驱动不支持动态 GPIO)
+ *
+ *  注意: beken 原生 gpio_set()/gpio_config()/gpio_get_input()
+ *        使用 beken gpio_id (hex 格式, 如 P30 = 0x30),
+ *        不是 tuya 的 TUYA_GPIO_NUM 十进制值!
  * ------------------------------------------------------------------- */
-#define I2C_SCL_HIGH()      gpio_set(TOUCH_I2C_SCL_PIN_ID, TUYA_GPIO_LEVEL_HIGH)
-#define I2C_SCL_LOW()       gpio_set(TOUCH_I2C_SCL_PIN_ID, TUYA_GPIO_LEVEL_LOW)
-#define I2C_SDA_HIGH()      gpio_set(TOUCH_I2C_SDA_PIN_ID, TUYA_GPIO_LEVEL_HIGH)
-#define I2C_SDA_LOW()       gpio_set(TOUCH_I2C_SDA_PIN_ID, TUYA_GPIO_LEVEL_LOW)
-#define I2C_SDA_READ()      (gpio_get_input(TOUCH_I2C_SDA_PIN_ID) == TUYA_GPIO_LEVEL_HIGH)
+// beken gpio_id: P30=0x30, P31=0x31, P32=0x32, P10=0x10
+#define I2C_SCL_GPIO        ( 0x31 )   // P31 (TOUCH_I2C_SCL_PIN_ID)
+#define I2C_SDA_GPIO        ( 0x32 )   // P32 (TOUCH_I2C_SDA_PIN_ID)
+#define I2C_DELAY()         tkl_system_delay(1)
 
-#define I2C_DELAY()         tkl_system_delay(1)   // 软件 I2C 延时 (1ms 足够, I2C 默认 100kHz)
+#define I2C_SCL_HIGH()      gpio_set(I2C_SCL_GPIO, TUYA_GPIO_LEVEL_HIGH)
+#define I2C_SCL_LOW()       gpio_set(I2C_SCL_GPIO, TUYA_GPIO_LEVEL_LOW)
+#define I2C_SDA_HIGH()      gpio_set(I2C_SDA_GPIO, TUYA_GPIO_LEVEL_HIGH)
+#define I2C_SDA_LOW()       gpio_set(I2C_SDA_GPIO, TUYA_GPIO_LEVEL_LOW)
+#define I2C_SDA_READ()      (gpio_get_input(I2C_SDA_GPIO) == TUYA_GPIO_LEVEL_HIGH)
 
 STATIC VOID_T s_i2c_start(VOID_T)
 {
-    gpio_config(TOUCH_I2C_SCL_PIN_ID, OUTPUT, PULL_HIGH);
-    gpio_config(TOUCH_I2C_SDA_PIN_ID, OUTPUT, PULL_HIGH);
+    gpio_config(I2C_SCL_GPIO, OUTPUT, PULL_HIGH);
+    gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
     I2C_SDA_HIGH();
     I2C_SCL_HIGH();
     I2C_DELAY();
@@ -98,8 +105,8 @@ STATIC VOID_T s_i2c_start(VOID_T)
 
 STATIC VOID_T s_i2c_stop(VOID_T)
 {
-    gpio_config(TOUCH_I2C_SCL_PIN_ID, OUTPUT, PULL_HIGH);
-    gpio_config(TOUCH_I2C_SDA_PIN_ID, OUTPUT, PULL_HIGH);
+    gpio_config(I2C_SCL_GPIO, OUTPUT, PULL_HIGH);
+    gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
     I2C_SDA_LOW();
     I2C_SCL_LOW();
     I2C_DELAY();
@@ -111,8 +118,8 @@ STATIC VOID_T s_i2c_stop(VOID_T)
 
 STATIC VOID_T s_i2c_send_byte(UINT8_T data)
 {
-    gpio_config(TOUCH_I2C_SCL_PIN_ID, OUTPUT, PULL_HIGH);
-    gpio_config(TOUCH_I2C_SDA_PIN_ID, OUTPUT, PULL_HIGH);
+    gpio_config(I2C_SCL_GPIO, OUTPUT, PULL_HIGH);
+    gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
     for (INT8_T i = 7; i >= 0; i--) {
         if (data & (1 << i))
             I2C_SDA_HIGH();
@@ -124,20 +131,20 @@ STATIC VOID_T s_i2c_send_byte(UINT8_T data)
         I2C_SCL_LOW();
     }
     // ACK
-    gpio_config(TOUCH_I2C_SDA_PIN_ID, INPUT, PULL_HIGH);
+    gpio_config(I2C_SDA_GPIO, INPUT, PULL_HIGH);
     I2C_SDA_HIGH();
     I2C_DELAY();
     I2C_SCL_HIGH();
     I2C_DELAY();
     I2C_SCL_LOW();
-    gpio_config(TOUCH_I2C_SDA_PIN_ID, OUTPUT, PULL_HIGH);
+    gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
 }
 
 STATIC UINT8_T s_i2c_read_byte(VOID_T)
 {
     UINT8_T data = 0;
-    gpio_config(TOUCH_I2C_SCL_PIN_ID, OUTPUT, PULL_HIGH);
-    gpio_config(TOUCH_I2C_SDA_PIN_ID, INPUT, PULL_HIGH);
+    gpio_config(I2C_SCL_GPIO, OUTPUT, PULL_HIGH);
+    gpio_config(I2C_SDA_GPIO, INPUT, PULL_HIGH);
     I2C_SDA_HIGH();
     for (INT8_T i = 7; i >= 0; i--) {
         I2C_SCL_HIGH();
@@ -148,7 +155,7 @@ STATIC UINT8_T s_i2c_read_byte(VOID_T)
         I2C_DELAY();
     }
     // NACK
-    gpio_config(TOUCH_I2C_SDA_PIN_ID, OUTPUT, PULL_HIGH);
+    gpio_config(I2C_SDA_GPIO, OUTPUT, PULL_HIGH);
     I2C_SDA_HIGH();
     I2C_DELAY();
     I2C_SCL_HIGH();

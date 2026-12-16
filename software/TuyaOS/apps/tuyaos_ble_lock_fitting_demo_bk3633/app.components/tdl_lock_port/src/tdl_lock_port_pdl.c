@@ -680,7 +680,7 @@ tdl_bm_ops_t tdl_lock_iris_ops = {
 };
 #endif
 
-#if (configUSE_PWD_MODULE)
+#if (configUSE_PWD_MODULE || configUSE_TOUCH_GTX314L)
 tdl_touch_ops_t tdl_touch_ops = {
     .sleep          = &tdd_touch_into_sleep_immediately,
     .wakup          = &tdd_touch_exit_sleep_immediately,

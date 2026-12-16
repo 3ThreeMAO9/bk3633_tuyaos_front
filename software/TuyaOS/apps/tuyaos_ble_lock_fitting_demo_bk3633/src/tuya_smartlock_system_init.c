@@ -145,8 +145,14 @@ OPERATE_RET tuya_smartlock_device_driver_init(VOID_T)
 #endif
 
     // Touch device init, used as a password input device
-#if (configUSE_PWD_MODULE)
+#if (configUSE_PWD_MODULE || configUSE_TOUCH_GTX314L)
+#  if (configUSE_PWD_MODULE)
     tdl_touch_ops.init(tbl_touch_send_msg_to_application);
+#  else
+    // 密码模块关闭时, 触摸驱动仍需初始化 (GTX314L 芯片 + 软件 I2C + INT 中断)
+    // 回调先传 NULL, 后续开启密码模块时自然接上 tbl_touch_send_msg_to_application
+    tdl_touch_ops.init(NULL);
+#  endif
 #endif
 
     // fingerprint device init
