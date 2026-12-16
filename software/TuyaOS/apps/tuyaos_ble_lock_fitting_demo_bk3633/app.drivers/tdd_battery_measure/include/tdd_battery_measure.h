@@ -45,11 +45,11 @@ extern "C" {
     GPIO35      -->  [TUYA_GPIO_NUM_35, 5(ADC5)]
 */
 #ifndef VBAT_ADC_PIN_ID
-#define VBAT_ADC_PIN_ID            ( TUYA_GPIO_NUM_28 )
+#define VBAT_ADC_PIN_ID            ( TUYA_GPIO_NUM_34 )
 #endif
 
 #ifndef VBAT_ADC_CHANNEL
-#define VBAT_ADC_CHANNEL            ( 0 )
+#define VBAT_ADC_CHANNEL            ( 4 )
 #endif
 
 /***********************************************************************

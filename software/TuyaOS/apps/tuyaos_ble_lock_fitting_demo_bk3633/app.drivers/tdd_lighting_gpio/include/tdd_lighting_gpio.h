@@ -31,7 +31,7 @@ extern "C" {
 #endif
 
 #ifndef LIGHTS_1_PIN_ID
-#define LIGHTS_1_PIN_ID              ( TUYA_GPIO_NUM_21 )
+#define LIGHTS_1_PIN_ID              ( TUYA_GPIO_NUM_23 )
 #endif
 
 #ifndef LIGHTS_2_PIN_ID
