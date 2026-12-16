@@ -213,6 +213,12 @@
 // tbl_lock_pwd config
 //
 #define configUSE_PWD_MODULE 0   // 关键盘/密码模块
+
+//
+// touch hardware type (choose one)
+//
+#define configUSE_TOUCH_GTX314L 1   // 1=I2C 触摸芯片 GTX314L; 0=原矩阵键盘扫描
+// CONFIG_configUSE_MATRIX_KEY is not set
 #define KEYPAD_SUPPORT_MIN_NUMS 0
 #define KEYPAD_SUPPORT_MAX_NUMS 10
 #define KEYPAD_SUPPORT_MULTIPLEX_DOORBELL 0//门铃复用键盘按键
