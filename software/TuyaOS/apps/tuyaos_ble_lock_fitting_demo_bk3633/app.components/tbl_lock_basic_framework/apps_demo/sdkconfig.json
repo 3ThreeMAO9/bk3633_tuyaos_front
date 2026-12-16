@@ -1,8 +1,0 @@
-{
-    "sdk":{
-        "libs":[
-            "tbl_lock_pwd_secure",
-            "tbs_algorithm_fpe"
-        ]
-    }
-}
