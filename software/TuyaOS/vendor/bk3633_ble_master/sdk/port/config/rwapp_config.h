@@ -41,7 +41,7 @@
 //#define CFG_APP_FCC0S
 //#define CFG_APP_FTMPS
 //#define CFG_APP_OADS
-#define CFG_APP_TBS
+//#define CFG_APP_TBS
 
 
 /******************************************************************************************/

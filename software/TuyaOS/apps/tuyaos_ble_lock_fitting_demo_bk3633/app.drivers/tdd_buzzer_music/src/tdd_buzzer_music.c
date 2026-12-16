@@ -167,36 +167,6 @@ STATIC const UINT16_T durt10[]= {
     10,4,10,4,20
 };
 
-/*********************************************************  嘀5声 升调 *********************************************************/
-//简谱->频率
-STATIC const UINT16_T tune11[]= {   //TY_MUSIC_SUCCESS_FIVE
-    NTD1,0,NTD3,0,NTD5,NTD3,0,NTD5
-};
-//简谱->节拍
-STATIC const UINT16_T durt11[]= {
-    10,4,10,4,10,4,10,4,20
-};
-
-/*********************************************************  升调长短*********************************************************/
-//简谱->频率
-STATIC const UINT16_T tune12[]= {    //TY_MUSIC_SUCCESS_LONG_SHORT,
-    NTD1,0,NTD4
-};
-//简谱->节拍
-STATIC const UINT16_T durt12[]= {
-    60,8,10
-};
-
-/*********************************************************  降调长短*********************************************************/
-//简谱->频率
-STATIC const UINT16_T tune13[]= {    //TY_MUSIC_FAIL_LONG_SHORT,
-    NTD3,0,NTD1
-};
-//简谱->节拍
-STATIC const UINT16_T durt13[]= {
-    60,8,10
-};
-
 /*********************************************************  嘀5声 降调 *********************************************************/
 //简谱->频率
 STATIC const UINT16_T tune14[]= {   //TY_MUSIC_FAIL_FIVE
@@ -219,9 +189,6 @@ STATIC ty_music_t music[]= {
     { tune8,  durt8,  sizeof(tune8)/sizeof(tune8[0]) },
     { tune9,  durt9,  sizeof(tune9)/sizeof(tune9[0]) },
     { tune10, durt10, sizeof(tune10)/sizeof(tune10[0]) },
-    { tune11, durt11, sizeof(tune11)/sizeof(tune11[0]) },
-    { tune12, durt12, sizeof(tune12)/sizeof(tune12[0]) },
-    { tune13, durt13, sizeof(tune13)/sizeof(tune13[0]) },
     { tune14, durt14, sizeof(tune14)/sizeof(tune14[0]) },
 };
 
@@ -231,8 +198,8 @@ STATIC CONST voice_mapping_table_t voice_mapping_table[] = {
     {0, SOUND_KEY_PRESS},
     //{1, SOUND_CLOSE_LOCK_SUCCESS},
     {9, SOUND_CLOSE_LOCK_SUCCESS},
-    {13, SOUND_ALARM_LOWPOWER},
-    {13, SOUND_ALARM_VOLT_EMPTY},
+    {10, SOUND_ALARM_LOWPOWER},
+    {10, SOUND_ALARM_VOLT_EMPTY},
     {8, SOUND_OPEN_LOCK_SUCCESS},
     // {9, SOUND_OPEN_LOCK_FAILED},
     {3, SOUND_OPEN_LOCK_FAILED},
@@ -241,28 +208,7 @@ STATIC CONST voice_mapping_table_t voice_mapping_table[] = {
     {2, SOUND_LOCK_CONNECT_SUCCESS},
     {3, SOUND_FAILED_COMMON},
     {4, SOUND_OPERATE_SUCCESS},
-    {6, SOUND_ELEC_ANTI_LOCK_WARNING},
     {3, SOUND_COMMON_ADD_FAIL},
-    {7, SOUND_ALARM_COMMON},
-    {1, SOUND_DOOR_DIRECTION_SETTING},
-
-/*短鸣一声tune0[];
-/长鸣一声tune1[];
-/嘀5声 降调tune13[];
-/嘀3声 升调tune8[];
-/嘀3声 降调tune9[];
-/短鸣七声 降调 tune5[];
-
-/嘀2声  平调tune2[];
-/嘀2声  降调tune3[];
-/嘀2声  升调tune4[];
-/长鸣三声 ****tune6[];
-
-/长鸣六声 ****tune7[];
-/嘀5声 升调tune10[];
-/升调长短*****tune11[];
-/降调长短*****tune12[];
-*/
 };
 
 STATIC CONST volume_with_duty_mapping_table_t volume_mapping_table[] = {
