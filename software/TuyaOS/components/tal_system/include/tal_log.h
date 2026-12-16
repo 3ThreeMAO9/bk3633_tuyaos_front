@@ -250,7 +250,9 @@ TAL_PRINTF_CHECK(1, 2)
  *
  * @return OPRT_OK on success. Others on error, please refer to tuya_error_code.h
  */
+#if defined(ENABLE_LOG) && (ENABLE_LOG == 1)
 OPERATE_RET tal_log_print_raw(CONST PCHAR_T pFmt,...);
+#endif
 
 /**
  * @brief destroy log management
@@ -276,6 +278,7 @@ VOID tal_log_release_manager(VOID);
  *
  * @return NONE
  */
+#if defined(ENABLE_LOG) && (ENABLE_LOG == 1)
 VOID tal_log_hex_dump(CONST TAL_LOG_LEVEL_E     level,
                       CONST CHAR_T              *file,
                       CONST INT32_T               line,
@@ -303,6 +306,7 @@ VOID tal_log_hex_dump_with_time(CONST TAL_LOG_LEVEL_E     level,
                       UINT8_T                   width,
                       UINT8_T                   *buf,
                       UINT16_T                  size);
+#endif
 #ifdef __cplusplus
 }
 #endif /* __TAL_LOG_H__ */

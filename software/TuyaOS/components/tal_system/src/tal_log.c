@@ -86,6 +86,7 @@ UINT8_T __find_free_module(CONST CHAR_T *name)
     return INVALID_MD_INDEX;
 }
 
+#if defined(ENABLE_LOG) && (ENABLE_LOG == 1)
 OPERATE_RET __v_printf(va_list ap, UINT8_T index, LOG_LEVEL level, const char *file, INT_T line, const char *fmt, ...)
 {
     INT_T cnt = 0;
@@ -147,6 +148,7 @@ OPERATE_RET __v_raw_printf(va_list ap, UINT8_T index, const char *fmt, ...)
 
     return OPRT_OK;
 }
+#endif /* ENABLE_LOG */
 
 OPERATE_RET tal_log_add_output_term(CONST CHAR_T *name, CONST TAL_LOG_OUTPUT_CB term)
 {
@@ -260,6 +262,7 @@ OPERATE_RET tal_log_get_module_level(CONST PCHAR_T module_name, TAL_LOG_LEVEL_E 
     return OPRT_OK;
 }
 
+#if defined(ENABLE_LOG) && (ENABLE_LOG == 1)
 OPERATE_RET tal_log_print_raw(CONST PCHAR_T pFmt, ...)
 {
     UINT8_T i;
@@ -328,6 +331,7 @@ VOID_T tal_log_hex_dump(CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST I
 
     tal_log_print_raw("\r\n");
 }
+#endif /* ENABLE_LOG */
 
 OPERATE_RET tal_log_module_print(CONST CHAR_T *name, CONST TAL_LOG_LEVEL_E level, CONST CHAR_T *file, CONST INT_T line, CONST CHAR_T *fmt, ...)
 {
