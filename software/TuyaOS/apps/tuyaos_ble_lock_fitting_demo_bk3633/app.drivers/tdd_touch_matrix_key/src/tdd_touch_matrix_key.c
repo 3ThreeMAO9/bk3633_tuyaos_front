@@ -488,7 +488,17 @@ OPERATE_RET tdd_touch_drv_init(touch_send_msg_to_app cb)
 {
     touch_send_msg_to_app_cb = cb;
 
-    // GPIO 初始化为上拉 (对照官方 touch_init)
+    /* ========== 先 unmap: 清 GPIO_2FUN_EN (bit6), 确保之前没有绑过其他外设 ========== */
+    // P31 = 0x31: port=3, pin=1;  P32 = 0x32: port=3, pin=2
+    for (UINT8_T i = 0; i < 2; i++) {
+        UINT8_T gpio_id = (i == 0) ? I2C_SCL_GPIO : I2C_SDA_GPIO;
+        UINT8_T port = (gpio_id & 0xf0) >> 4;
+        UINT8_T pin  = gpio_id & 0x0f;
+        *((volatile unsigned long *)(BASEADDR_GPIO + 4 * (port * 8 + pin)))
+            &= ~(1 << GPIO_2FUN_EN);    // 强制解除第二功能映射
+    }
+
+    /* ========== 再配成 INPUT+PULL_HIGH (开漏+上拉模拟: 输出写0拉低, 写1浮空) ========== */
     gpio_config(I2C_SCL_GPIO, INPUT, PULL_HIGH);
     gpio_config(I2C_SDA_GPIO, INPUT, PULL_HIGH);
     SET_SCL_HIGH();
