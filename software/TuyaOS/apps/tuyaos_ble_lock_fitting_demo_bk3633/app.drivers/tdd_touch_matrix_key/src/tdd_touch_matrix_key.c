@@ -365,13 +365,39 @@ STATIC UINT8_T  s_last_key    = 0xFF;
 STATIC UINT16_T s_key_count   = 0;
 STATIC UINT8_T  s_key_stable  = 0xFF;
 
-static const UINT8_T s_key_value_tab[] = TOUCH_KEY_VALUE_TAB;
-
-STATIC UINT8_T s_sin_to_key_idx(UINT8_T sin)
-{
-    if (sin >= 3 && sin <= 14) return (sin - 3);
-    return 0xFF;
-}
+/* SIN → 键值 直接查表 (index 0,1,15 保留 0, SIN3~SIN14 有效)
+ *
+ *   键值   →   SIN
+ *   ───────────────
+ *    1     →  SIN10
+ *    2     →  SIN11
+ *    3     →  SIN13
+ *    4     →  SIN14
+ *    5     →  SIN12
+ *    6     →  SIN9
+ *    7     →  SIN3
+ *    8     →  SIN8
+ *    9     →  SIN4
+ *    0     →  SIN6
+ *   返回   →  SIN5
+ *   确认   →  SIN7
+ */
+STATIC const UINT8_T s_sin_to_key[17] = {
+    [0]  = 0xFF, [1]  = 0xFF, [2]  = 0xFF,
+    [3]  = KEY_NUM_7,      /* SIN3 → 7 */
+    [4]  = KEY_NUM_9,      /* SIN4 → 9 */
+    [5]  = KEY_OK_1,       /* SIN5 → 返回 */
+    [6]  = KEY_OK_2,      /* SIN6 → 0 */
+    [7]  = KEY_NUM_0,       /* SIN7 → 确认 */
+    [8]  = KEY_NUM_8,      /* SIN8 → 8 */
+    [9]  = KEY_NUM_6,      /* SIN9 → 6 */
+    [10] = KEY_NUM_1,      /* SIN10 → 1 */
+    [11] = KEY_NUM_2,      /* SIN11 → 2 */
+    [12] = KEY_NUM_5,      /* SIN12 → 5 */
+    [13] = KEY_NUM_3,      /* SIN13 → 3 */
+    [14] = KEY_NUM_4,      /* SIN14 → 4 */
+    [15] = 0xFF, [16] = 0xFF,
+};
 
 // tsm12m 风格: 读通道 → 找按下的 SIN → 返回按键值
 STATIC UINT8_T touch_read_press_key(VOID_T)
@@ -408,15 +434,14 @@ STATIC UINT8_T touch_read_press_key(VOID_T)
     }
     if (pressed_sin == 0) return 0xFF;
 
-    /* SIN → 按键值映射 (当前只处理 SIN3~SIN14) */
-    UINT8_T key_idx = s_sin_to_key_idx(pressed_sin);
-    if (key_idx == 0xFF) {
-        TDD_TOUCH_LOGD("SIN%u 不在映射范围 (需扩展)", pressed_sin);
+    /* SIN → 键值 直接查表 */
+    UINT8_T key_val = s_sin_to_key[pressed_sin];
+    if (key_val == 0xFF) {
+        TDD_TOUCH_LOGD("SIN%u 未映射 (可能未 enable)", pressed_sin);
         return 0xFF;
     }
 
-    UINT8_T key_val = s_key_value_tab[key_idx];
-    TDD_TOUCH_LOGD("SIN%u -> key_idx=%u -> key_val=%u", pressed_sin, key_idx, key_val);
+    TDD_TOUCH_LOGD("SIN%u -> key=%u", pressed_sin, key_val);
     return key_val;
 }
 
