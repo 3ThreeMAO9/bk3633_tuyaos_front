@@ -357,6 +357,9 @@ STATIC volatile BOOL_T s_irq_pending = FALSE;
 /* I2C 互斥: 防止定时器重入 (tal_sw_timer 在某些平台可能不抢占) */
 STATIC volatile BOOL_T s_i2c_busy = FALSE;
 
+/* 唤醒丢弃: touch_wake() 后第一下触摸只用于唤醒, 不应当成按键输入 */
+STATIC BOOL_T s_wake_discard_key = FALSE;
+
 STATIC UINT8_T  s_last_key    = 0xFF;
 STATIC UINT16_T s_key_count   = 0;
 STATIC UINT8_T  s_key_stable  = 0xFF;
@@ -405,47 +408,62 @@ STATIC UINT8_T touch_read_press_key(VOID_T)
     return key_val;
 }
 
+/* -------------------------------------------------------------------
+ *  消抖状态 (文件级, 方便 wake/sleep 时 reset)
+ * ------------------------------------------------------------------- */
+STATIC UINT16_T  s_debounce_normal_cnt = 0;
+STATIC UINT16_T  s_debounce_nokey_cnt  = 0;
+STATIC UINT8_T   s_debounce_pre_valid  = 0xff;
+STATIC UINT8_T   s_debounce_pre_temp   = 0xff;
+STATIC UINT8_T   s_debounce_long_stu   = 0;
+
+STATIC VOID_T s_debounce_reset(VOID_T)
+{
+    s_debounce_normal_cnt = 0;
+    s_debounce_nokey_cnt  = 0;
+    s_debounce_pre_valid  = 0xff;
+    s_debounce_pre_temp   = 0xff;
+    s_debounce_long_stu   = 0;
+    TDD_TOUCH_LOGD("debounce state reset");
+}
+
 // tsm12m 风格 touch_read_key_comfirm 消抖+长按
 #define LONG_PRESS_TIME                 ( 2000 )
 STATIC UINT8_T touch_read_key_comfirm(UINT8_T temp_key_val)
 {
-    STATIC UINT16_T  normal_key_count = 0;
-    STATIC UINT16_T  no_key_count = 0;
-    STATIC UINT8_T  pre_valid_key = 0xff, pre_temp_key = 0xff;
-    STATIC UINT8_T key_long_stu = 0;
     UINT8_T result = 0xff;
 
     if (temp_key_val == 0xff) {
-        no_key_count++;
-        if (no_key_count > 3) {
-            pre_valid_key = 0xff;
-            no_key_count = 0;
+        s_debounce_nokey_cnt++;
+        if (s_debounce_nokey_cnt > 3) {
+            s_debounce_pre_valid = 0xff;
+            s_debounce_nokey_cnt = 0;
         }
-        pre_temp_key = 0xff;
-        normal_key_count = 0;
-        key_long_stu = 0;
+        s_debounce_pre_temp = 0xff;
+        s_debounce_normal_cnt = 0;
+        s_debounce_long_stu = 0;
         return 0xff;
     }
 
-    no_key_count = 0;
-    if (temp_key_val != pre_temp_key) {
-        pre_temp_key = temp_key_val;
+    s_debounce_nokey_cnt = 0;
+    if (temp_key_val != s_debounce_pre_temp) {
+        s_debounce_pre_temp = temp_key_val;
         return 0xff;
     }
 
-    if (normal_key_count < 0xffff)
-        normal_key_count ++;
+    if (s_debounce_normal_cnt < 0xffff)
+        s_debounce_normal_cnt ++;
 
-    if ((normal_key_count >= 1) && (pre_valid_key == 0xff)) {
-        pre_valid_key = temp_key_val;
-        TDD_TOUCH_LOGD("key short press: %d", pre_valid_key);
-        return pre_valid_key;
+    if ((s_debounce_normal_cnt >= 1) && (s_debounce_pre_valid == 0xff)) {
+        s_debounce_pre_valid = temp_key_val;
+        TDD_TOUCH_LOGD("key short press: %d", s_debounce_pre_valid);
+        return s_debounce_pre_valid;
     }
 
-    if ((normal_key_count >= (LONG_PRESS_TIME / KEY_SCAN_PERIOD_MS)) && (key_long_stu == 0)) {
-        key_long_stu = 1;
-        TDD_TOUCH_LOGD("key long press: %d", pre_valid_key);
-        return (pre_valid_key | 0x80);
+    if ((s_debounce_normal_cnt >= (LONG_PRESS_TIME / KEY_SCAN_PERIOD_MS)) && (s_debounce_long_stu == 0)) {
+        s_debounce_long_stu = 1;
+        TDD_TOUCH_LOGD("key long press: %d", s_debounce_pre_valid);
+        return (s_debounce_pre_valid | 0x80);
     }
 
     return result;
@@ -481,6 +499,24 @@ STATIC VOID_T s_touch_scan(TIMER_ID timer_id, VOID_T *arg)
     UINT8_T key = touch_read_key_comfirm(touch_read_press_key());
 
     s_i2c_busy = FALSE;
+
+    /* 唤醒丢弃逻辑:
+     * 休眠中触摸只是"敲门唤醒 CPU", 这个按键本身不应当成密码输入
+     * 丢弃策略: wake 后设 s_wake_discard_key=TRUE, 直到检测到 channel_bits==0(松手) 才清标志
+     * 这样用户必须松手再按, 才是一次真正的按键输入
+     */
+    if (s_wake_discard_key) {
+        UINT16_T cb = touch_read_channel_bits();
+        if (cb != 0xFFFF && cb == 0) {
+            s_wake_discard_key = FALSE;
+            s_debounce_reset();
+            TDD_TOUCH_LOGD("wake discard done (user released)");
+        } else {
+            /* 还没松手, 继续丢弃, 清消抖避免残留 */
+            s_debounce_reset();
+            return;
+        }
+    }
 
     /* 关键: callback 为 NULL 就只能靠日志看按键了 */
     if (key != 0xFF) {
@@ -641,6 +677,9 @@ OPERATE_RET tdd_touch_exit_sleep_immediately(VOID_T)
     TDD_TOUCH_LOGI("touch exit sleep (cur_state=%d)", s_touch_sleep_state);
     if (s_touch_sleep_state) {
         touch_wake();
+        s_debounce_reset();
+        s_wake_discard_key = TRUE;           /* 唤醒后的第一下触摸只用于敲门, 丢弃 */
+        tkl_system_delay(50);
         s_touch_sleep_state = FALSE;
         s_scan_timer_start();
     }
