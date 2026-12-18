@@ -186,7 +186,7 @@ OPERATE_RET lp_mgr_enter_sleep_prepare_handler(VOID_T)
 #if (configUSE_BUTTON_SENSOR_MODULE)
     tdl_bs_ops.into_sleep();
 #endif
-#if (configUSE_PWD_MODULE)
+#if (configUSE_PWD_MODULE || configUSE_TOUCH_GTX314L)
     tdl_touch_ops.sleep();
 #endif
     tdl_lighting_ops.into_sleep();
@@ -204,8 +204,8 @@ OPERATE_RET lp_mgr_enter_sleep_prepare_handler(VOID_T)
 OPERATE_RET lp_mgr_exit_sleep_prepare_handler(VOID_T)
 {
     tdl_lighting_ops.exit_sleep();
-#if (configUSE_PWD_MODULE)
-    //tdl_touch_ops.wakup();
+#if (configUSE_PWD_MODULE || configUSE_TOUCH_GTX314L)
+    tdl_touch_ops.wakup();
 #endif
 #if (configUSE_NFC_MODULE)
     tdl_nfc_ops.exit_sleep();
