@@ -297,8 +297,9 @@ STATIC VOID_T touch_set_enable(UINT8_T enable)
 {
     UINT8_T dat;
     if (enable) {
-        dat = 0xFF; iic_page_write_touch(0x04, &dat, 1);
-        dat = 0x7F; iic_page_write_touch(0x05, &dat, 1);
+        dat = 0xFC; iic_page_write_touch(0x04, &dat, 1);  /* SIN3~SIN8 (bit2~7) */
+        dat = 0x3F; iic_page_write_touch(0x05, &dat, 1);  /* SIN9~SIN14 (bit0~5) */
+        TDD_TOUCH_LOGI("enable: 0x04=0xFC 0x05=0x3F (SIN3~SIN14)");
     } else {
         dat = 0x00; iic_page_write_touch(0x04, &dat, 1);
         dat = 0x00; iic_page_write_touch(0x05, &dat, 1);
@@ -385,11 +386,21 @@ STATIC UINT8_T touch_read_press_key(VOID_T)
         return 0xFF;
     }
 
-    /* 每次都打印通道状态, 方便看触摸变化 */
-    TDD_TOUCH_LOGD("channel_bits=0x%04X", channel_bits);
+    /* 打印所有 16 个 SIN 的按下状态 (bit0=SIN1, bit15=SIN16) */
+    static UINT16_T s_last_channel_bits = 0;
+    if (channel_bits != s_last_channel_bits) {
+        TDD_TOUCH_LOGI("channel_bits=0x%04X", channel_bits);
+        for (INT8_T i = 0; i < 16; i++) {
+            if (channel_bits & (1 << i)) {
+                TDD_TOUCH_LOGI("  [SIN%d] pressed", i + 1);
+            }
+        }
+        s_last_channel_bits = channel_bits;
+    }
 
+    /* 找到第一个按下的 SIN */
     UINT8_T pressed_sin = 0;
-    for (INT8_T i = 0; i < 14; i++) {
+    for (INT8_T i = 0; i < 16; i++) {
         if (channel_bits & (1 << i)) {
             pressed_sin = i + 1;
             break;
@@ -397,9 +408,10 @@ STATIC UINT8_T touch_read_press_key(VOID_T)
     }
     if (pressed_sin == 0) return 0xFF;
 
+    /* SIN → 按键值映射 (当前只处理 SIN3~SIN14) */
     UINT8_T key_idx = s_sin_to_key_idx(pressed_sin);
     if (key_idx == 0xFF) {
-        TDD_TOUCH_LOGD("SIN%u out of range (need 3~14)", pressed_sin);
+        TDD_TOUCH_LOGD("SIN%u 不在映射范围 (需扩展)", pressed_sin);
         return 0xFF;
     }
 
