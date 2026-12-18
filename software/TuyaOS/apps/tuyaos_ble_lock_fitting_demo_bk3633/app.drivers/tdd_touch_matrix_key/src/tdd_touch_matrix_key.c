@@ -683,6 +683,21 @@ OPERATE_RET tdd_touch_drv_init(touch_send_msg_to_app cb)
         TDD_TOUCH_LOGE("GTX314L I2C read fail");
     }
 
+    /* 等硬件 settle: enable 通道后模拟触摸需要时间稳定,
+     * 期间 channel_bits 可能有假阳性按下, 必须等读到连续多次 0 才算稳定 */
+    UINT8_T settle_zero_cnt = 0;
+    for (UINT8_T i = 0; i < 50; i++) {
+        UINT16_T cb = touch_read_channel_bits();
+        if (cb == 0xFFFF || cb != 0) {
+            settle_zero_cnt = 0;
+        } else {
+            settle_zero_cnt++;
+            if (settle_zero_cnt >= 3) break;   /* 连续 3 次读到 0 → 稳定 */
+        }
+        tkl_system_delay(10);
+    }
+    TDD_TOUCH_LOGI("settle done, zero_cnt=%u", settle_zero_cnt);
+
     // IRQ + 定时器
     s_gtx_irq_config();
     s_scan_timer_start();
