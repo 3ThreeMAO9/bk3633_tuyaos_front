@@ -387,8 +387,8 @@ STATIC const UINT8_T s_sin_to_key[17] = {
     [3]  = KEY_NUM_7,      /* SIN3 → 7 */
     [4]  = KEY_NUM_9,      /* SIN4 → 9 */
     [5]  = KEY_OK_1,       /* SIN5 → 返回 */
-    [6]  = KEY_OK_2,      /* SIN6 → 0 */
-    [7]  = KEY_NUM_0,       /* SIN7 → 确认 */
+    [6]  = KEY_NUM_0,       /* SIN6 → 0 */
+    [7]  = KEY_OK_2,       /* SIN7 → 确认 */
     [8]  = KEY_NUM_8,      /* SIN8 → 8 */
     [9]  = KEY_NUM_6,      /* SIN9 → 6 */
     [10] = KEY_NUM_1,      /* SIN10 → 1 */
@@ -738,6 +738,39 @@ OPERATE_RET tdd_touch_exit_sleep_immediately(VOID_T)
     return OPRT_OK;
 }
 
+/* -------------------------------------------------------------------
+ *  NFC/RF 保护: 开天线时 disable 触摸通道, 关天线后 re-enable
+ *  同时关定时器+IRQ, 避免射频期间 I2C 通信被干扰
+ * ------------------------------------------------------------------- */
+STATIC BOOL_T s_rf_paused = FALSE;
+
+OPERATE_RET tdd_touch_rf_protect_pause(VOID_T)
+{
+    UINT8_T dat;
+    TDD_TOUCH_LOGD("RF protect pause: disable channels + stop timer + IRQ");
+    s_scan_timer_stop();
+    tkl_gpio_irq_disable(TOUCH_INT_PIN_ID);
+    dat = 0x00; iic_page_write_touch(0x04, &dat, 1);
+    dat = 0x00; iic_page_write_touch(0x05, &dat, 1);
+    s_rf_paused = TRUE;
+    return OPRT_OK;
+}
+
+OPERATE_RET tdd_touch_rf_protect_resume(VOID_T)
+{
+    if (s_rf_paused) {
+        UINT8_T dat;
+        dat = 0xFC; iic_page_write_touch(0x04, &dat, 1);  /* SIN3~SIN8 */
+        dat = 0x3F; iic_page_write_touch(0x05, &dat, 1);  /* SIN9~SIN14 */
+        tkl_gpio_irq_enable(TOUCH_INT_PIN_ID);
+        s_debounce_reset();
+        s_scan_timer_start();
+        s_rf_paused = FALSE;
+        TDD_TOUCH_LOGD("RF protect resume: re-enable channels + IRQ + timer");
+    }
+    return OPRT_OK;
+}
+
 
 /* =================================================================
  *          configUSE_TOUCH_GTX314L = 0  —— 矩阵键盘扫描
@@ -1051,5 +1084,9 @@ OPERATE_RET tdd_touch_exit_sleep_immediately(VOID_T)
 {
     return tdd_touch_sched_event_send_only_evt(TOUCH_EXIT_SLEEP_EVENT);
 }
+
+/* 矩阵键盘分支的 RF protect weak stub — NFC 调不到但需链接通过 */
+TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_touch_rf_protect_pause(VOID_T)  { return OPRT_OK; }
+TUYA_WEAK_ATTRIBUTE OPERATE_RET tdd_touch_rf_protect_resume(VOID_T) { return OPRT_OK; }
 
 #endif /* #if (configUSE_TOUCH_GTX314L) / #else */

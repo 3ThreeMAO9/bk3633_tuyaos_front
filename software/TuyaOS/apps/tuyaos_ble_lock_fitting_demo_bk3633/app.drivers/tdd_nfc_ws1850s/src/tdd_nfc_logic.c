@@ -375,6 +375,10 @@ STATIC UINT8_T lpcd_read_card_event(VOID_T)
     /* Read the LPCD sampled value before the soft reset clears it. */
     lpcd_dump_sample_value();
 
+    /* NFC 天线开之前先暂停触摸扫描, 避免射频干扰 I2C 导致误触发/通信错误 */
+    extern OPERATE_RET tdd_touch_rf_protect_pause(VOID_T);
+    tdd_touch_rf_protect_pause();
+
     nfc_chip_soft_reset();
     nfc_initial_reader_a();
     nfc_set_cw_mode(TX1_TX2_CW_ENABLE);
@@ -402,6 +406,11 @@ STATIC UINT8_T lpcd_read_card_event(VOID_T)
     }
 
     nfc_set_cw_mode(TX1_TX2_CW_DISABLE);
+
+    /* 天线关完后恢复触摸扫描 */
+    extern OPERATE_RET tdd_touch_rf_protect_resume(VOID_T);
+    tdd_touch_rf_protect_resume();
+
     return result;
 }
 
