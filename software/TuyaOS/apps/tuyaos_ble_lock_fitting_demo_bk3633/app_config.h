@@ -15,7 +15,7 @@
 #define BOARD_HEAP_SIZE 20480
 #define STORAGE_DEV_INFO_BASE_ADDR 0x75000   // 业务存储区: 接 OTA Backup(止于0x75000), 16KB 至 0x79000 供 TUYA_NV
 // CONFIG_TUYA_SDK_DEBUG_MODE is not set
-#define TUYA_SDK_DEBUG_MODE 1
+#define TUYA_SDK_DEBUG_MODE 0
 #define TUYA_SDK_TEST 0   // 关 TUYA SDK 测试函数 (与 configFTM_ENABLED 配合, 授权码读写不受影响)
 #define BOARD_TIMER_MAX_NUM 24   // fitting 实际约 23 个 timer, 留 1 余量
 #define BOARD_GPIO_IRQ_NUM 16
@@ -263,8 +263,8 @@
 // FW_INFO
 //
 #define FIRMWARE_NAME           "tuyaos_ble_lock_fitting_demo_bk3633"
-#define FIRMWARE_VERSION        "1.0.3"
-#define FIRMWARE_VERSION_HEX    0x00010003
+#define FIRMWARE_VERSION        "61.20.3"
+#define FIRMWARE_VERSION_HEX    0x003D1403
 #define HARDWARE_VERSION        "0.1.0"
 #define HARDWARE_VERSION_HEX    0x00000100
 
