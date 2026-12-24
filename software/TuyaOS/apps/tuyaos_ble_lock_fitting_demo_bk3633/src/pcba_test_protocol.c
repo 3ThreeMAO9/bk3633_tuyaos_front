@@ -75,7 +75,7 @@ STATIC UINT8_T pcba_checksum(UINT8_T *data, UINT16_T len)
  ********************* frame response *********************************
  **********************************************************************/
 
-STATIC VOID_T pcba_send_response(UINT8_T cmd, UINT8_T *data, UINT16_T data_len)
+VOID_T pcba_send_response(UINT8_T cmd, UINT8_T *data, UINT16_T data_len)
 {
     UINT8_T frame[64];
     UINT16_T idx = 0;
@@ -159,6 +159,26 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             TAL_PR_NOTICE("[PCBA] matrix key test start");
             UINT8_T err = PCBA_ERR_WAIT;  /* 0x02 = 等待操作 */
             pcba_send_response(PCBA_CMD_MATRIX_KEY, &err, 1);
+            break;
+        }
+
+        case PCBA_CMD_BUTTON: {
+            /* 2.5 按键检测: 5A 04 05 [port] [pin] [idle_level] [voice]
+             * 回复等待操作: 5A 01 85 02 (等待按键按下)
+             * 按键按下后主动上报: 5A 01 85 02 [pin]
+             */
+            if (payload_len >= 4) {
+                UINT8_T port = payload[0];
+                UINT8_T pin = payload[1];
+                UINT8_T idle_level = payload[2];
+                TAL_PR_NOTICE("[PCBA] button test: port=%d pin=%d idle=%d", port, pin, idle_level);
+
+                /* 回复等待操作 */
+                UINT8_T err = PCBA_ERR_WAIT;
+                pcba_send_response(PCBA_CMD_BUTTON, &err, 1);
+            } else {
+                TAL_PR_WARN("[PCBA] button test param error");
+            }
             break;
         }
 

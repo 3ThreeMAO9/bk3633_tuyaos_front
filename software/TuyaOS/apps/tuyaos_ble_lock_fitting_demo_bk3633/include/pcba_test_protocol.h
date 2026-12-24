@@ -17,6 +17,7 @@
 #define PCBA_CMD_ENTER_TEST    0x01   /* 进入/退出测试模式 */
 #define PCBA_CMD_RFID          0x02   /* 2.2 刷卡测试 */
 #define PCBA_CMD_MATRIX_KEY    0x03   /* 2.3 触摸按键测试 */
+#define PCBA_CMD_BUTTON        0x05   /* 2.5 按键检测 */
 #define PCBA_CMD_SLEEP          0x0C   /* 2.12 休眠指令 */
 
 /* 错误码 */
@@ -47,6 +48,11 @@ VOID_T pcba_test_report_rfid(VOID_T);
  * @return TRUE=按对, FALSE=按错
  */
 BOOL_T pcba_test_touch_key_match(UINT8_T key_val);
+
+/**
+ * @brief 发送PCBA应答帧(cmd | 0x80)
+ */
+VOID_T pcba_send_response(UINT8_T cmd, UINT8_T *data, UINT16_T data_len);
 
 /**
  * @brief UART接收数据处理(由fp_uart_irq_rx_cb调用)

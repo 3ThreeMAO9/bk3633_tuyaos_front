@@ -119,6 +119,17 @@ VOID_T tbl_lock_button_sensor_event_handler(smartlock_evt_param_t *event)
         bs_msg_t *button_sensor_msg = (bs_msg_t *)&(event->button_sensor_msg);
         app_lock_log_info("rcv button sensor, bs_id->[%d] stu->[%d]", button_sensor_msg->pin_no, button_sensor_msg->button_action);
 
+        /* PCBA产测: 按键按下上报 */
+        extern BOOL_T pcba_test_is_active(VOID_T);
+        if (pcba_test_is_active() && button_sensor_msg->button_action == BUTTON_PUSH) {
+            UINT8_t data[2];
+            data[0] = 0x02;   /* 等待操作 */
+            data[1] = button_sensor_msg->pin_no;
+            extern OPERATE_RET pcba_send_response(UINT8_T cmd, UINT8_T *data, UINT8_T len);
+            extern UINT8_T PCBA_CMD_BUTTON;
+            pcba_send_response(PCBA_CMD_BUTTON, data, 2);
+        }
+
         switch (button_sensor_msg->pin_no) {
 #if (BUTTON_SNESOR_FUNCTION)
             case BUTTON_SNESOR_FUNCTION: {
