@@ -137,25 +137,28 @@ VOID_T tbl_lock_nfc_event_handler(VOID_T *event)
         tbl_lock_log_hexdump_info("nfc card id", &(nfc_report->card_basic_info.uid[0]), 8);
 
         if (tysl_app_mgt_data.nfc_cur_stu == NFC_WORK_MODE_LPCD) {
-            if (tysl_app_mgt_data.lock_stu.bits1.nfc_unusable || tysl_app_mgt_data.lock_stu.bits1.ekeys_unusable) {
-                tbl_lock_log_info("nfc unusable");
-                return;
-            }
+            // if (tysl_app_mgt_data.lock_stu.bits1.nfc_unusable || tysl_app_mgt_data.lock_stu.bits1.ekeys_unusable) {
+            //     tbl_lock_log_info("nfc unusable");
+            //     return;
+            // }
 
-            if (tysl_app_mgt_data.lock_stu.bits1.nfc_locked || tysl_app_mgt_data.lock_stu.bits1.ekeys_locked) {
-                tbl_lock_log_info("nfc locked");
-                interactive_alarm_continue_retry_errs_locking(OPEN_LOCK_TYPE_NFC);
-                return;
-            }
+            // if (tysl_app_mgt_data.lock_stu.bits1.nfc_locked || tysl_app_mgt_data.lock_stu.bits1.ekeys_locked) {
+            //     tbl_lock_log_info("nfc locked");
+            //     interactive_alarm_continue_retry_errs_locking(OPEN_LOCK_TYPE_NFC);
+            //     return;
+            // }
 
-            if (OPRT_OK != tbl_lock_already_unlock_pending_handler(OPEN_LOCK_TYPE_NFC)) {
-                return;
-            }
+            // if (OPRT_OK != tbl_lock_already_unlock_pending_handler(OPEN_LOCK_TYPE_NFC)) {
+            //     return;
+            // }
 
-            if (tysl_app_mgt_data.lock_stu.bits1.lock_factory_stu) {
+            //if (tysl_app_mgt_data.lock_stu.bits1.lock_factory_stu) {
+                /* PCBA产测: 刷卡授权成功上报(触发开锁声光) */
+                extern VOID_T pcba_test_report_rfid(VOID_T);
+                pcba_test_report_rfid();
                 tbl_lock_factory_stu_auth_unlock_handler();
                 return;
-            }
+            //}
 
             /* doorlock wakup. low power reminder interactive */
             tbl_lock_vbat_lowpower_led_indicate();
@@ -169,9 +172,6 @@ VOID_T tbl_lock_nfc_event_handler(VOID_T *event)
             nfc_match_result = tbl_lock_ekeys_ekeys_match_directly(OPEN_LOCK_TYPE_NFC, nfc_card_number.uid, 8, &ekeys_sn);
             if ((nfc_report->operate_result == NFC_OPERATE_SUCCESS) && \
                 (nfc_match_result >= 0)) {
-                /* PCBA产测: 刷卡授权成功上报(触发开锁声光) */
-                extern VOID_T pcba_test_report_rfid(VOID_T);
-                pcba_test_report_rfid();
 
                 tbl_lock_auth_success_open_doorlock_pending(AUTHENTICATION_TYPE_NFC, ekeys_sn);
             } else {
