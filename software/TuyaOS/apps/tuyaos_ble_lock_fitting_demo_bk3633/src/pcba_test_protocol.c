@@ -295,6 +295,22 @@ BOOL_T pcba_test_touch_key_match(UINT8_T key_val)
         s_key_seq_idx++;
         TAL_PR_NOTICE("[PCBA] key seq ok: %d/%d", key_val, s_key_seq_idx);
 
+        /* 按对按键: 控制RGB灯 */
+        extern OPERATE_RET tdd_lighting_set_led_brightness_independent(UINT8_T ch, UINT8_T brightness);
+        extern OPERATE_RET tdd_lighting_set_led_brightness_unified(UINT8_T brightness);
+        #define LED_RED_LIGHT    13
+        #define LED_GREEN_LIGHT  14
+        #define LED_BLUE_LIGHT   12
+        if (key_val >= 1 && key_val <= 4) {
+            tdd_lighting_set_led_brightness_independent(LED_RED_LIGHT, 100);    /* 1-4 红灯 */
+        } else if (key_val >= 5 && key_val <= 8) {
+            tdd_lighting_set_led_brightness_independent(LED_GREEN_LIGHT, 100);  /* 5-8 绿灯 */
+        } else if (key_val == 9 || key_val == 0 || key_val == 10) {
+            tdd_lighting_set_led_brightness_independent(LED_BLUE_LIGHT, 100);   /* 9,0,* 蓝灯 */
+        } else if (key_val == 11) {
+            tdd_lighting_set_led_brightness_unified(0);                          /* # 灭 */
+        }
+
         if (s_key_seq_idx >= PCBA_KEY_SEQ_LEN) {
             /* 全部按完: 上报成功 5A 01 83 00 0B [sum] 0D 0A */
             UINT8_T data[2];
@@ -307,8 +323,6 @@ BOOL_T pcba_test_touch_key_match(UINT8_T key_val)
         return TRUE;   /* 按对: 上层亮灯发声 */
     } else {
         /* 按错: 忽略, 不亮灯不发声 */
-        // TAL_PR_NOTICE("[PCBA] key seq ignore: expect %d, got %d",
-        //               s_key_seq[s_key_seq_idx], key_val);
         return FALSE;
     }
 }
