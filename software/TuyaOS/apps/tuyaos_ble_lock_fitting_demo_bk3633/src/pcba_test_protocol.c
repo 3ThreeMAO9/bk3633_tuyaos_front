@@ -9,6 +9,7 @@
 #include "tal_log.h"
 #include "tal_bluetooth.h"
 #include "tkl_uart.h"
+#include "tkl_wakeup.h"
 #include "tdl_lock_port_lpm.h"
 #include "string.h"
 /* 指纹串口引脚定义 (与 tdd_fp_port.h 一致) */
@@ -120,7 +121,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
         }
 
         case PCBA_CMD_SLEEP: {
-            /* 2.12 休眠指令: 立刻休眠, 指纹中断引脚唤醒 */
+            /* 2.12 休眠指令: 立刻休眠, 指纹中断引脚(P14)唤醒 */
             TAL_PR_NOTICE("[PCBA] sleep command received");
 
             /* 先回复应答 */
@@ -129,6 +130,17 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
 
             /* 退出测试模式(否则sleep check会阻止休眠) */
             s_in_test_mode = FALSE;
+
+            /* 配置指纹中断引脚P14为GPIO唤醒源(低电平触发) */
+            TUYA_WAKEUP_SOURCE_BASE_CFG_T wakeup_cfg = {
+                .source = TUYA_WAKEUP_SOURCE_GPIO,
+                .wakeup_para.gpio_param = {
+                    .gpio_num = TUYA_GPIO_NUM_14,
+                    .level = TUYA_GPIO_LEVEL_LOW,
+                }
+            };
+            tkl_wakeup_source_set(&wakeup_cfg);
+            TAL_PR_NOTICE("[PCBA] wakeup source: P14 (low level)");
 
             /* 延时50ms确保串口应答发出 */
             tal_system_delay(50);
