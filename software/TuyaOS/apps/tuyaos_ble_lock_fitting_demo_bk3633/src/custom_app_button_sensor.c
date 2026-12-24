@@ -122,10 +122,10 @@ VOID_T tbl_lock_button_sensor_event_handler(smartlock_evt_param_t *event)
         /* PCBA产测: 按键按下上报 */
         extern BOOL_T pcba_test_is_active(VOID_T);
         if (pcba_test_is_active() && button_sensor_msg->button_action == BUTTON_PUSH) {
-            UINT8_t data[1];
+            UINT8_T data[1];
             data[0] = 0x00;   /* 等待操作 */
             extern OPERATE_RET pcba_send_response(UINT8_T cmd, UINT8_T *data, UINT8_T len);
-            pcba_send_response(PCBA_CMD_BUTTON, data, 1);
+            pcba_send_response(0x05, data, 1);
         }
     }
 }
