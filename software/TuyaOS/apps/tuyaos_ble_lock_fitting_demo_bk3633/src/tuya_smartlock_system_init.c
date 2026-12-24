@@ -150,9 +150,10 @@ OPERATE_RET tuya_smartlock_device_driver_init(VOID_T)
 #endif
 
     // fingerprint device init
-#if (configUSE_FP_MODULE)
-    tdl_lock_fp_module_param_init();
-#endif
+    // PCBA产测: 禁用指纹初始化, UART1(115200)留给产测协议
+    // #if (configUSE_FP_MODULE)
+    // tdl_lock_fp_module_param_init();
+    // #endif
 
     // nfc device init
 #if (configUSE_NFC_MODULE)

@@ -32,6 +32,7 @@
 #include "tuya_ble_product_test.h"
 #include "tuya_sdk_callback.h"
 #include "tuya_ble_protocol_callback.h"
+#include "pcba_test_protocol.h"
 #if defined(TUYA_SDK_TEST) && (TUYA_SDK_TEST == 1)
 #include "tuya_ble_bulkdata_demo.h"
 #endif
@@ -494,6 +495,9 @@ OPERATE_RET tuya_init_last(VOID_T)
     app_product_test_init();
 #endif // APP_PRODUCT_TEST
 #endif
+
+    /* PCBA生产测试协议(指纹串口UART1 115200) */
+    pcba_test_init();
 
     return OPRT_OK;
 }
