@@ -38,8 +38,8 @@ typedef struct {
 STATIC VOID_T tdd_fp_irq_interrupt_handler(VOID_T *args)
 {
 #if (configSUPORT_SLEEP_MODE)
-        extern OPERATE_RET tuya_sleep_wakeup_handler(VOID_T);
-        tuya_sleep_wakeup_handler();
+        //extern OPERATE_RET tuya_sleep_wakeup_handler(VOID_T);
+        tuya_sleep_wakeup_handler(TRUE);
 #endif
 }
 
