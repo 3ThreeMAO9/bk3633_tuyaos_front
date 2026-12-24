@@ -132,6 +132,17 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             break;
         }
 
+        case PCBA_CMD_RFID: {
+            /* 2.2 刷卡测试: 5A 01 02 00
+             * 回复等待操作: 5A 01 82 02 (等待刷卡)
+             * 刷卡成功后主动上报: 5A 01 82 00
+             */
+            TAL_PR_NOTICE("[PCBA] rfid test start");
+            UINT8_t err = PCBA_ERR_WAIT;  /* 0x02 = 等待操作 */
+            pcba_send_response(PCBA_CMD_RFID, &err, 1);
+            break;
+        }
+
         case PCBA_CMD_SLEEP: {
             /* 2.12 休眠指令: 立刻休眠, 指纹中断引脚(P14)唤醒 */
             TAL_PR_NOTICE("[PCBA] sleep command received");
@@ -244,4 +255,14 @@ OPERATE_RET pcba_test_init(VOID_T)
 BOOL_T pcba_test_is_active(VOID_T)
 {
     return s_in_test_mode;
+}
+
+VOID_T pcba_test_report_rfid(VOID_T)
+{
+    if (!s_in_test_mode) return;
+
+    /* 刷卡成功: 5A 01 82 00 [sum] 0D 0A */
+    UINT8_t err = PCBA_ERR_OK;
+    pcba_send_response(PCBA_CMD_RFID, &err, 1);
+    TAL_PR_NOTICE("[PCBA] rfid card detected, report success");
 }

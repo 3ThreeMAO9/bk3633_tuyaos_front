@@ -343,6 +343,14 @@ STATIC VOID_T tuya_smartlock_bll_sched_event_handler(INT32_T evt_id, VOID_T *dat
 {
     smartlock_evt_param_t *event = (smartlock_evt_param_t *)data;
 
+    /* PCBA产测: 刷卡成功上报(不依赖configFTM_ENABLED) */
+    if (event->evt_class == SMARTLOCK_EVT_CLASS_NFC) {
+        if (event->nfc_msg.operate_result == NFC_OPERATE_SUCCESS) {
+            extern VOID_T pcba_test_report_rfid(VOID_T);
+            pcba_test_report_rfid();
+        }
+    }
+
 #if (configFTM_ENABLED)
     if (tbl_lock_sched_event_intercept_in_prod_test_mode(event) == 0) {
         if (data != NULL)

@@ -15,6 +15,7 @@
 
 /* 命令码 */
 #define PCBA_CMD_ENTER_TEST    0x01   /* 进入/退出测试模式 */
+#define PCBA_CMD_RFID          0x02   /* 2.2 刷卡测试 */
 #define PCBA_CMD_SLEEP          0x0C   /* 2.12 休眠指令 */
 
 /* 错误码 */
@@ -30,6 +31,12 @@ OPERATE_RET pcba_test_init(VOID_T);
  * @brief 检查是否在PCBA产测模式
  */
 BOOL_T pcba_test_is_active(VOID_T);
+
+/**
+ * @brief 刷卡成功上报(由NFC事件拦截调用)
+ *        主动发送 5A 01 82 00 [sum] 0D 0A
+ */
+VOID_T pcba_test_report_rfid(VOID_T);
 
 /**
  * @brief UART接收数据处理(由fp_uart_irq_rx_cb调用)
