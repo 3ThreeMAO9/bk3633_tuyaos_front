@@ -9,7 +9,6 @@
 #include "tal_log.h"
 #include "tkl_uart.h"
 #include "string.h"
-
 /* 指纹串口引脚定义 (与 tdd_fp_port.h 一致) */
 #define PCBA_UART_CHANNEL    TUYA_UART_NUM_1
 #define PCBA_UART_TX_PIN     TUYA_GPIO_NUM_17
@@ -26,6 +25,11 @@ STATIC UINT8_T  s_rx_buf[PCBA_RX_BUF_SIZE];
 STATIC UINT16_T s_rx_len = 0;
 
 STATIC BOOL_T s_in_test_mode = FALSE;
+
+typedef struct {
+    UINT32_T tx;
+    UINT32_T rx;
+} TKL_UART_IO_T;
 
 /***********************************************************************
  ********************* uart send **************************************
@@ -79,21 +83,21 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
     /* 帧格式: 5A [len] [cmd] [data...] [sum] 0D 0A */
     if (len < 4) return;
 
-    UINT8_t data_len = frame[1];
-    UINT8_t cmd = frame[2];
+    UINT8_T data_len = frame[1];
+    UINT8_T cmd = frame[2];
     UINT16_T total = 2 + 1 + data_len + 1 + 2;  /* head+len + cmd + data + sum + tail */
 
     if (len < total) return;
 
     /* 校验和 */
-    UINT8_t calc = pcba_checksum(frame, total - 3);
-    UINT8_t recv = frame[3 + data_len];
+    UINT8_T calc = pcba_checksum(frame, total - 3);
+    UINT8_T recv = frame[3 + data_len];
     if (calc != recv) {
         TAL_PR_WARN("[PCBA] checksum fail: calc=0x%02X recv=0x%02X", calc, recv);
         return;
     }
 
-    UINT8_t *payload = &frame[3];
+    UINT8_T *payload = &frame[3];
 
     switch (cmd) {
         case PCBA_CMD_ENTER_TEST: {
@@ -105,7 +109,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                 s_in_test_mode = FALSE;
                 TAL_PR_NOTICE("[PCBA] exit test mode");
             }
-            UINT8_t err = PCBA_ERR_OK;
+            UINT8_T err = PCBA_ERR_OK;
             pcba_send_response(PCBA_CMD_ENTER_TEST, &err, 1);
             break;
         }
@@ -159,7 +163,10 @@ OPERATE_RET pcba_test_init(VOID_T)
     };
 
     /* remap uart pins */
-    TKL_UART_IO_T uart_io = {PCBA_UART_TX_PIN, PCBA_UART_RX_PIN};
+    TKL_UART_IO_T uart_io = {
+        .tx = PCBA_UART_TX_PIN, 
+        .rx = PCBA_UART_RX_PIN
+    };
     tkl_uart_ioctl(PCBA_UART_CHANNEL, 0, &uart_io);
 
     /* init uart */
