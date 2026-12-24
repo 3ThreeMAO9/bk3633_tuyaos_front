@@ -287,8 +287,9 @@ VOID_T tbl_lock_ble_stack_ready_handler(VOID_T)
             tbl_lock_log_info("close ble adv because has local add user but not binding");
             tal_ble_advertising_stop();
         } else {
-            //!< The bind network window is only open for a period of time, when timeout will stop advertising
-            tbl_lock_trigger_enter_binding_network_status();
+            // PCBA产测: 取消上电未配网的2分钟配网广播
+            // tbl_lock_trigger_enter_binding_network_status();
+            tbl_lock_log_info("skip binding adv (pcba mode)");
         }
     }
 #endif
@@ -323,7 +324,9 @@ VOID_T tbl_lock_ble_stack_ready_handler(VOID_T)
             tuya_m2m_ble_onoff_lp(TRUE);
         } else {
             tuya_m2m_ble_onoff_lp(FALSE);
-            tbl_lock_trigger_enter_binding_network_status();
+            // PCBA产测: 取消M2M上电未配网广播
+            // tbl_lock_trigger_enter_binding_network_status();
+            tbl_lock_log_info("skip m2m binding adv (pcba mode)");
         }
     }
 #endif  //configLOCK_BLE_CONTINUE_ADV_MODE

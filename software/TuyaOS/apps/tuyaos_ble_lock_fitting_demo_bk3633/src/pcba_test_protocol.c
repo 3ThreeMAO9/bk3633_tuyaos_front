@@ -7,7 +7,9 @@
 #include "tal_uart.h"
 #include "tal_system.h"
 #include "tal_log.h"
+#include "tal_bluetooth.h"
 #include "tkl_uart.h"
+#include "tdl_lock_port_lpm.h"
 #include "string.h"
 /* 指纹串口引脚定义 (与 tdd_fp_port.h 一致) */
 #define PCBA_UART_CHANNEL    TUYA_UART_NUM_1
@@ -105,6 +107,9 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             if (payload[0] == 0x01) {
                 s_in_test_mode = TRUE;
                 TAL_PR_NOTICE("[PCBA] enter test mode");
+                /* 退出配网状态: 停止BLE广播 */
+                tal_ble_advertising_stop();
+                TAL_PR_NOTICE("[PCBA] stop ble adv (exit binding)");
             } else if (payload[0] == 0x02) {
                 s_in_test_mode = FALSE;
                 TAL_PR_NOTICE("[PCBA] exit test mode");
@@ -113,6 +118,27 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             pcba_send_response(PCBA_CMD_ENTER_TEST, &err, 1);
             break;
         }
+
+        case PCBA_CMD_SLEEP: {
+            /* 2.12 休眠指令: 立刻休眠, 指纹中断引脚唤醒 */
+            TAL_PR_NOTICE("[PCBA] sleep command received");
+
+            /* 先回复应答 */
+            UINT8_T err = PCBA_ERR_OK;
+            pcba_send_response(PCBA_CMD_SLEEP, &err, 1);
+
+            /* 退出测试模式(否则sleep check会阻止休眠) */
+            s_in_test_mode = FALSE;
+
+            /* 延时50ms确保串口应答发出 */
+            tal_system_delay(50);
+
+            /* 强制进入深度睡眠 */
+            TAL_PR_NOTICE("[PCBA] force enter sleep");
+            dev_lp_mgr_ops.force_enter_sleep();
+            break;
+        }
+
         default:
             TAL_PR_WARN("[PCBA] unknown cmd: 0x%02X", cmd);
             break;

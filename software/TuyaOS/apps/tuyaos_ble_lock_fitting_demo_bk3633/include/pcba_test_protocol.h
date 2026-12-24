@@ -15,6 +15,7 @@
 
 /* 命令码 */
 #define PCBA_CMD_ENTER_TEST    0x01   /* 进入/退出测试模式 */
+#define PCBA_CMD_SLEEP          0x0C   /* 2.12 休眠指令 */
 
 /* 错误码 */
 #define PCBA_ERR_OK            0x00
