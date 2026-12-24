@@ -286,9 +286,9 @@ VOID_T pcba_test_report_rfid(VOID_T)
     TAL_PR_NOTICE("[PCBA] rfid card detected, report success");
 }
 
-VOID_T pcba_test_report_touch_key(UINT8_T key_val)
+BOOL_T pcba_test_touch_key_match(UINT8_T key_val)
 {
-    if (!s_in_test_mode) return;
+    if (!s_in_test_mode) return FALSE;
 
     /* 2.3 序列验证: 1→2→3→4→5→6→7→8→9→0→*→# */
     if (key_val == s_key_seq[s_key_seq_idx]) {
@@ -304,10 +304,11 @@ VOID_T pcba_test_report_touch_key(UINT8_T key_val)
             TAL_PR_NOTICE("[PCBA] key seq complete, report success");
             s_key_seq_idx = 0;  /* 重置 */
         }
+        return TRUE;   /* 按对: 上层亮灯发声 */
     } else {
-        /* 按错: 重置序列 */
-        // TAL_PR_NOTICE("[PCBA] key seq reset: expect %d, got %d",
+        /* 按错: 忽略, 不亮灯不发声 */
+        // TAL_PR_NOTICE("[PCBA] key seq ignore: expect %d, got %d",
         //               s_key_seq[s_key_seq_idx], key_val);
-        // s_key_seq_idx = 0;
+        // return FALSE;
     }
 }

@@ -476,8 +476,11 @@ VOID_T tbl_lock_pwd_event_handler(smartlock_evt_param_t *event)
         /* PCBA产测: 触摸按键上报 + 测试模式下拦截密码验证 */
         extern BOOL_T pcba_test_is_active(VOID_T);
         if (pcba_test_is_active()) {
-            // extern VOID_T pcba_test_report_touch_key(UINT8_T key_val);
-            // pcba_test_report_touch_key((UINT8_T)pwd_evt->pwd_msg.key_val);
+            extern BOOL_T pcba_test_touch_key_match(UINT8_T key_val);
+            if (pcba_test_touch_key_match((UINT8_T)pwd_evt->pwd_msg.key_val)) {
+                /* 按对当前期望按键: 保留键盘灯和按键音 */
+                interactive_touch_panel_pressed(pwd_evt->pwd_msg.key_val, 200);
+            }
             return;  /* 测试模式: 不做密码验证, 直接拦截 */
         }
 

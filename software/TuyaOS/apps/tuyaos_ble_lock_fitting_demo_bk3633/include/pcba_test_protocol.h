@@ -41,10 +41,12 @@ BOOL_T pcba_test_is_active(VOID_T);
 VOID_T pcba_test_report_rfid(VOID_T);
 
 /**
- * @brief 触摸按键按下上报(由pwd事件rcv_key_val处调用)
- *        主动发送 5A 02 83 02 [key_val] [sum] 0D 0A
+ * @brief 触摸按键序列验证(由pwd事件rcv_key_val处调用)
+ *        按对当前期望按键才返回TRUE(上层亮灯发声), 按错返回FALSE
+ *        按完12个键(1→2→3→4→5→6→7→8→9→0→*→#)后上报 5A 01 83 00 0B
+ * @return TRUE=按对, FALSE=按错
  */
-VOID_T pcba_test_report_touch_key(UINT8_T key_val);
+BOOL_T pcba_test_touch_key_match(UINT8_T key_val);
 
 /**
  * @brief UART接收数据处理(由fp_uart_irq_rx_cb调用)
