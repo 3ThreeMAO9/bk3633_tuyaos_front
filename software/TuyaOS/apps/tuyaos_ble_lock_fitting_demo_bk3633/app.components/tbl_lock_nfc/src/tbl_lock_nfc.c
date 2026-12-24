@@ -121,6 +121,15 @@ VOID_T tbl_lock_nfc_event_handler(VOID_T *event)
 {
     smartlock_evt_param_t *nfc_evt = (smartlock_evt_param_t *)(event);
 
+        /* PCBA产测: 刷卡成功上报(不依赖configFTM_ENABLED) */
+    if (event->evt_class == SMARTLOCK_EVT_CLASS_NFC) {
+        if (event->nfc_msg.operate_result == NFC_OPERATE_SUCCESS) {
+            extern VOID_T pcba_test_report_rfid(VOID_T);
+            pcba_test_report_rfid();
+        }
+    }
+
+
     if (nfc_evt->sub_evt == NFC_SUB_EVT_MSG) {
         nfc_msg_t *nfc_report = (nfc_msg_t *)(&nfc_evt->nfc_msg);
         INT32_T nfc_match_result = -1;
