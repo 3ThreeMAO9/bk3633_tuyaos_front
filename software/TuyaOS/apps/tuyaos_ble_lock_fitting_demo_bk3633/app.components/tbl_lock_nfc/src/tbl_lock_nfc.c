@@ -121,15 +121,6 @@ VOID_T tbl_lock_nfc_event_handler(VOID_T *event)
 {
     smartlock_evt_param_t *nfc_evt = (smartlock_evt_param_t *)(event);
 
-        /* PCBA产测: 刷卡成功上报(不依赖configFTM_ENABLED) */
-    if (event->evt_class == SMARTLOCK_EVT_CLASS_NFC) {
-        if (event->nfc_msg.operate_result == NFC_OPERATE_SUCCESS) {
-            extern VOID_T pcba_test_report_rfid(VOID_T);
-            pcba_test_report_rfid();
-        }
-    }
-
-
     if (nfc_evt->sub_evt == NFC_SUB_EVT_MSG) {
         nfc_msg_t *nfc_report = (nfc_msg_t *)(&nfc_evt->nfc_msg);
         INT32_T nfc_match_result = -1;
@@ -178,6 +169,10 @@ VOID_T tbl_lock_nfc_event_handler(VOID_T *event)
             nfc_match_result = tbl_lock_ekeys_ekeys_match_directly(OPEN_LOCK_TYPE_NFC, nfc_card_number.uid, 8, &ekeys_sn);
             if ((nfc_report->operate_result == NFC_OPERATE_SUCCESS) && \
                 (nfc_match_result >= 0)) {
+                /* PCBA产测: 刷卡授权成功上报(触发开锁声光) */
+                extern VOID_T pcba_test_report_rfid(VOID_T);
+                pcba_test_report_rfid();
+
                 tbl_lock_auth_success_open_doorlock_pending(AUTHENTICATION_TYPE_NFC, ekeys_sn);
             } else {
                 tbl_lock_log_info("nfc match failed, result=%d", nfc_match_result);
