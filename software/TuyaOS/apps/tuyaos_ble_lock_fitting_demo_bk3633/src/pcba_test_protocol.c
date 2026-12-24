@@ -157,7 +157,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
              * 按键按下后主动上报: 5A 02 83 02 [key_val]
              */
             TAL_PR_NOTICE("[PCBA] matrix key test start");
-            UINT8_t err = PCBA_ERR_WAIT;  /* 0x02 = 等待操作 */
+            UINT8_T err = PCBA_ERR_WAIT;  /* 0x02 = 等待操作 */
             pcba_send_response(PCBA_CMD_MATRIX_KEY, &err, 1);
             break;
         }
@@ -297,7 +297,7 @@ BOOL_T pcba_test_touch_key_match(UINT8_T key_val)
 
         if (s_key_seq_idx >= PCBA_KEY_SEQ_LEN) {
             /* 全部按完: 上报成功 5A 01 83 00 0B [sum] 0D 0A */
-            UINT8_t data[2];
+            UINT8_T data[2];
             data[0] = PCBA_ERR_OK;   /* 0x00 = 成功 */
             data[1] = 0x0B;          /* 0B = 全部按完 */
             pcba_send_response(PCBA_CMD_MATRIX_KEY, data, 2);
@@ -309,6 +309,6 @@ BOOL_T pcba_test_touch_key_match(UINT8_T key_val)
         /* 按错: 忽略, 不亮灯不发声 */
         // TAL_PR_NOTICE("[PCBA] key seq ignore: expect %d, got %d",
         //               s_key_seq[s_key_seq_idx], key_val);
-        // return FALSE;
+        return FALSE;
     }
 }

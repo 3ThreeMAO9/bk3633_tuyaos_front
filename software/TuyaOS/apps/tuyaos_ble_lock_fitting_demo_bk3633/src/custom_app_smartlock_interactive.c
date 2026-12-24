@@ -370,9 +370,8 @@ VOID_T interactive_touch_panel_pressed(uint8_t key, uint32_t blink_period)
 
 //    custom_app_lock_backlight_blink(key, blink_period);
 
-    if (key != APP_KEY_OK) {
-      interactive_normal_voice_playback(SOUND_KEY_PRESS, 1);
-    }
+    if (key != APP_KEY_OK) interactive_backlight_turn_off();
+    interactive_normal_voice_playback(SOUND_KEY_PRESS, 1);
 }
 
 VOID_T interactive_touch_panel_cancel(VOID_T)

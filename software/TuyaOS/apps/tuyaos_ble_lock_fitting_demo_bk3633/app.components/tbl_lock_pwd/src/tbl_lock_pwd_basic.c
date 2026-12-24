@@ -479,7 +479,10 @@ VOID_T tbl_lock_pwd_event_handler(smartlock_evt_param_t *event)
             extern BOOL_T pcba_test_touch_key_match(UINT8_T key_val);
             if (pcba_test_touch_key_match((UINT8_T)pwd_evt->pwd_msg.key_val)) {
                 /* 按对当前期望按键: 保留键盘灯和按键音 */
+                interactive_backlight_turn_on();
                 interactive_touch_panel_pressed(pwd_evt->pwd_msg.key_val, 200);
+            }else{
+                interactive_backlight_turn_off();
             }
             return;  /* 测试模式: 不做密码验证, 直接拦截 */
         }
