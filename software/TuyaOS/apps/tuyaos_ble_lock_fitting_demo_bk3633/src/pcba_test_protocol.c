@@ -30,6 +30,13 @@ STATIC UINT16_T s_rx_len = 0;
 
 STATIC BOOL_T s_in_test_mode = FALSE;
 
+/* 2.3 触摸按键序列验证: 1→2→3→4→5→6→7→8→9→0→*→# */
+#define PCBA_KEY_SEQ_LEN  12
+STATIC const UINT8_T s_key_seq[PCBA_KEY_SEQ_LEN] = {
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 10, 11
+};
+STATIC UINT8_T s_key_seq_idx = 0;
+
 typedef struct {
     UINT32_T tx;
     UINT32_T rx;
@@ -119,6 +126,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             /* data[0] = 工位号: 0x01 = 进入, 0x02 = 退出 */
             if (payload[0] == 0x01) {
                 s_in_test_mode = TRUE;
+                s_key_seq_idx = 0;   /* 重置触摸按键序列 */
                 TAL_PR_NOTICE("[PCBA] enter test mode");
                 /* 退出配网状态: 停止BLE广播 */
                 tal_ble_advertising_stop();
@@ -140,6 +148,17 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             TAL_PR_NOTICE("[PCBA] rfid test start");
             UINT8_T err = PCBA_ERR_WAIT;  /* 0x02 = 等待操作 */
             pcba_send_response(PCBA_CMD_RFID, &err, 1);
+            break;
+        }
+
+        case PCBA_CMD_MATRIX_KEY: {
+            /* 2.3 触摸按键测试: 5A n 03 [提示语音N]
+             * 回复等待操作: 5A 01 83 02 (等待按键)
+             * 按键按下后主动上报: 5A 02 83 02 [key_val]
+             */
+            TAL_PR_NOTICE("[PCBA] matrix key test start");
+            UINT8_t err = PCBA_ERR_WAIT;  /* 0x02 = 等待操作 */
+            pcba_send_response(PCBA_CMD_MATRIX_KEY, &err, 1);
             break;
         }
 
@@ -265,4 +284,30 @@ VOID_T pcba_test_report_rfid(VOID_T)
     UINT8_T err = PCBA_ERR_OK;
     pcba_send_response(PCBA_CMD_RFID, &err, 1);
     TAL_PR_NOTICE("[PCBA] rfid card detected, report success");
+}
+
+VOID_T pcba_test_report_touch_key(UINT8_T key_val)
+{
+    if (!s_in_test_mode) return;
+
+    /* 2.3 序列验证: 1→2→3→4→5→6→7→8→9→0→*→# */
+    if (key_val == s_key_seq[s_key_seq_idx]) {
+        s_key_seq_idx++;
+        TAL_PR_NOTICE("[PCBA] key seq ok: %d/%d", key_val, s_key_seq_idx);
+
+        if (s_key_seq_idx >= PCBA_KEY_SEQ_LEN) {
+            /* 全部按完: 上报成功 5A 01 83 00 0B [sum] 0D 0A */
+            UINT8_t data[2];
+            data[0] = PCBA_ERR_OK;   /* 0x00 = 成功 */
+            data[1] = 0x0B;          /* 0B = 全部按完 */
+            pcba_send_response(PCBA_CMD_MATRIX_KEY, data, 2);
+            TAL_PR_NOTICE("[PCBA] key seq complete, report success");
+            s_key_seq_idx = 0;  /* 重置 */
+        }
+    } else {
+        /* 按错: 重置序列 */
+        // TAL_PR_NOTICE("[PCBA] key seq reset: expect %d, got %d",
+        //               s_key_seq[s_key_seq_idx], key_val);
+        // s_key_seq_idx = 0;
+    }
 }

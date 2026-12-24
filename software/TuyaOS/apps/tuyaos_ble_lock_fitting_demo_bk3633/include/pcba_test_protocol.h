@@ -16,10 +16,12 @@
 /* 命令码 */
 #define PCBA_CMD_ENTER_TEST    0x01   /* 进入/退出测试模式 */
 #define PCBA_CMD_RFID          0x02   /* 2.2 刷卡测试 */
+#define PCBA_CMD_MATRIX_KEY    0x03   /* 2.3 触摸按键测试 */
 #define PCBA_CMD_SLEEP          0x0C   /* 2.12 休眠指令 */
 
 /* 错误码 */
 #define PCBA_ERR_OK            0x00
+#define PCBA_ERR_FAIL          0x01
 #define PCBA_ERR_WAIT          0x02
 
 /**
@@ -37,6 +39,12 @@ BOOL_T pcba_test_is_active(VOID_T);
  *        主动发送 5A 01 82 00 [sum] 0D 0A
  */
 VOID_T pcba_test_report_rfid(VOID_T);
+
+/**
+ * @brief 触摸按键按下上报(由pwd事件rcv_key_val处调用)
+ *        主动发送 5A 02 83 02 [key_val] [sum] 0D 0A
+ */
+VOID_T pcba_test_report_touch_key(UINT8_T key_val);
 
 /**
  * @brief UART接收数据处理(由fp_uart_irq_rx_cb调用)

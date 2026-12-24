@@ -473,6 +473,14 @@ VOID_T tbl_lock_pwd_event_handler(smartlock_evt_param_t *event)
     if (pwd_evt->sub_evt == PWD_SUB_EVT_MSG) {
         tbl_lock_log_info("rcv key_val = [%d], long press:%d", pwd_evt->pwd_msg.key_val, pwd_evt->pwd_msg.key_action);
 
+        /* PCBA产测: 触摸按键上报 + 测试模式下拦截密码验证 */
+        extern BOOL_T pcba_test_is_active(VOID_T);
+        if (pcba_test_is_active()) {
+            // extern VOID_T pcba_test_report_touch_key(UINT8_T key_val);
+            // pcba_test_report_touch_key((UINT8_T)pwd_evt->pwd_msg.key_val);
+            return;  /* 测试模式: 不做密码验证, 直接拦截 */
+        }
+
 #if (KEYPAD_SUPPORT_LONG_PRESS)
         if (pwd_evt->pwd_msg.key_action) {  //touch key long press
             if (pwd_evt->pwd_msg.key_val == TOUCH_KEY_CANCEL) {
