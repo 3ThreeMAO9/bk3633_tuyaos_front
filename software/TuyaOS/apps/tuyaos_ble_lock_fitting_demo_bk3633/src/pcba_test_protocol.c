@@ -167,7 +167,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
              * 回复等待操作: 5A 01 85 02 (等待按键按下)
              * 按键按下后主动上报: 5A 01 85 02 [pin]
              */
-            if (payload_len >= 4) {
+            if (data_len >= 4) {
                 UINT8_T port = payload[0];
                 UINT8_T pin = payload[1];
                 UINT8_T idle_level = payload[2];
