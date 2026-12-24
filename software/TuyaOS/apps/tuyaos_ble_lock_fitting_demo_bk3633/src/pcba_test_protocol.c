@@ -135,7 +135,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
 
             /* 强制进入深度睡眠 */
             TAL_PR_NOTICE("[PCBA] force enter sleep");
-            dev_lp_mgr_ops.force_enter_sleep();
+            //dev_lp_mgr_ops.force_enter_sleep();
             break;
         }
 

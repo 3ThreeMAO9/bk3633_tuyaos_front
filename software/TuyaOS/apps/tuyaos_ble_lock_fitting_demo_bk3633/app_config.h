@@ -92,7 +92,7 @@
 //
 // lp manage config
 //
-#define ENTER_SLEEP_DEFAULT_PERIOD 10000
+#define ENTER_SLEEP_DEFAULT_PERIOD 5000
 // CONFIG_FEED_WDT_DURING_SLEEP_MODE is not set
 // end of lp manage config
 // end of APP
