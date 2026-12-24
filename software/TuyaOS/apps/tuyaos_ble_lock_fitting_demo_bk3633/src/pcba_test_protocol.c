@@ -12,6 +12,7 @@
 #include "tkl_wakeup.h"
 #include "tdl_lock_port_lpm.h"
 #include "string.h"
+#include "tkl_gpio.h"
 /* 指纹串口引脚定义 (与 tdd_fp_port.h 一致) */
 #define PCBA_UART_CHANNEL    TUYA_UART_NUM_1
 #define PCBA_UART_TX_PIN     TUYA_GPIO_NUM_17
@@ -33,6 +34,17 @@ typedef struct {
     UINT32_T tx;
     UINT32_T rx;
 } TKL_UART_IO_T;
+
+STATIC VOID_T tdd_fp_irq_interrupt_handler(VOID_T *args)
+{
+#if (configSUPORT_SLEEP_MODE)
+        extern OPERATE_RET tuya_sleep_wakeup_handler(VOID_T);
+        tuya_sleep_wakeup_handler();
+#endif
+}
+
+
+
 
 /***********************************************************************
  ********************* uart send **************************************
@@ -131,16 +143,6 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             /* 退出测试模式(否则sleep check会阻止休眠) */
             s_in_test_mode = FALSE;
 
-            /* 配置指纹中断引脚P14为GPIO唤醒源(低电平触发) */
-            TUYA_WAKEUP_SOURCE_BASE_CFG_T wakeup_cfg = {
-                .source = TUYA_WAKEUP_SOURCE_GPIO,
-                .wakeup_para.gpio_param = {
-                    .gpio_num = TUYA_GPIO_NUM_14,
-                    .level = TUYA_GPIO_LEVEL_LOW,
-                }
-            };
-            tkl_wakeup_source_set(&wakeup_cfg);
-            TAL_PR_NOTICE("[PCBA] wakeup source: P14 (low level)");
 
             /* 延时50ms确保串口应答发出 */
             tal_system_delay(50);
@@ -218,6 +220,24 @@ OPERATE_RET pcba_test_init(VOID_T)
     tal_uart_rx_reg_irq_cb(PCBA_UART_CHANNEL, pcba_uart_rx_cb);
 
     TAL_PR_NOTICE("[PCBA] test protocol init, uart1 115200");
+
+    /* 配置指纹中断引脚P14为GPIO唤醒源(低电平触发) */
+    TUYA_GPIO_IRQ_T gpio_irq_cfg = {
+        .mode = TUYA_GPIO_IRQ_RISE_FALL,
+        .cb   = tdd_fp_irq_interrupt_handler,
+        .arg  = NULL,
+    };
+
+    TUYA_GPIO_BASE_CFG_T irq_gpio_cfg = {
+        .mode = TUYA_GPIO_PULLDOWN,//TUYA_GPIO_FLOATING,
+        .direct = TUYA_GPIO_INPUT,
+        .level = TUYA_GPIO_LEVEL_HIGH,
+    };
+
+    tkl_gpio_init(TUYA_GPIO_NUM_14, &irq_gpio_cfg);
+    tkl_gpio_irq_init(TUYA_GPIO_NUM_14, &gpio_irq_cfg);
+    tkl_gpio_irq_enable(TUYA_GPIO_NUM_14);
+
     return OPRT_OK;
 }
 
