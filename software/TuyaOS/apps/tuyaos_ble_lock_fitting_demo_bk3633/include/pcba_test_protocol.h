@@ -18,6 +18,9 @@
 #define PCBA_CMD_RFID          0x02   /* 2.2 刷卡测试 */
 #define PCBA_CMD_MATRIX_KEY    0x03   /* 2.3 触摸按键测试 */
 #define PCBA_CMD_BUTTON        0x05   /* 2.5 按键检测 */
+#define PCBA_CMD_IO_CONFIG     0x06   /* 2.6 IO配置 */
+#define PCBA_CMD_READ_STATUS   0x07   /* 2.7 读取锁板状态 */
+#define PCBA_CMD_VERSION       0x13   /* 2.19 版本号查询 */
 #define PCBA_CMD_SLEEP          0x0C   /* 2.12 休眠指令 */
 
 /* 错误码 */

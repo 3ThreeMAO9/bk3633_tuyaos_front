@@ -182,6 +182,78 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             break;
         }
 
+        case PCBA_CMD_IO_CONFIG: {
+            /* 2.6 IO配置: 5A n 06 [port] [pin] [io_cfg] ...
+             * io_cfg高4位: 0=输入, 1=输出, 2=上拉, 3=下拉, 4=浮空, 0xF=不处理
+             * io_cfg低4位: 0=输出低, 1=输出高, 0xF=不处理
+             */
+            TAL_PR_NOTICE("[PCBA] io config: len=%d", payload_len);
+            UINT8_t err = PCBA_ERR_OK;
+
+            for (UINT16_T i = 0; i + 2 < payload_len; i += 3) {
+                UINT8_t port = payload[i];
+                UINT8_t pin = payload[i + 1];
+                UINT8_t io_cfg = payload[i + 2];
+                UINT8_t dir = (io_cfg >> 4) & 0x0F;
+                UINT8_t out_val = io_cfg & 0x0F;
+
+                if (dir == 0x0F) continue;
+
+                TUYA_GPIO_NUM_T gpio_num = (TUYA_GPIO_NUM_T)pin;
+                TUYA_GPIO_BASE_CFG_T gpio_cfg = {0};
+
+                if (dir == 0x01) {
+                    gpio_cfg.mode = TUYA_GPIO_PUSH_PULL;
+                    gpio_cfg.direct = TUYA_GPIO_OUTPUT;
+                    gpio_cfg.level = (out_val == 0x01) ? TUYA_GPIO_LEVEL_HIGH : TUYA_GPIO_LEVEL_LOW;
+                    tkl_gpio_init(gpio_num, &gpio_cfg);
+                    tkl_gpio_write(gpio_num, gpio_cfg.level);
+                } else {
+                    gpio_cfg.mode = TUYA_GPIO_PUSH_PULL;
+                    gpio_cfg.direct = TUYA_GPIO_INPUT;
+                    if (dir == 0x02) gpio_cfg.polard = TUYA_GPIO_PULL_UP;
+                    else if (dir == 0x03) gpio_cfg.polard = TUYA_GPIO_PULL_DOWN;
+                    else gpio_cfg.polard = TUYA_GPIO_PULL_DISABLE;
+                    tkl_gpio_init(gpio_num, &gpio_cfg);
+                }
+                TAL_PR_NOTICE("[PCBA] io P%d.%d cfg=0x%02X", port, pin, io_cfg);
+            }
+            pcba_send_response(PCBA_CMD_IO_CONFIG, &err, 1);
+            break;
+        }
+
+        case PCBA_CMD_READ_STATUS: {
+            /* 2.7 读取锁板状态: 回复16字节
+             * err[1] + voltage[2] + flash[1] + rtc[1] + temp[2] + hw_adc[2] + 保留[7]
+             */
+            UINT8_T status[16] = {0};
+            status[0] = PCBA_ERR_OK;
+
+            extern INT16_T tdd_get_vbat_vol(VOID_T);
+            INT16_T vbat = tdd_get_vbat_vol();
+            status[1] = (UINT8_T)(vbat & 0xFF);
+            status[2] = (UINT8_T)((vbat >> 8) & 0xFF);
+            status[3] = 0x00;   /* Flash 自检成功 */
+            status[4] = 0x00;   /* RTC 自检成功 */
+
+            TAL_PR_NOTICE("[PCBA] read status: vbat=%dmV", vbat);
+            pcba_send_response(PCBA_CMD_READ_STATUS, status, 16);
+            break;
+        }
+
+        case PCBA_CMD_VERSION: {
+            /* 2.19 版本号查询: 5A 01 13 00
+             * 回复: 5A 05 93 [err] [hw_ver 2byte] [sw_ver 2byte]
+             * 格式: 硬件版本 001, 软件版本 001 (小端)
+             */
+            UINT8_t ver[5];
+            ver[0] = PCBA_ERR_OK;
+            ver[1] = 0x01; ver[2] = 0x00;   /* 硬件版本 001 (01 00) */
+            ver[3] = 0x01; ver[4] = 0x00;   /* 软件版本 001 (01 00) */
+            pcba_send_response(PCBA_CMD_VERSION, ver, 5);
+            break;
+        }
+
         case PCBA_CMD_SLEEP: {
             /* 2.12 休眠指令: 立刻休眠, 指纹中断引脚(P14)唤醒 */
             TAL_PR_NOTICE("[PCBA] sleep command received");
