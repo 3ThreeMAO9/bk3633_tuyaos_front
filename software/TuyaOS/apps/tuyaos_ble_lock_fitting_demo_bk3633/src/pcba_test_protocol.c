@@ -382,6 +382,39 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             break;
         }
 
+        case PCBA_CMD_READ_MAC: {
+            /* 2.11 读取MAC地址: 5A 00 0A
+             * 回复: 5A 07 AA [err] [mac 6byte]
+             * MAC = 6字节大端序 (标准MAC格式)
+             */
+            UINT8_T resp[7];
+            resp[0] = PCBA_ERR_OK;
+
+            extern TY_BLE_CURRENT_PARA_T tuya_ble_current_para;
+            /* mac_string 是12字符hex字符串, 小端序(需要字节交换) */
+            UINT8_T *mac_str = (UINT8_T *)tuya_ble_current_para.auth_settings.mac_string;
+            UINT8_T mac_bytes[6];
+
+            /* 将hex字符串转换为6字节, 并交换字节序(小端→大端) */
+            for (int i = 0; i < 6; i++) {
+                UINT8_t hi = mac_str[11 - i*2 - 1];
+                UINT8_t lo = mac_str[11 - i*2];
+                if (hi >= '0' && hi <= '9') hi -= '0';
+                else if (hi >= 'A' && hi <= 'F') hi -= 'A' - 10;
+                else if (hi >= 'a' && hi <= 'f') hi -= 'a' - 10;
+                if (lo >= '0' && lo <= '9') lo -= '0';
+                else if (lo >= 'A' && lo <= 'F') lo -= 'A' - 10;
+                else if (lo >= 'a' && lo <= 'f') lo -= 'a' - 10;
+                mac_bytes[i] = (hi << 4) | lo;
+            }
+
+            memcpy(&resp[1], mac_bytes, 6);
+            TAL_PR_NOTICE("[PCBA] read mac: %02X:%02X:%02X:%02X:%02X:%02X",
+                          resp[1], resp[2], resp[3], resp[4], resp[5], resp[6]);
+            pcba_send_response(PCBA_CMD_READ_MAC, resp, 7);
+            break;
+        }
+
         case PCBA_CMD_WRITE_SN: {
             /* 2.8 写入SN: 5A n 08 [sn_bytes...]
              * 回复: 5A 01 88 [err]
