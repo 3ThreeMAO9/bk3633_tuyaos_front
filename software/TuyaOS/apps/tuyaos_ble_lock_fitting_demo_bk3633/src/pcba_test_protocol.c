@@ -42,6 +42,12 @@ STATIC UINT8_T s_sn_len = 0;
 /* RTC基准值: 进测试模式时记录, 读状态时判断是否走时 */
 STATIC TIME_T s_rtc_base = 0;
 
+/* 电压缓存: 由后台任务周期更新, 读状态命令直接返回缓存值 */
+STATIC INT16_T s_vbat_mv = 0;
+STATIC BOOL_T  s_vbat_dirty = FALSE;  /* 首次读取标志 */
+
+
+
 /* 2.3 触摸按键序列验证: 1→2→3→4→5→6→7→8→9→0→*→# */
 #define PCBA_KEY_SEQ_LEN  12
 STATIC const UINT8_T s_key_seq[PCBA_KEY_SEQ_LEN] = {
@@ -305,10 +311,9 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             UINT8_T status[16] = {0};
             status[0] = PCBA_ERR_OK;
 
-            extern INT16_T tdd_get_vbat_vol(VOID_T);
-            INT16_T vbat = tdd_get_vbat_vol();
-            status[1] = (UINT8_T)(vbat & 0xFF);
-            status[2] = (UINT8_T)((vbat >> 8) & 0xFF);
+            /* 电压值: 上电时已读取缓存 */
+            status[1] = (UINT8_T)(s_vbat_mv & 0xFF);
+            status[2] = (UINT8_T)((s_vbat_mv >> 8) & 0xFF);
             status[3] = 0x00;   /* Flash 自检成功 */
 
             /* RTC 自检: 进测试模式后RTC是否在走 (>基准值 且 <基准值+120秒) */
@@ -320,7 +325,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                 status[4] = 0x00;   /* RTC 异常 */
             }
 
-            TAL_PR_NOTICE("[PCBA] read status: vbat=%dmV, rtc=%lu", vbat, (unsigned long)rtc_now);
+            TAL_PR_NOTICE("[PCBA] read status: vbat=%dmV, rtc=%lu", s_vbat_mv, (unsigned long)rtc_now);
             pcba_send_response(PCBA_CMD_READ_STATUS, status, 16);
             break;
         }
@@ -472,6 +477,13 @@ OPERATE_RET pcba_test_init(VOID_T)
 
     /* 从Flash加载已烧录的SN(掉电保存) */
     pcba_sn_flash_load();
+
+    /* 上电读一次电压并缓存 (避免在UART中断里读ADC超时) */
+    {
+        extern INT16_T tdd_get_vbat_vol(VOID_T);
+        s_vbat_mv = tdd_get_vbat_vol();
+        TAL_PR_NOTICE("[PCBA] init vbat=%dmV", s_vbat_mv);
+    }
 
     /* 配置指纹中断引脚P14为GPIO唤醒源(低电平触发) */
     TUYA_GPIO_IRQ_T gpio_irq_cfg = {
