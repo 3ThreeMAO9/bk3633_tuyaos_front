@@ -42,6 +42,12 @@ STATIC UINT8_T s_sn_len = 0;
 /* RTC基准值: 进测试模式时记录, 读状态时判断是否走时 */
 STATIC TIME_T s_rtc_base = 0;
 
+/* 背光灯闪烁: 进测试模式后开始闪, 收到其他指令后停止 */
+STATIC TIMER_ID s_backlight_timer = NULL;
+STATIC BOOL_T   s_backlight_on = FALSE;
+extern OPERATE_RET custom_app_lock_backlight_turn_on(VOID_T);
+extern OPERATE_RET custom_app_lock_backlight_turn_off(VOID_T);
+
 /* 电压缓存: 由后台任务周期更新, 读状态命令直接返回缓存值 */
 STATIC INT16_T s_vbat_mv = 0;
 STATIC BOOL_T  s_vbat_dirty = FALSE;  /* 首次读取标志 */
@@ -178,11 +184,33 @@ STATIC OPERATE_RET pcba_sn_flash_load(VOID_T)
 }
 
 /***********************************************************************
+ ********************* 背光灯闪烁 *************************************
+ **********************************************************************/
+
+STATIC VOID_T pcba_backlight_blink_cb(TIMER_ID timer_id, VOID_T *arg)
+{
+    if (s_backlight_on) {
+        custom_app_lock_backlight_turn_off();
+        s_backlight_on = FALSE;
+    } else {
+        custom_app_lock_backlight_turn_on();
+        s_backlight_on = TRUE;
+    }
+}
+
+/***********************************************************************
  ********************* frame parser ***********************************
  **********************************************************************/
 
 STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
 {
+    /* 收到任何指令时停止背光灯闪烁 */
+    if (s_backlight_timer) {
+        tal_sw_timer_stop(s_backlight_timer);
+        custom_app_lock_backlight_turn_off();
+        s_backlight_on = FALSE;
+    }
+
     /* 帧格式: 5A [len] [cmd] [data...] [sum] 0D 0A */
     if (len < 4) return;
 
@@ -213,9 +241,20 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                 /* 退出配网状态: 停止BLE广播 */
                 tal_ble_advertising_stop();
                 TAL_PR_NOTICE("[PCBA] stop ble adv (exit binding)");
+                /* 启动背光灯闪烁 (500ms间隔, 直到收到其他指令) */
+                if (!s_backlight_timer) {
+                    tal_sw_timer_create(pcba_backlight_blink_cb, NULL, &s_backlight_timer);
+                }
+                tal_sw_timer_start(s_backlight_timer, 500, TAL_TIMER_CYCLE);
             } else if (payload[0] == 0x02) {
                 s_in_test_mode = FALSE;
                 TAL_PR_NOTICE("[PCBA] exit test mode");
+                /* 退出测试模式: 停止背光灯闪烁 */
+                if (s_backlight_timer) {
+                    tal_sw_timer_stop(s_backlight_timer);
+                    custom_app_lock_backlight_turn_off();
+                    s_backlight_on = FALSE;
+                }
             }
             UINT8_T err = PCBA_ERR_OK;
             pcba_send_response(PCBA_CMD_ENTER_TEST, &err, 1);
