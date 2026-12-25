@@ -332,6 +332,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
              */
             TAL_PR_NOTICE("[PCBA] write sn: data_len=%d", data_len);
             UINT8_T err = PCBA_ERR_OK;
+            s_in_test_mode = TRUE;
             do {
                 if (data_len == 0 || data_len > PCBA_SN_MAX_LEN) {
                     TAL_PR_WARN("[PCBA] sn len invalid: %d", data_len);
@@ -356,6 +357,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
              */
             UINT8_T resp[PCBA_SN_MAX_LEN + 1];
             UINT16_T resp_len = 0;
+            s_in_test_mode = TRUE;
             resp[resp_len++] = s_sn_len;
             if (s_sn_len > 0) {
                 memcpy(&resp[resp_len], s_sn, s_sn_len);
