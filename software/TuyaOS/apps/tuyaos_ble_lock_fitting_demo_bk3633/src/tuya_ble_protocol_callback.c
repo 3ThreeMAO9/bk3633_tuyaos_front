@@ -67,7 +67,7 @@ STATIC tuya_ble_device_param_t tuya_ble_protocol_param = {
 #else
     .product_id_len      = 0,
 #endif
-    .adv_local_name_len  = 4,
+    .adv_local_name_len  = 9,   /* "OB_BLE000" = 9 chars */
 };
 
 STATIC tuya_ble_timer_t disconnect_timer;

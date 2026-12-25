@@ -25,14 +25,14 @@
 #define ATT_DECL_CHARACTERISTIC_ARRAY   {0x03, 0x28} //!< ATT_DECL_CHARACTERISTIC
 #define ATT_DESC_CLIENT_CHAR_CFG_ARRAY  {0x02, 0x29} //!< ATT_DESC_CLIENT_CHAR_CFG 
 
-const uint8_t TBS_SVC_UUID[] =  {0x50, 0xFD};
-#define TBS_SVC_CHAR1_UUID_128  {0xD0, 0x07, 0x9B, 0x5F, 0x80, 0x00, 0x01, 0x80, 0x01, 0x10, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00}   //00000001-0000-1001-8001-00805F9B07D0
-#define TBS_SVC_CHAR2_UUID_128  {0xD0, 0x07, 0x9B, 0x5F, 0x80, 0x00, 0x01, 0x80, 0x01, 0x10, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00}   //00000002-0000-1001-8001-00805F9B07D0
+const uint8_t TBS_SVC_UUID[] =  {0x54, 0x43};   /* Service = 0x4354 (小端: 低字节在前) */
+#define TBS_SVC_CHAR1_UUID_128  {0x55, 0x43, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}   /* Write char = 0x4355 */
+#define TBS_SVC_CHAR2_UUID_128  {0x56, 0x43, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}   /* Notify char = 0x4356 */
 
 enum {
-    TBS_CHARW_UUID   = ATT_UUID_16(0x0001),
-    TBS_CHARN_UUID   = ATT_UUID_16(0x0002),
-    TBS_CHARR_UUID   = ATT_UUID_16(0x0003),
+    TBS_CHARW_UUID   = ATT_UUID_16(0x4355),
+    TBS_CHARN_UUID   = ATT_UUID_16(0x4356),
+    TBS_CHARR_UUID   = ATT_UUID_16(0x4357),
 };
 
 const struct attm_desc_128 tbs_svc_att_db_128[TUYA_SVC_IDX_NB] =
@@ -40,10 +40,10 @@ const struct attm_desc_128 tbs_svc_att_db_128[TUYA_SVC_IDX_NB] =
     [TBS_IDX_SVC]       = {ATT_DECL_PRIMARY_SERVICE_ARRAY, PERM(RD, ENABLE), 0, 0},
  
     [TBS_IDX_VAL_CHAR1] = {ATT_DECL_CHARACTERISTIC_ARRAY, PERM(RD, ENABLE), 0, 0}, 
-    [TBS_IDX_VAL_VAL1]  = {TBS_SVC_CHAR1_UUID_128, PERM(WRITE_REQ, ENABLE)|PERM(WRITE_COMMAND, ENABLE), PERM(RI, ENABLE)|PERM(UUID_LEN, UUID_128), 247 *sizeof(uint8_t)},
+    [TBS_IDX_VAL_VAL1]  = {TBS_SVC_CHAR1_UUID_128, PERM(WRITE_REQ, ENABLE)|PERM(WRITE_COMMAND, ENABLE), PERM(RI, ENABLE), 247 *sizeof(uint8_t)},
 
     [TBS_IDX_VAL_CHAR2] = {ATT_DECL_CHARACTERISTIC_ARRAY, PERM(RD, ENABLE), 0, 0},
-    [TBS_IDX_VAL_VAL2]  = {TBS_SVC_CHAR2_UUID_128, PERM(NTF, ENABLE), PERM(RI, ENABLE)|PERM(UUID_LEN, UUID_128), 247 * sizeof(uint8_t)},
+    [TBS_IDX_VAL_VAL2]  = {TBS_SVC_CHAR2_UUID_128, PERM(NTF, ENABLE), PERM(RI, ENABLE), 247 * sizeof(uint8_t)},
     [TBS_IDX_VAL_CHAR2_DESCP]  = {ATT_DESC_CLIENT_CHAR_CFG_ARRAY, PERM(RD, ENABLE)|PERM(WRITE_REQ, ENABLE)|PERM(WRITE_COMMAND, ENABLE), 0, 0},
 };/// Macro used to retrieve permission value from access and rights on attribute.
 
@@ -91,6 +91,12 @@ static uint8_t tbs_att_init(struct prf_task_env* env, uint16_t* start_hdl, uint1
         env->env = (prf_env_t*) att_env;
         *start_hdl = shdl;
         att_env->start_hdl = *start_hdl;
+        /* 调试: 打印实际 GATT handle 布局, 确认 Notify(VAL2) 的真实 handle */
+        uart_printf("[TBS] start_hdl=0x%04X VAL1(Write)=0x%04X VAL2(Notify)=0x%04X CCCD=0x%04X\r\n",
+                     att_env->start_hdl,
+                     tbs_prf_get_att_handle(TBS_IDX_VAL_VAL1),
+                     tbs_prf_get_att_handle(TBS_IDX_VAL_VAL2),
+                     tbs_prf_get_att_handle(TBS_IDX_VAL_CHAR2_DESCP));
         att_env->prf_env.app_task = app_task
         | (PERM_GET(sec_lvl, SVC_MI) ? PERM(PRF_MI, ENABLE) : PERM(PRF_MI, DISABLE));
         

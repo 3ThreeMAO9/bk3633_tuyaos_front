@@ -119,6 +119,10 @@ STATIC VOID_T tuya_ble_evt_callback(TAL_BLE_EVT_PARAMS_T *p_event)
 
             tal_app_server_conn_handle = p_event->ble_event.connect.peer.conn_handle;
 
+            /* 蓝牙收发测试(从机): 记录连接句柄 */
+            extern VOID_T ble_test_slave_on_connect(USHORT_T conn_handle);
+            ble_test_slave_on_connect(p_event->ble_event.connect.peer.conn_handle);
+
             tuya_ble_connected_handler();
         } break;
 
@@ -164,6 +168,10 @@ STATIC VOID_T tuya_ble_evt_callback(TAL_BLE_EVT_PARAMS_T *p_event)
 #endif
 
             TAL_PR_INFO("disconnect(as server role): handle=%d, reason=0x%02X", conn_handle, p_event->ble_event.disconnect.reason);
+
+            /* 蓝牙收发测试(从机): 清除连接状态 */
+            extern VOID_T ble_test_slave_on_disconnect(VOID_T);
+            ble_test_slave_on_disconnect();
 
             tuya_ble_disconnected_handler();
 
@@ -256,6 +264,13 @@ STATIC VOID_T tuya_ble_evt_callback(TAL_BLE_EVT_PARAMS_T *p_event)
         } break;
 
         case TAL_BLE_EVT_WRITE_REQ: {
+            /* 蓝牙收发测试(从机): 若处于测试模式且为 0x5A 定长帧, 由测试模块消费并回包 */
+            extern BOOL_T ble_test_slave_on_write_data(UCHAR_T *p_data, USHORT_T len);
+            if (ble_test_slave_on_write_data(p_event->ble_event.data_report.report.p_data,
+                                             p_event->ble_event.data_report.report.len)) {
+                break;
+            }
+
             tuya_ble_gatt_receive_data(p_event->ble_event.data_report.report.p_data, p_event->ble_event.data_report.report.len);
 
 //            TAL_BLE_DATA_T tal_data = {0};

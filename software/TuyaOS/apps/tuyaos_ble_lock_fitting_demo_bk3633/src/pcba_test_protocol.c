@@ -4,6 +4,7 @@
  */
 
 #include "pcba_test_protocol.h"
+#include "ble_test_slave.h"
 #include "tal_uart.h"
 #include "tal_system.h"
 #include "tal_log.h"
@@ -452,6 +453,53 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             TAL_PR_NOTICE("[PCBA] read mac: %02X:%02X:%02X:%02X:%02X:%02X",
                           resp[1], resp[2], resp[3], resp[4], resp[5], resp[6]);
             pcba_send_response(PCBA_CMD_READ_MAC, resp, 7);
+            break;
+        }
+
+        case PCBA_CMD_BLE_TEST: {
+            /* 2.25 蓝牙收发测试(从机): 5A n 21 [包数2byte] [成功率1byte] [蓝牙名称N]
+             * 触发从机进入BLE收发测试模式, 由蓝牙主机连接指定名称进行测试
+             * 回复: 5A 09 A1 [err] [主机发包2] [主机收包2] [从机发包2] [从机收包2]
+             */
+            UINT16_T pkt_total = (data_len >= 3) ? (payload[0] | (payload[1] << 8)) : 0;
+            TAL_PR_NOTICE("[PCBA] ble test start: pkt_total=%d", pkt_total);
+
+            /* 设置蓝牙名称: payload[3..] = 蓝牙名称(ASCII), 最大20字节 */
+            if (data_len > 3) {
+                UINT8_T name_len = data_len - 3;
+                if (name_len > 20) name_len = 20;
+
+                /* 构造 scan_rsp: [AD_len] [AD_type=0x09] [name...] */
+                UINT8_T scan_rsp[31];
+                scan_rsp[0] = name_len + 1;  /* AD length = type + name */
+                scan_rsp[1] = 0x09;         /* AD type = Complete Local Name */
+                memcpy(&scan_rsp[2], &payload[3], name_len);
+
+                TAL_BLE_DATA_T scan_rsp_data = {
+                    .len = name_len + 2,
+                    .p_data = scan_rsp,
+                };
+
+                /* 更新广播扫描响应 */
+                tal_ble_advertising_data_set(NULL, &scan_rsp_data);
+                TAL_PR_NOTICE("[PCBA] ble name set: %.*s", name_len, &payload[3]);
+
+                /* 重启广播使新名称生效 */
+                tal_ble_advertising_stop();
+                tal_ble_advertising_start(NULL);
+            }
+
+            /* 对接 ble_test_slave 模块: 进入测试模式 */
+            ble_test_slave_start();
+
+            /* 回复: 5字节data = err(1)+主机发包(2)+主机收包(2)+从机发包(2)+从机收包(2) = 9字节 */
+            UINT8_T resp[9];
+            memset(resp, 0, sizeof(resp));
+            resp[0] = PCBA_ERR_OK;
+            resp[1] = payload[0];  /* 主机发包数 = 请求包数(低字节) */
+            resp[2] = payload[1];  /* 主机发包数(高字节) */
+            /* resp[3..8] = 主机收包数/从机发包数/从机收包数, 测试完成后由ble_test_slave填充 */
+            pcba_send_response(PCBA_CMD_BLE_TEST, resp, 9);
             break;
         }
 

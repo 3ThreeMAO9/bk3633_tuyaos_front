@@ -22,7 +22,7 @@ extern "C" {
  **********************************************************************/
 //PID - product id, DID - device id
 //FIR - firmware, FVER - firmware version, HVER - hardware version
-#define TY_DEVICE_NAME        "LF_KEYPAD"
+#define TY_DEVICE_NAME        "OB_BLE000"   // 蓝牙测试协议: 从机名 = "OB_BLE" + 工装编号
 #define TY_DEVICE_PID         "hm5n22nf" //oem no use
 #define TY_DEVICE_MAC         "DC23540CBB3C"
 #define TY_DEVICE_DID         "uuidb00da301b3a5" //16Bytes
