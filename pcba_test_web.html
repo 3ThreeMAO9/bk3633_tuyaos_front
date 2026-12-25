@@ -109,26 +109,13 @@ label { font-size: 12px; color: #aaa; min-width: 70px; }
   </div>
 
   <div class="panel">
-    <div class="panel-title">6. IO 配置</div>
+    <div class="panel-title">6. IO 配置 (指纹模块电源)</div>
     <div class="row">
-      <label>PORT</label><input type="number" id="ioPort" value="0" min="0" max="3" style="width:50px">
-      <label>PIN</label><input type="number" id="ioPin" value="0" min="0" max="31" style="width:50px">
-      <label>方向</label>
-      <select id="ioDir" style="width:80px">
-        <option value="0">输入</option>
-        <option value="1" selected>输出</option>
-        <option value="2">上拉</option>
-        <option value="3">下拉</option>
-        <option value="4">浮空</option>
-      </select>
-      <label>输出值</label>
-      <select id="ioVal" style="width:60px">
-        <option value="0" selected>低</option>
-        <option value="1">高</option>
-      </select>
-      <button onclick="ioConfig()">配置IO</button>
+      <button class="ok" onclick="ioConfig(0x01)">fp_pwr=高, fp_irq=低 (上电)</button>
+      <button class="danger" onclick="ioConfig(0x02)">fp_pwr=低, fp_irq=高 (下电)</button>
       <span id="r6" class="result"></span>
     </div>
+    <div class="row" style="font-size:11px;color:#888;">fp_pwr=P35, fp_irq=P14</div>
   </div>
 
   <div class="panel">
@@ -154,6 +141,14 @@ label { font-size: 12px; color: #aaa; min-width: 70px; }
     <div class="row">
       <button class="danger" onclick="sleepTest()">进入休眠(保留指纹唤醒)</button>
       <span id="r12" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">2.11. 读取MAC地址</div>
+    <div class="row">
+      <button onclick="readMAC()">读取MAC</button>
+      <span id="r11" class="result"></span>
     </div>
   </div>
 
@@ -276,6 +271,12 @@ function handleResponse(cmd, data) {
       break;
     }
     case 0x8C: log('2.12 休眠: ' + errStr, err === 0 ? 'rx' : 'err'); document.getElementById('r12').textContent = errStr; break;
+    case 0xAA: {
+      const mac = Array.from(data.slice(1)).map(b => b.toString(16).padStart(2,'0').toUpperCase()).join(':');
+      log('2.11 MAC: ' + errStr + ' ' + mac, 'rx');
+      document.getElementById('r11').textContent = mac;
+      break;
+    }
     case 0x93: {
       const ver = Array.from(data.slice(1)).map(b => b.toString(16).padStart(2,'0')).join(' ');
       log('2.19 版本号: ' + errStr + ' VER=' + ver, 'rx');
@@ -365,15 +366,10 @@ function buttonTest() {
   const idle = parseInt(document.getElementById('btnIdle').value);
   sendFrame(0x05, [port_v, pin, idle, 0xFF]); // 0xFF=不播报语音
 }
-function ioConfig() {
-  const port_v = parseInt(document.getElementById('ioPort').value);
-  const pin = parseInt(document.getElementById('ioPin').value);
-  const dir = parseInt(document.getElementById('ioDir').value);
-  const val = parseInt(document.getElementById('ioVal').value);
-  // 高4位方向, 低4位输出值
-  const ioCfg = (dir << 4) | (dir === 1 ? val : 0xF);
-  sendFrame(0x06, [port_v, pin, ioCfg]);
+function ioConfig(subCmd) {
+  sendFrame(0x06, [subCmd]);
 }
+function readMAC() { sendFrame(0x0A, [0x00]); }
 function readStatus() { sendFrame(0x07, [0x00]); }
 function writeSN() {
   const snHex = document.getElementById('snInput').value.trim();
