@@ -154,10 +154,14 @@ VOID_T tbl_lock_nfc_event_handler(VOID_T *event)
 
             //if (tysl_app_mgt_data.lock_stu.bits1.lock_factory_stu) {
                 /* PCBA产测: 刷卡授权成功上报(触发开锁声光) */
-                extern VOID_T pcba_test_report_rfid(VOID_T);
-                pcba_test_report_rfid();
-                tbl_lock_factory_stu_auth_unlock_handler();
-                return;
+                extern BOOL_T pcba_test_is_active(VOID_T);
+                if (pcba_test_is_active()) {
+                    /* 测试模式: 只有刷卡测试项激活才上报并开锁, 否则拦截 */
+                    extern VOID_T pcba_test_report_rfid(VOID_T);
+                    pcba_test_report_rfid();
+                    tbl_lock_factory_stu_auth_unlock_handler();
+                    return;
+                }
             //}
 
             /* doorlock wakup. low power reminder interactive */

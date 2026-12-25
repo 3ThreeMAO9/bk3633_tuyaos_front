@@ -33,6 +33,9 @@ STATIC UINT8_T  s_rx_buf[PCBA_RX_BUF_SIZE];
 STATIC UINT16_T s_rx_len = 0;
 
 STATIC BOOL_T s_in_test_mode = FALSE;
+STATIC BOOL_T s_rfid_test_active = FALSE;    /* 刷卡测试项激活 */
+STATIC BOOL_T s_key_test_active = FALSE;     /* 触摸按键测试项激活 */
+STATIC BOOL_T s_button_test_active = FALSE; /* 按键测试项激活 */
 
 /* SN存储(掉电保存) */
 #define PCBA_SN_FLASH_ADDR    0x75000
@@ -236,6 +239,9 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             if (payload[0] == 0x01) {
                 s_in_test_mode = TRUE;
                 s_key_seq_idx = 0;   /* 重置触摸按键序列 */
+                s_rfid_test_active = FALSE;   /* 所有测试项默认关闭 */
+                s_key_test_active = FALSE;
+                s_button_test_active = FALSE;
                 tal_rtc_time_get(&s_rtc_base);  /* 记录RTC基准值 */
                 TAL_PR_NOTICE("[PCBA] enter test mode, rtc_base=%lu", (unsigned long)s_rtc_base);
                 /* 退出配网状态: 停止BLE广播 */
@@ -248,6 +254,9 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                 tal_sw_timer_start(s_backlight_timer, 500, TAL_TIMER_CYCLE);
             } else if (payload[0] == 0x02) {
                 s_in_test_mode = FALSE;
+                s_rfid_test_active = FALSE;
+                s_key_test_active = FALSE;
+                s_button_test_active = FALSE;
                 TAL_PR_NOTICE("[PCBA] exit test mode");
                 /* 退出测试模式: 停止背光灯闪烁 */
                 if (s_backlight_timer) {
@@ -267,6 +276,15 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
              * 刷卡成功后主动上报: 5A 01 82 00
              */
             TAL_PR_NOTICE("[PCBA] rfid test start");
+            s_rfid_test_active = TRUE;
+            s_key_test_active = FALSE;    /* 其他测试项禁止 */
+            s_button_test_active = FALSE;
+            /* 停止背光灯闪烁 */
+            if (s_backlight_timer) {
+                tal_sw_timer_stop(s_backlight_timer);
+                interactive_backlight_turn_off();
+                s_backlight_on = FALSE;
+            }
             UINT8_T err = PCBA_ERR_WAIT;  /* 0x02 = 等待操作 */
             pcba_send_response(PCBA_CMD_RFID, &err, 1);
             break;
@@ -278,6 +296,16 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
              * 按键按下后主动上报: 5A 02 83 02 [key_val]
              */
             TAL_PR_NOTICE("[PCBA] matrix key test start");
+            s_key_test_active = TRUE;
+            s_key_seq_idx = 0;
+            s_rfid_test_active = FALSE;   /* 其他测试项禁止 */
+            s_button_test_active = FALSE;
+            /* 停止背光灯闪烁 */
+            if (s_backlight_timer) {
+                tal_sw_timer_stop(s_backlight_timer);
+                interactive_backlight_turn_off();
+                s_backlight_on = FALSE;
+            }
             UINT8_T err = PCBA_ERR_WAIT;  /* 0x02 = 等待操作 */
             pcba_send_response(PCBA_CMD_MATRIX_KEY, &err, 1);
             break;
@@ -293,6 +321,15 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                 UINT8_T pin = payload[1];
                 UINT8_T idle_level = payload[2];
                 TAL_PR_NOTICE("[PCBA] button test: port=%d pin=%d idle=%d", port, pin, idle_level);
+                s_button_test_active = TRUE;
+                s_rfid_test_active = FALSE;   /* 其他测试项禁止 */
+                s_key_test_active = FALSE;
+                /* 停止背光灯闪烁 */
+                if (s_backlight_timer) {
+                    tal_sw_timer_stop(s_backlight_timer);
+                    interactive_backlight_turn_off();
+                    s_backlight_on = FALSE;
+                }
 
                 /* 回复等待操作 */
                 UINT8_T err = PCBA_ERR_WAIT;
@@ -605,19 +642,30 @@ BOOL_T pcba_test_is_active(VOID_T)
     return s_in_test_mode;
 }
 
+BOOL_T pcba_test_button_test_active(VOID_T)
+{
+    return s_button_test_active;
+}
+
+VOID_T pcba_test_button_report_done(VOID_T)
+{
+    s_button_test_active = FALSE;
+}
+
 VOID_T pcba_test_report_rfid(VOID_T)
 {
-    if (!s_in_test_mode) return;
+    if (!s_in_test_mode || !s_rfid_test_active) return;
 
     /* 刷卡成功: 5A 01 82 00 [sum] 0D 0A */
     UINT8_T err = PCBA_ERR_OK;
     pcba_send_response(PCBA_CMD_RFID, &err, 1);
     TAL_PR_NOTICE("[PCBA] rfid card detected, report success");
+    s_rfid_test_active = FALSE;  /* 上报完成, 恢复禁止 */
 }
 
 BOOL_T pcba_test_touch_key_match(UINT8_T key_val)
 {
-    if (!s_in_test_mode) return FALSE;
+    if (!s_in_test_mode || !s_key_test_active) return FALSE;
 
     /* 2.3 序列验证: 1→2→3→4→5→6→7→8→9→0→*→# */
     if (key_val == s_key_seq[s_key_seq_idx]) {
@@ -648,6 +696,7 @@ BOOL_T pcba_test_touch_key_match(UINT8_T key_val)
             pcba_send_response(PCBA_CMD_MATRIX_KEY, data, 2);
             TAL_PR_NOTICE("[PCBA] key seq complete, report success");
             s_key_seq_idx = 0;  /* 重置 */
+            s_key_test_active = FALSE;  /* 上报完成, 恢复禁止 */
         }
         return TRUE;   /* 按对: 上层亮灯发声 */
     } else {
