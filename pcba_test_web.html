@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蓝牙锁PCBA产测工装</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #1a1a2e; color: #e0e0e0; padding: 20px; }
+h1 { text-align: center; color: #00d4ff; margin-bottom: 20px; font-size: 22px; }
+.panel { background: #16213e; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.panel-title { color: #00d4ff; font-size: 14px; margin-bottom: 12px; border-bottom: 1px solid #0f3460; padding-bottom: 6px; }
+.row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
+button { background: #0f3460; color: #e0e0e0; border: 1px solid #00d4ff; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+button:hover { background: #00d4ff; color: #1a1a2e; }
+button:active { transform: scale(0.95); }
+button.danger { border-color: #ff4757; }
+button.danger:hover { background: #ff4757; color: #fff; }
+button.ok { border-color: #2ed573; }
+button.ok:hover { background: #2ed573; color: #1a1a2e; }
+input, select { background: #0f3460; color: #e0e0e0; border: 1px solid #0f3460; padding: 6px 10px; border-radius: 4px; font-size: 13px; }
+input:focus { border-color: #00d4ff; outline: none; }
+label { font-size: 12px; color: #aaa; min-width: 70px; }
+#log { background: #0d1117; border-radius: 8px; padding: 12px; height: 300px; overflow-y: auto; font-family: 'Consolas', monospace; font-size: 12px; line-height: 1.6; }
+#log .tx { color: #ff6b81; }
+#log .rx { color: #2ed573; }
+#log .info { color: #70a1ff; }
+#log .err { color: #ff4757; }
+.status { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.status.connected { background: #2ed573; }
+.status.disconnected { background: #ff4757; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+.result { font-size: 12px; color: #ffa502; margin-left: 8px; }
+</style>
+</head>
+<body>
+
+<h1>蓝牙锁 PCBA 产测工装 (0x5A协议 / 115200)</h1>
+
+<div class="panel">
+  <div class="panel-title">串口连接</div>
+  <div class="row">
+    <button id="btnConnect">连接串口</button>
+    <button id="btnDisconnect" class="danger">断开</button>
+    <span id="connStatus" class="status disconnected"></span>
+    <span id="connText" style="font-size:13px;color:#aaa;">未连接</span>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <div class="panel-title">1. 测试模式</div>
+    <div class="row">
+      <label>工位号</label>
+      <input type="number" id="stationId" value="1" min="1" max="254" style="width:60px">
+      <button onclick="enterTest()">进入测试模式</button>
+      <button class="danger" onclick="exitTest()">退出</button>
+      <span id="r1" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">2. 刷卡测试</div>
+    <div class="row">
+      <button onclick="rfidTest()">发送刷卡测试命令</button>
+      <span style="font-size:11px;color:#888;">等刷卡后自动上报</span>
+      <span id="r2" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">3. 触摸按键 (matrix_key)</div>
+    <div class="row">
+      <label>上报配置</label>
+      <select id="keyReport" style="width:70px">
+        <option value="0">不上报</option>
+        <option value="1" selected>上报</option>
+      </select>
+      <button onclick="matrixKey()">发送按键顺序</button>
+      <span id="r3" class="result"></span>
+    </div>
+    <div class="row" style="font-size:11px;color:#888;">默认顺序: 1-9,*,0,#,开锁,关锁,门铃</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">4. 语音测试 (滴滴滴)</div>
+    <div class="row">
+      <button onclick="voiceTest()">启动语音循环</button>
+      <button class="danger" onclick="stopVoice()">停止</button>
+      <span style="font-size:11px;color:#888;">其他命令自动打断</span>
+      <span id="r4" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">5. 按键检测</div>
+    <div class="row">
+      <label>PORT</label><input type="number" id="btnPort" value="0" min="0" max="3" style="width:50px">
+      <label>PIN</label><input type="number" id="btnPin" value="0" min="0" max="31" style="width:50px">
+      <label>空闲电平</label>
+      <select id="btnIdle" style="width:70px">
+        <option value="0">低</option>
+        <option value="1" selected>高</option>
+      </select>
+      <button onclick="buttonTest()">配置按键</button>
+      <span id="r5" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">6. IO 配置</div>
+    <div class="row">
+      <label>PORT</label><input type="number" id="ioPort" value="0" min="0" max="3" style="width:50px">
+      <label>PIN</label><input type="number" id="ioPin" value="0" min="0" max="31" style="width:50px">
+      <label>方向</label>
+      <select id="ioDir" style="width:80px">
+        <option value="0">输入</option>
+        <option value="1" selected>输出</option>
+        <option value="2">上拉</option>
+        <option value="3">下拉</option>
+        <option value="4">浮空</option>
+      </select>
+      <label>输出值</label>
+      <select id="ioVal" style="width:60px">
+        <option value="0" selected>低</option>
+        <option value="1">高</option>
+      </select>
+      <button onclick="ioConfig()">配置IO</button>
+      <span id="r6" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">7. 读取锁板状态</div>
+    <div class="row">
+      <button onclick="readStatus()" class="ok">读取电压/Flash/RTC/温度</button>
+      <span id="r7" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">8/9. SN码</div>
+    <div class="row">
+      <input type="text" id="snInput" value="1122334455667788" style="width:200px" placeholder="HEX格式,如11223344">
+      <button onclick="writeSN()">写入SN</button>
+      <button onclick="readSN()">读取SN</button>
+      <span id="r8" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">2.12. 休眠测试</div>
+    <div class="row">
+      <button class="danger" onclick="sleepTest()">进入休眠(保留指纹唤醒)</button>
+      <span id="r12" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">2.19. 版本号</div>
+    <div class="row">
+      <button onclick="versionQuery()">查询版本号</button>
+      <span id="r19" class="result"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">2.25. 蓝牙收发测试</div>
+    <div class="row">
+      <label>包数</label><input type="number" id="blePkt" value="5" min="1" max="100" style="width:50px">
+      <label>蓝牙名</label><input type="text" id="bleName" value="OB_BLE000" style="width:100px">
+      <button onclick="bleTest()">启动BLE收发测试</button>
+      <span id="r25" class="result"></span>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">收发日志</div>
+  <div id="log"></div>
+</div>
+
+<script>
+let port = null;
+let reader = null;
+let rxBuffer = new Uint8Array(64);
+let rxLen = 0;
+
+const logEl = document.getElementById('log');
+
+function log(msg, cls) {
+  const d = document.createElement('div');
+  d.className = cls || 'info';
+  d.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function hex(arr) {
+  return Array.from(arr).map(b => b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+}
+
+function checksum(arr) {
+  let s = 0;
+  for (let b of arr) s += b;
+  return s & 0xFF;
+}
+
+function buildFrame(cmd, data) {
+  // 5A [len] [cmd] [data...] [sum] 0D 0A
+  // len = 纯data长度(不含cmd)
+  const len = data ? data.length : 0;
+  const frame = new Uint8Array(3 + len + 1 + 2);
+  let idx = 0;
+  frame[idx++] = 0x5A;
+  frame[idx++] = len;
+  frame[idx++] = cmd;
+  if (data) { frame.set(data, idx); idx += data.length; }
+  frame[idx] = checksum(frame.slice(0, idx));
+  idx++;
+  frame[idx++] = 0x0D;
+  frame[idx++] = 0x0A;
+  return frame;
+}
+
+async function sendFrame(cmd, data) {
+  if (!port) { log('未连接串口', 'err'); return; }
+  const frame = buildFrame(cmd, data);
+  log('TX: ' + hex(frame), 'tx');
+  const writer = port.writable.getWriter();
+  await writer.write(frame);
+  writer.releaseLock();
+}
+
+function parseFrame(frame) {
+  // 5A [len] [cmd|0x80] [data...] [sum] 0D 0A
+  // len = 纯data长度(不含cmd)
+  if (frame.length < 5) return null;
+  const dataLen = frame[1];
+  const cmd = frame[2];
+  const sum = frame[3 + dataLen];
+  const calcSum = checksum(frame.slice(0, 3 + dataLen));
+  if (sum !== calcSum) { log('校验失败: calc=' + calcSum.toString(16) + ' recv=' + sum.toString(16), 'err'); return null; }
+  const data = frame.slice(3, 3 + dataLen);
+  return { cmd: cmd, data: data };
+}
+
+function handleResponse(cmd, data) {
+  const err = data[0];
+  const errStr = err === 0 ? '成功' : err === 1 ? '失败' : err === 2 ? '等待操作' : '未知(' + err + ')';
+
+  switch (cmd) {
+    case 0x81: log('2.1 进入测试模式: ' + errStr, err === 0 ? 'rx' : 'err'); document.getElementById('r1').textContent = errStr; break;
+    case 0x82: log('2.2 刷卡测试应答: ' + errStr, err === 0 ? 'rx' : 'err'); document.getElementById('r2').textContent = errStr; break;
+    case 0x83: log('2.3 触摸按键: ' + errStr + ' key=' + (data[1] !== undefined ? data[1].toString(16) : '-'), 'rx'); document.getElementById('r3').textContent = errStr; break;
+    case 0x84: log('2.4 语音测试: ' + errStr, err === 0 ? 'rx' : 'err'); document.getElementById('r4').textContent = errStr; break;
+    case 0x85: log('2.5 按键检测: ' + errStr, err === 0 ? 'rx' : 'err'); document.getElementById('r5').textContent = errStr; break;
+    case 0x86: log('2.6 IO配置: ' + errStr, err === 0 ? 'rx' : 'err'); document.getElementById('r6').textContent = errStr; break;
+    case 0x87: {
+      // 16字节状态
+      const vol = data[1] | (data[2] << 8);
+      const flash = data[3];
+      const rtc = data[4];
+      const temp = (data[5] | (data[6] << 8));
+      const hwId = (data[7] | (data[8] << 8));
+      log('2.7 状态: 电压=' + vol + 'mV Flash=' + flash + ' RTC=' + rtc + ' 温度=' + temp + ' HW_ID=' + hwId, 'rx');
+      document.getElementById('r7').textContent = vol + 'mV';
+      break;
+    }
+    case 0x88: log('2.8 写SN: ' + errStr, err === 0 ? 'rx' : 'err'); document.getElementById('r8').textContent = errStr; break;
+    case 0x89: {
+      const sn = Array.from(data.slice(1)).map(b => b.toString(16).padStart(2,'0')).join(' ');
+      log('2.9 读SN: ' + errStr + ' SN=' + sn, 'rx');
+      document.getElementById('r8').textContent = sn;
+      break;
+    }
+    case 0x8C: log('2.12 休眠: ' + errStr, err === 0 ? 'rx' : 'err'); document.getElementById('r12').textContent = errStr; break;
+    case 0x93: {
+      const ver = Array.from(data.slice(1)).map(b => b.toString(16).padStart(2,'0')).join(' ');
+      log('2.19 版本号: ' + errStr + ' VER=' + ver, 'rx');
+      document.getElementById('r19').textContent = ver;
+      break;
+    }
+    case 0xA1: {
+      const hostTx = data[1] | (data[2] << 8);
+      const hostRx = data[3] | (data[4] << 8);
+      const slaveTx = data[5] | (data[6] << 8);
+      const slaveRx = data[7] | (data[8] << 8);
+      log('2.25 BLE测试: ' + errStr + ' 主机发=' + hostTx + ' 主机收=' + hostRx + ' 从机发=' + slaveTx + ' 从机收=' + slaveRx, 'rx');
+      document.getElementById('r25').textContent = slaveRx + '/' + hostTx;
+      break;
+    }
+    default: log('未知应答 cmd=0x' + cmd.toString(16) + ' data=' + hex(data), 'info');
+  }
+}
+
+async function readLoop() {
+  while (port && port.readable) {
+    reader = port.readable.getReader();
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value) {
+          for (let b of value) {
+            if (rxLen === 0) {
+              if (b === 0x5A) rxBuffer[rxLen++] = b;
+            } else {
+              rxBuffer[rxLen++] = b;
+              if (rxLen >= 2 && rxBuffer[rxLen-2] === 0x0D && rxBuffer[rxLen-1] === 0x0A) {
+                const frame = rxBuffer.slice(0, rxLen);
+                log('RX: ' + hex(frame), 'rx');
+                const parsed = parseFrame(frame);
+                if (parsed) handleResponse(parsed.cmd, parsed.data);
+                rxLen = 0;
+              }
+              if (rxLen >= 64) rxLen = 0;
+            }
+          }
+        }
+      }
+    } catch (e) { log('读取错误: ' + e.message, 'err'); }
+    finally { reader.releaseLock(); }
+  }
+}
+
+document.getElementById('btnConnect').onclick = async () => {
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    document.getElementById('connStatus').className = 'status connected';
+    document.getElementById('connText').textContent = '已连接 (115200)';
+    log('串口已连接', 'info');
+    readLoop();
+  } catch (e) { log('连接失败: ' + e.message, 'err'); }
+};
+
+document.getElementById('btnDisconnect').onclick = async () => {
+  if (reader) { await reader.cancel(); }
+  if (port) { await port.close(); port = null; }
+  document.getElementById('connStatus').className = 'status disconnected';
+  document.getElementById('connText').textContent = '未连接';
+  log('串口已断开', 'info');
+};
+
+// 命令按钮
+function enterTest() {
+  const sid = parseInt(document.getElementById('stationId').value);
+  sendFrame(0x01, [sid]);
+}
+function exitTest() { sendFrame(0x01, [0xFF]); }
+function rfidTest() { sendFrame(0x02, [0x00]); }
+function matrixKey() {
+  const report = parseInt(document.getElementById('keyReport').value);
+  // 按键顺序: 1,2,3,4,5,6,7,8,9,*,0,#,开锁,关锁,门铃
+  const order = [0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0A,0x00,0x0B,0x0C,0x0D,0x0E];
+  sendFrame(0x03, [report, ...order]);
+}
+function voiceTest() { sendFrame(0x04, [0x00]); }
+function stopVoice() { sendFrame(0x04, [0x01]); }
+function buttonTest() {
+  const port_v = parseInt(document.getElementById('btnPort').value);
+  const pin = parseInt(document.getElementById('btnPin').value);
+  const idle = parseInt(document.getElementById('btnIdle').value);
+  sendFrame(0x05, [port_v, pin, idle, 0xFF]); // 0xFF=不播报语音
+}
+function ioConfig() {
+  const port_v = parseInt(document.getElementById('ioPort').value);
+  const pin = parseInt(document.getElementById('ioPin').value);
+  const dir = parseInt(document.getElementById('ioDir').value);
+  const val = parseInt(document.getElementById('ioVal').value);
+  // 高4位方向, 低4位输出值
+  const ioCfg = (dir << 4) | (dir === 1 ? val : 0xF);
+  sendFrame(0x06, [port_v, pin, ioCfg]);
+}
+function readStatus() { sendFrame(0x07, [0x00]); }
+function writeSN() {
+  const snHex = document.getElementById('snInput').value.trim();
+  const snBytes = [];
+  for (let i = 0; i < snHex.length; i += 2) {
+    snBytes.push(parseInt(snHex.substr(i, 2), 16));
+  }
+  sendFrame(0x08, [0x00, ...snBytes]); // 编号=0(SN0)
+}
+function readSN() { sendFrame(0x09, [0x00, 0x00]); }
+function sleepTest() { sendFrame(0x0C, [0x00]); }
+function versionQuery() { sendFrame(0x13, [0x00]); }
+function bleTest() {
+  const pkt = parseInt(document.getElementById('blePkt').value);
+  const name = document.getElementById('bleName').value;
+  // 包数(2byte小端) + 成功率(1byte) + 蓝牙名称(ASCII)
+  const data = [pkt & 0xFF, (pkt >> 8) & 0xFF, 0x50]; // 80%
+  for (let c of name) data.push(c.charCodeAt(0));
+  sendFrame(0x21, data);
+}
+</script>
+</body>
+</html>

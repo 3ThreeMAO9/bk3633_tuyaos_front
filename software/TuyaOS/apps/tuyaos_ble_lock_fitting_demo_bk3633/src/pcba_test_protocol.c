@@ -304,42 +304,46 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
         }
 
         case PCBA_CMD_IO_CONFIG: {
-            /* 2.6 IO配置: 5A n 06 [port] [pin] [io_cfg] ...
-             * io_cfg高4位: 0=输入, 1=输出, 2=上拉, 3=下拉, 4=浮空, 0xF=不处理
-             * io_cfg低4位: 0=输出低, 1=输出高, 0xF=不处理
+            /* 2.6 IO配置 (指纹模块电源控制):
+             * 5A 01 06 01 → fp_pwr输出高, fp_irq输出低
+             * 5A 01 06 02 → fp_pwr输出低, fp_irq输出高
+             * 回复: 5A 01 86 [err]
              */
-            // TAL_PR_NOTICE("[PCBA] io config: len=%d", payload_len);
-            // UINT8_t err = PCBA_ERR_OK;
+            UINT8_T err = PCBA_ERR_OK;
+            TUYA_GPIO_BASE_CFG_T gpio_out;
 
-            // for (UINT16_T i = 0; i + 2 < payload_len; i += 3) {
-            //     UINT8_t port = payload[i];
-            //     UINT8_t pin = payload[i + 1];
-            //     UINT8_t io_cfg = payload[i + 2];
-            //     UINT8_t dir = (io_cfg >> 4) & 0x0F;
-            //     UINT8_t out_val = io_cfg & 0x0F;
+            if (data_len < 1) {
+                err = PCBA_ERR_FAIL;
+                break;
+            }
 
-            //     if (dir == 0x0F) continue;
+            UINT8_T sub_cmd = payload[0];
+            TAL_PR_NOTICE("[PCBA] io config: sub=0x%02X", sub_cmd);
 
-            //     TUYA_GPIO_NUM_T gpio_num = (TUYA_GPIO_NUM_T)pin;
-            //     TUYA_GPIO_BASE_CFG_T gpio_cfg = {0};
+            /* fp_pwr = P35, fp_irq = P14 */
+            if (sub_cmd == 0x01) {
+                /* fp_pwr=高, fp_irq=低 */
+                gpio_out.mode = TUYA_GPIO_PUSH_PULL;
+                gpio_out.direct = TUYA_GPIO_OUTPUT;
+                gpio_out.level = TUYA_GPIO_LEVEL_HIGH;
+                tkl_gpio_init(TUYA_GPIO_NUM_35, &gpio_out);
 
-            //     if (dir == 0x01) {
-            //         gpio_cfg.mode = TUYA_GPIO_PUSH_PULL;
-            //         gpio_cfg.direct = TUYA_GPIO_OUTPUT;
-            //         gpio_cfg.level = (out_val == 0x01) ? TUYA_GPIO_LEVEL_HIGH : TUYA_GPIO_LEVEL_LOW;
-            //         tkl_gpio_init(gpio_num, &gpio_cfg);
-            //         tkl_gpio_write(gpio_num, gpio_cfg.level);
-            //     } else {
-            //         gpio_cfg.mode = TUYA_GPIO_PUSH_PULL;
-            //         gpio_cfg.direct = TUYA_GPIO_INPUT;
-            //         if (dir == 0x02) gpio_cfg.polard = TUYA_GPIO_PULL_UP;
-            //         else if (dir == 0x03) gpio_cfg.polard = TUYA_GPIO_PULL_DOWN;
-            //         else gpio_cfg.polard = TUYA_GPIO_PULL_DISABLE;
-            //         tkl_gpio_init(gpio_num, &gpio_cfg);
-            //     }
-            //     TAL_PR_NOTICE("[PCBA] io P%d.%d cfg=0x%02X", port, pin, io_cfg);
-            // }
-            // pcba_send_response(PCBA_CMD_IO_CONFIG, &err, 1);
+                gpio_out.level = TUYA_GPIO_LEVEL_LOW;
+                tkl_gpio_init(TUYA_GPIO_NUM_14, &gpio_out);
+            } else if (sub_cmd == 0x02) {
+                /* fp_pwr=低, fp_irq=高 */
+                gpio_out.mode = TUYA_GPIO_PUSH_PULL;
+                gpio_out.direct = TUYA_GPIO_OUTPUT;
+                gpio_out.level = TUYA_GPIO_LEVEL_LOW;
+                tkl_gpio_init(TUYA_GPIO_NUM_35, &gpio_out);
+
+                gpio_out.level = TUYA_GPIO_LEVEL_HIGH;
+                tkl_gpio_init(TUYA_GPIO_NUM_14, &gpio_out);
+            } else {
+                err = PCBA_ERR_FAIL;
+            }
+
+            pcba_send_response(PCBA_CMD_IO_CONFIG, &err, 1);
             break;
         }
 
@@ -469,6 +473,25 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             /* 退出测试模式(否则sleep check会阻止休眠) */
             s_in_test_mode = FALSE;
 
+            /* 休眠前恢复 fp_irq(P14) 为中断输入模式, 用于唤醒 */
+            {
+                TUYA_GPIO_IRQ_T gpio_irq_cfg = {
+                    .mode = TUYA_GPIO_IRQ_RISE_FALL,
+                    .cb   = tdd_fp_irq_interrupt_handler,
+                    .arg  = NULL,
+                };
+
+                TUYA_GPIO_BASE_CFG_T irq_gpio_cfg = {
+                    .mode = TUYA_GPIO_PULLDOWN,
+                    .direct = TUYA_GPIO_INPUT,
+                    .level = TUYA_GPIO_LEVEL_HIGH,
+                };
+
+                tkl_gpio_init(TUYA_GPIO_NUM_14, &irq_gpio_cfg);
+                tkl_gpio_irq_init(TUYA_GPIO_NUM_14, &gpio_irq_cfg);
+                tkl_gpio_irq_enable(TUYA_GPIO_NUM_14);
+                TAL_PR_NOTICE("[PCBA] fp_irq(P14) restored to IRQ mode for wakeup");
+            }
 
             /* 延时50ms确保串口应答发出 */
             tal_system_delay(50);
