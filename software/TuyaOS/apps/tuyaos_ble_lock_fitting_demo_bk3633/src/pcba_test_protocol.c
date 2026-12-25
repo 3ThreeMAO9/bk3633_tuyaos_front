@@ -401,8 +401,8 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
 
             /* 将hex字符串转换为6字节, 并交换字节序(小端→大端) */
             for (int i = 0; i < 6; i++) {
-                UINT8_t hi = mac_str[11 - i*2 - 1];
-                UINT8_t lo = mac_str[11 - i*2];
+                UINT8_T hi = mac_str[11 - i*2 - 1];
+                UINT8_T lo = mac_str[11 - i*2];
                 if (hi >= '0' && hi <= '9') hi -= '0';
                 else if (hi >= 'A' && hi <= 'F') hi -= 'A' - 10;
                 else if (hi >= 'a' && hi <= 'f') hi -= 'a' - 10;
@@ -486,7 +486,8 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                     .direct = TUYA_GPIO_INPUT,
                     .level = TUYA_GPIO_LEVEL_HIGH,
                 };
-
+                tkl_gpio_deinit(TUYA_GPIO_NUM_35);
+                tkl_gpio_deinit(TUYA_GPIO_NUM_14);    
                 tkl_gpio_init(TUYA_GPIO_NUM_14, &irq_gpio_cfg);
                 tkl_gpio_irq_init(TUYA_GPIO_NUM_14, &gpio_irq_cfg);
                 tkl_gpio_irq_enable(TUYA_GPIO_NUM_14);
@@ -581,21 +582,21 @@ OPERATE_RET pcba_test_init(VOID_T)
     }
 
     /* 配置指纹中断引脚P14为GPIO唤醒源(低电平触发) */
-    TUYA_GPIO_IRQ_T gpio_irq_cfg = {
-        .mode = TUYA_GPIO_IRQ_RISE_FALL,
-        .cb   = tdd_fp_irq_interrupt_handler,
-        .arg  = NULL,
-    };
+    // TUYA_GPIO_IRQ_T gpio_irq_cfg = {
+    //     .mode = TUYA_GPIO_IRQ_RISE_FALL,
+    //     .cb   = tdd_fp_irq_interrupt_handler,
+    //     .arg  = NULL,
+    // };
 
-    TUYA_GPIO_BASE_CFG_T irq_gpio_cfg = {
-        .mode = TUYA_GPIO_PULLDOWN,//TUYA_GPIO_FLOATING,
-        .direct = TUYA_GPIO_INPUT,
-        .level = TUYA_GPIO_LEVEL_HIGH,
-    };
+    // TUYA_GPIO_BASE_CFG_T irq_gpio_cfg = {
+    //     .mode = TUYA_GPIO_PULLDOWN,//TUYA_GPIO_FLOATING,
+    //     .direct = TUYA_GPIO_INPUT,
+    //     .level = TUYA_GPIO_LEVEL_HIGH,
+    // };
 
-    tkl_gpio_init(TUYA_GPIO_NUM_14, &irq_gpio_cfg);
-    tkl_gpio_irq_init(TUYA_GPIO_NUM_14, &gpio_irq_cfg);
-    tkl_gpio_irq_enable(TUYA_GPIO_NUM_14);
+    // tkl_gpio_init(TUYA_GPIO_NUM_14, &irq_gpio_cfg);
+    // tkl_gpio_irq_init(TUYA_GPIO_NUM_14, &gpio_irq_cfg);
+    // tkl_gpio_irq_enable(TUYA_GPIO_NUM_14);
 
     return OPRT_OK;
 }
