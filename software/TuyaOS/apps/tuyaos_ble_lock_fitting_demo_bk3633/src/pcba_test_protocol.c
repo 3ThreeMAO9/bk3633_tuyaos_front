@@ -15,6 +15,8 @@
 #include "tkl_gpio.h"
 #include "tal_flash.h"
 #include "tal_rtc.h"
+#include "tal_sw_timer.h"
+#include "tuya_ble_main.h"
 /* 指纹串口引脚定义 (与 tdd_fp_port.h 一致) */
 #define PCBA_UART_CHANNEL    TUYA_UART_NUM_1
 #define PCBA_UART_TX_PIN     TUYA_GPIO_NUM_17
@@ -45,8 +47,6 @@ STATIC TIME_T s_rtc_base = 0;
 /* 背光灯闪烁: 进测试模式后开始闪, 收到其他指令后停止 */
 STATIC TIMER_ID s_backlight_timer = NULL;
 STATIC BOOL_T   s_backlight_on = FALSE;
-extern OPERATE_RET custom_app_lock_backlight_turn_on(VOID_T);
-extern OPERATE_RET custom_app_lock_backlight_turn_off(VOID_T);
 
 /* 电压缓存: 由后台任务周期更新, 读状态命令直接返回缓存值 */
 STATIC INT16_T s_vbat_mv = 0;
@@ -190,10 +190,10 @@ STATIC OPERATE_RET pcba_sn_flash_load(VOID_T)
 STATIC VOID_T pcba_backlight_blink_cb(TIMER_ID timer_id, VOID_T *arg)
 {
     if (s_backlight_on) {
-        custom_app_lock_backlight_turn_off();
+        interactive_backlight_turn_off();
         s_backlight_on = FALSE;
     } else {
-        custom_app_lock_backlight_turn_on();
+        interactive_backlight_turn_on();
         s_backlight_on = TRUE;
     }
 }
@@ -207,7 +207,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
     /* 收到任何指令时停止背光灯闪烁 */
     if (s_backlight_timer) {
         tal_sw_timer_stop(s_backlight_timer);
-        custom_app_lock_backlight_turn_off();
+        interactive_backlight_turn_off();
         s_backlight_on = FALSE;
     }
 
@@ -252,7 +252,7 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                 /* 退出测试模式: 停止背光灯闪烁 */
                 if (s_backlight_timer) {
                     tal_sw_timer_stop(s_backlight_timer);
-                    custom_app_lock_backlight_turn_off();
+                    interactive_backlight_turn_off();
                     s_backlight_on = FALSE;
                 }
             }
@@ -394,7 +394,6 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             UINT8_T resp[7];
             resp[0] = PCBA_ERR_OK;
 
-            extern TY_BLE_CURRENT_PARA_T tuya_ble_current_para;
             /* mac_string 是12字符hex字符串, 小端序(需要字节交换) */
             UINT8_T *mac_str = (UINT8_T *)tuya_ble_current_para.auth_settings.mac_string;
             UINT8_T mac_bytes[6];
