@@ -271,7 +271,7 @@ function handleResponse(cmd, data) {
       break;
     }
     case 0x8C: log('2.12 休眠: ' + errStr, err === 0 ? 'rx' : 'err'); document.getElementById('r12').textContent = errStr; break;
-    case 0xAA: {
+    case 0x8B: {
       const mac = Array.from(data.slice(1)).map(b => b.toString(16).padStart(2,'0').toUpperCase()).join(':');
       log('2.11 MAC: ' + errStr + ' ' + mac, 'rx');
       document.getElementById('r11').textContent = mac;
@@ -369,7 +369,7 @@ function buttonTest() {
 function ioConfig(subCmd) {
   sendFrame(0x06, [subCmd]);
 }
-function readMAC() { sendFrame(0x0A, [0x00]); }
+function readMAC() { sendFrame(0x0B, [0x00, 0x00]); }
 function readStatus() { sendFrame(0x07, [0x00]); }
 function writeSN() {
   const snHex = document.getElementById('snInput').value.trim();

@@ -24,7 +24,7 @@
 #define PCBA_CMD_READ_SN      0x09   /* 2.9 读取SN */
 #define PCBA_CMD_VERSION       0x13   /* 2.19 版本号查询 */
 #define PCBA_CMD_SLEEP          0x0C   /* 2.12 休眠指令 */
-#define PCBA_CMD_READ_MAC      0x0A   /* 2.11 读取MAC地址 */
+#define PCBA_CMD_READ_MAC      0x0B   /* 2.11 读取MAC地址 */
 
 /* 错误码 */
 #define PCBA_ERR_OK            0x00
