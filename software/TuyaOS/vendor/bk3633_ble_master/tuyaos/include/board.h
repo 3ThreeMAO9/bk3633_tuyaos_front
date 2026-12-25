@@ -123,7 +123,7 @@ extern "C"
 //<0=> external 32.768K crystal
 //<1=> internal RC32K
 #ifndef BOARD_USED_INTER_RC32K
-#define BOARD_USED_INTER_RC32K                  (0)
+#define BOARD_USED_INTER_RC32K                  (1)
 #endif
 
 // BLE PHY
