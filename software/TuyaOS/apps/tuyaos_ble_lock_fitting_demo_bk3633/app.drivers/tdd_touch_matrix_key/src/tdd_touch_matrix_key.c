@@ -445,10 +445,10 @@ STATIC VOID_T touch_sched_event_handler(INT32_T evt_id, VOID_T *data)
 OPERATE_RET tdd_touch_drv_init(touch_send_msg_to_app cb)
 {
     matrixKeyInit();
-    gpio_config(0x23, OUTPUT, PULL_HIGH);
-    gpio_set(0x23,TUYA_GPIO_LEVEL_HIGH);
+    gpio_config(0x23, OUTPUT, PULL_LOW);
+    //gpio_set(0x23,TUYA_GPIO_LEVEL_HIGH);
     touch_send_msg_to_app_cb = cb;
-    tkl_system_delay(500);
+    //tkl_system_delay(500);
     gpio_set(0x23,TUYA_GPIO_LEVEL_LOW);
     touch_into_sleep_mode();
     touch_sleep_state = TRUE;
