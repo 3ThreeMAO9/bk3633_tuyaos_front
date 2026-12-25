@@ -35,7 +35,7 @@ STATIC UINT16_T s_rx_len = 0;
 STATIC BOOL_T s_in_test_mode = FALSE;
 STATIC BOOL_T s_rfid_test_active = FALSE;    /* 刷卡测试项激活 */
 STATIC BOOL_T s_key_test_active = FALSE;     /* 触摸按键测试项激活 */
-STATIC BOOL_T s_button_test_active = FALSE; /* 按键测试项激活 */
+BOOL_T s_button_test_active = FALSE; /* 按键测试项激活 */
 
 /* SN存储(掉电保存) */
 #define PCBA_SN_FLASH_ADDR    0x75000
