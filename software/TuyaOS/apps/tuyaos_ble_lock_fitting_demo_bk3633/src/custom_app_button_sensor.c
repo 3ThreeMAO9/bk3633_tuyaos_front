@@ -126,6 +126,7 @@ VOID_T tbl_lock_button_sensor_event_handler(smartlock_evt_param_t *event)
             data[0] = 0x00;   /* 等待操作 */
             extern OPERATE_RET pcba_send_response(UINT8_T cmd, UINT8_T *data, UINT8_T len);
             pcba_send_response(0x05, data, 1);
+            interactive_normal_voice_playback(SOUND_KEY_PRESS, 1);
         }
     }
 }
