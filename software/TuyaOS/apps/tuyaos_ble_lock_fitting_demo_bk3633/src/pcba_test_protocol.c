@@ -39,6 +39,9 @@ STATIC BOOL_T s_in_test_mode = FALSE;
 STATIC UINT8_T s_sn[PCBA_SN_MAX_LEN];
 STATIC UINT8_T s_sn_len = 0;
 
+/* RTC基准值: 进测试模式时记录, 读状态时判断是否走时 */
+STATIC TIME_T s_rtc_base = 0;
+
 /* 2.3 触摸按键序列验证: 1→2→3→4→5→6→7→8→9→0→*→# */
 #define PCBA_KEY_SEQ_LEN  12
 STATIC const UINT8_T s_key_seq[PCBA_KEY_SEQ_LEN] = {
@@ -199,7 +202,8 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             if (payload[0] == 0x01) {
                 s_in_test_mode = TRUE;
                 s_key_seq_idx = 0;   /* 重置触摸按键序列 */
-                TAL_PR_NOTICE("[PCBA] enter test mode");
+                tal_rtc_time_get(&s_rtc_base);  /* 记录RTC基准值 */
+                TAL_PR_NOTICE("[PCBA] enter test mode, rtc_base=%lu", (unsigned long)s_rtc_base);
                 /* 退出配网状态: 停止BLE广播 */
                 tal_ble_advertising_stop();
                 TAL_PR_NOTICE("[PCBA] stop ble adv (exit binding)");
@@ -307,10 +311,10 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             status[2] = (UINT8_T)((vbat >> 8) & 0xFF);
             status[3] = 0x00;   /* Flash 自检成功 */
 
-            /* RTC 自检: 时间在 2025-01-01 00:00:00 ~ 00:03:20 范围内为正常 */
+            /* RTC 自检: 进测试模式后RTC是否在走 (>基准值 且 <基准值+120秒) */
             TIME_T rtc_now = 0;
             tal_rtc_time_get(&rtc_now);
-            if (rtc_now > 1735660800 && rtc_now < 1735661000) {
+            if (rtc_now > s_rtc_base && rtc_now < s_rtc_base + 120) {
                 status[4] = 0x01;   /* RTC 正常 */
             } else {
                 status[4] = 0x00;   /* RTC 异常 */
