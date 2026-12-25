@@ -14,6 +14,7 @@
 #include "string.h"
 #include "tkl_gpio.h"
 #include "tal_flash.h"
+#include "tal_rtc.h"
 /* 指纹串口引脚定义 (与 tdd_fp_port.h 一致) */
 #define PCBA_UART_CHANNEL    TUYA_UART_NUM_1
 #define PCBA_UART_TX_PIN     TUYA_GPIO_NUM_17
@@ -305,9 +306,17 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             status[1] = (UINT8_T)(vbat & 0xFF);
             status[2] = (UINT8_T)((vbat >> 8) & 0xFF);
             status[3] = 0x00;   /* Flash 自检成功 */
-            status[4] = 0x00;   /* RTC 自检成功 */
 
-            TAL_PR_NOTICE("[PCBA] read status: vbat=%dmV", vbat);
+            /* RTC 自检: 时间在 2025-01-01 00:00:00 ~ 00:03:20 范围内为正常 */
+            TIME_T rtc_now = 0;
+            tal_rtc_time_get(&rtc_now);
+            if (rtc_now > 1735660800 && rtc_now < 1735661000) {
+                status[4] = 0x01;   /* RTC 正常 */
+            } else {
+                status[4] = 0x00;   /* RTC 异常 */
+            }
+
+            TAL_PR_NOTICE("[PCBA] read status: vbat=%dmV, rtc=%lu", vbat, (unsigned long)rtc_now);
             pcba_send_response(PCBA_CMD_READ_STATUS, status, 16);
             break;
         }
