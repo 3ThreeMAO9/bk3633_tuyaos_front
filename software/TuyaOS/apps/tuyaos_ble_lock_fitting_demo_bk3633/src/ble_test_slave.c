@@ -214,7 +214,7 @@ BOOL_T ble_test_slave_on_write_data(UCHAR_T *p_data, USHORT_T len)
     }
 
     /* 校验和: 前 19 字节之和 与 第 20 字节比对 */
-    UINT8_t cksum_calc = ble_test_checksum(p_data, 19);
+    UINT8_T cksum_calc = ble_test_checksum(p_data, 19);
     if (cksum_calc != p_data[19]) {
         TAL_PR_WARN("[BLE_TEST] checksum mismatch: calc=0x%02X recv=0x%02X",
                     cksum_calc, p_data[19]);

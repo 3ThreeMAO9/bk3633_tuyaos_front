@@ -480,13 +480,19 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                     .p_data = scan_rsp,
                 };
 
-                /* 更新广播扫描响应 */
-                tal_ble_advertising_data_set(NULL, &scan_rsp_data);
+                /* 更新广播扫描响应(不影响原有adv_data中的Tuya服务UUID) */
+                tal_ble_advertising_data_update(NULL, &scan_rsp_data);
                 TAL_PR_NOTICE("[PCBA] ble name set: %.*s", name_len, &payload[3]);
 
-                /* 重启广播使新名称生效 */
-                tal_ble_advertising_stop();
-                tal_ble_advertising_start(NULL);
+                /* 如果广播未运行, 启动广播 */
+                if (!tal_ble_advertising_is_started()) {
+                    TAL_BLE_ADV_PARAMS_T adv_param = {
+                        .adv_type = 0x00,  /* connectable undirected */
+                        .adv_interval_min = 160,
+                        .adv_interval_max = 160,
+                    };
+                    tal_ble_advertising_start(&adv_param);
+                }
             }
 
             /* 对接 ble_test_slave 模块: 进入测试模式 */
