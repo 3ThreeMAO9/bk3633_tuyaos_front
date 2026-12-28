@@ -10,6 +10,8 @@
 
 #include "tbl_lock_include.h"
 
+extern void uart_printf(const char *fmt, ...);
+
 #if (configUSE_M2M_MODULE)
 #include "tuya_m2m_basic_api.h"
 #include "tuya_m2m_protocol.h"
@@ -582,6 +584,8 @@ OPERATE_RET tbl_lock_ble_advertising_pending_start(lock_adv_evt_t adv_start_evt,
             {
                 BOOL_T slave_link_busy = FALSE;
 
+                uart_printf("[adv] ENTER_SLEEP start\r\n");
+
                 // 只看从机链路(手机/网关/keypad)，不能把"本机作为主机连接门锁"的链路算进来，
                 // 否则主从一体时会误判为已连满而不广播，网关/手机就发现不了设备。
 #if (TUYA_BLE_MAX_CONNECTIONS > 1)
@@ -592,40 +596,29 @@ OPERATE_RET tbl_lock_ble_advertising_pending_start(lock_adv_evt_t adv_start_evt,
                                    UNBONDING_CONN == tuya_ble_connect_status_get() ||
                                    UNBONDING_UNAUTH_CONN == tuya_ble_connect_status_get());
 #endif
+                uart_printf("[adv] slave_link_busy=%d\r\n", slave_link_busy);
                 if (slave_link_busy) {
                     tbl_lock_log_info("enter sleep, ble link active, without adv");
                     break;
                 }
             }
+            uart_printf("[adv] check binding\r\n");
             if (!tysl_app_mgt_data.lock_stu.bits1.lock_binding_stu) {
                 // lock unbinding stu, should not change or start adv when enter/exit sleep
                 break;
             }
-            // 进休眠不是"被操作"：广播还在跑就保持。
-            // 这里绝不能下发广播命令：此刻已走到 __enter_sleep() 最后一步，紧接着
-            // 就会 tal_cpu_allow_sleep()，GAPM(delete/create/set data/start)命令链会在
-            // 挂起前被截断，导致协议栈与控制器状态错位：下次唤醒 create 返回
-            // 0x9C(LL_ERR_COMMAND_DISALLOWED)，SDK 不重试，设备就此永久无广播。
-            // 广播兜底已在休眠决策阶段(lp_mgr_sleep_allowed_check ->
-            // tbl_lock_ble_sleep_adv_prepare, CPU 仍在运行时)完成，只有确认广播
-            // 已运行才允许休眠。
-            // 这里也绝不能设置 specific_adv_period_stu，否则每次进休眠都置 1，
-            // 唤醒时会被误判为"被操作"而永远跳过重启广播。
-            //
-            // 也不能在休眠前保留 fast adv 窗口定时器：到期后
-            // ADV_ON_DEMAND_TIMEOUT 会在休眠中调用 tal_ble_advertising_start()，
-            // 广播已是 STARTED 会触发 stop->delete->create->start 重建，
-            // 既让设备几十秒维持在近 1mA(未真正深睡)，又是在休眠中下发 GAPM 命令。
-            // 休眠期间广播固定 500ms 由控制器自主运行，这里直接停掉该窗口。
+            uart_printf("[adv] stop specific adv timer\r\n");
             tysl_app_mgt_data.specific_adv_period_stu = 0;
             tbl_lock_specific_adv_timeout_timer_stop();
             next_adv_period = 0;
 
+            uart_printf("[adv] check adv started\r\n");
             if (tal_ble_advertising_is_started()) {
                 tbl_lock_log_info("enter sleep, adv already running");
                 break;
             }
             tbl_lock_log_info("enter sleep, no adv cmd here (adv started:0)");
+            uart_printf("[adv] ENTER_SLEEP done\r\n");
         break;
 
         case ADV_EXIT_SLEEP:

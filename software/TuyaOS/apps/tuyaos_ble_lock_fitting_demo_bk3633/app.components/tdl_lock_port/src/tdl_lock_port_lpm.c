@@ -13,6 +13,8 @@
 #include "tal_sleep.h"
 #include "tal_watchdog.h"
 
+extern void uart_printf(const char *fmt, ...);
+
 #if (configSUPORT_SLEEP_MODE)
 
 /***********************************************************************
@@ -53,6 +55,8 @@ STATIC VOID_T lp_mgr_sched_event_handler(INT32_T evt_id, VOID_T *data);
 
 STATIC OPERATE_RET __enter_sleep(VOID_T)
 {
+    uart_printf("[lpm] __enter_sleep enter\r\n");
+
     lp_mgr_enter_sleep_prepare_handler();
 
 #if (configUSE_BLE_MODULE && configLOCK_BLE_CONTINUE_ADV_MODE)
@@ -68,7 +72,9 @@ STATIC OPERATE_RET __enter_sleep(VOID_T)
         tal_watchdog_stop();
     }
 
+    uart_printf("[lpm] calling tal_cpu_allow_sleep\r\n");
     tal_cpu_allow_sleep();
+    uart_printf("[lpm] tal_cpu_allow_sleep returned\r\n");
     return OPRT_OK;
 }
 
