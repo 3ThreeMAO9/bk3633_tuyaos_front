@@ -245,9 +245,17 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                 s_button_test_active = FALSE;
                 tal_rtc_time_get(&s_rtc_base);  /* 记录RTC基准值 */
                 TAL_PR_NOTICE("[PCBA] enter test mode, rtc_base=%lu", (unsigned long)s_rtc_base);
-                /* 退出配网状态: 停止BLE广播 */
+                /* 退出配网状态: 停止BLE广播 + 断开已有连接 */
                 tal_ble_advertising_stop();
-                TAL_PR_NOTICE("[PCBA] stop ble adv (exit binding)");
+                {
+                    extern UINT16_T tal_app_server_conn_handle;
+                    if (tal_app_server_conn_handle != 0xFFFF) {
+                        TAL_BLE_PEER_INFO_T peer = {0};
+                        peer.conn_handle = tal_app_server_conn_handle;
+                        tal_ble_disconnect(peer);
+                    }
+                }
+                TAL_PR_NOTICE("[PCBA] stop ble adv & disconnect (exit binding)");
             } else if (payload[0] == 0x02) {
                 s_in_test_mode = FALSE;
                 s_rfid_test_active = FALSE;
