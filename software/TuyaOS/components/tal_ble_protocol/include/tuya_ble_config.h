@@ -144,7 +144,9 @@ extern "C" {
  * @note : only choose one
  */
 #ifndef  TUYA_BLE_SECURE_CONNECTION_TYPE
-#define  TUYA_BLE_SECURE_CONNECTION_TYPE  TUYA_BLE_SECURE_CONNECTION_WITH_AUTH_KEY
+/* 收发测试工程：切到 AUTH_KEY_V2，广播名上限由 5 放宽到 14，支持 9 字符广播名。
+ * 若日后连涂鸦 APP 配网，需与云端产品加密类型保持一致，否则握手对不上。 */
+#define  TUYA_BLE_SECURE_CONNECTION_TYPE  TUYA_BLE_SECURE_CONNECTION_WITH_AUTH_KEY_V2
 #endif
 
 /*
