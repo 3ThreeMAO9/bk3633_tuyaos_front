@@ -112,6 +112,11 @@ void cpu_reduce_voltage_sleep()
 {
     uint32_t tmp_reg;
     volatile uint8_t delay_nop=0;
+
+    uart_printf("[rv_sleep] enter PMU_Reg0x1=%08x xtal_sel=%d src_sel=%d\r\n",
+                addPMU_Reg0x1,
+                get_PMU_Reg0x1_rc32k_xtal32k_sel(),
+                get_PMU_Reg0x1_clk32k_src_sel());
     do
     {
         char *text;
@@ -189,6 +194,8 @@ void cpu_reduce_voltage_sleep()
 	}
 #endif
 #endif
+
+    uart_printf("[rv_sleep] wakeup done\r\n");
 }
 
 void cpu_wakeup(void)

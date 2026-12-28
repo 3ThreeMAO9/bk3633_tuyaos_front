@@ -293,7 +293,9 @@ void enter_normal_app_mode(void)
         if ((tkl_cpu_get_sleep_state() == TRUE) && (tuya_ble_sleep_allowed_check() == TRUE)) {
             if( NO_SLEEP != icu_get_sleep_mode() )
             {
-                switch(rwip_sleep())
+                uint8_t rwip_sleep_ret = rwip_sleep();
+                uart_printf("[sleep] rwip_sleep()=%d mode=%d\r\n", rwip_sleep_ret, icu_get_sleep_mode());
+                switch(rwip_sleep_ret)
                 {
                     case RWIP_DEEP_SLEEP:
                     {   
