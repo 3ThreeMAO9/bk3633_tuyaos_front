@@ -11,6 +11,8 @@
 #include "tkl_sleep.h"
 #include "tal_sleep.h"
 
+extern void uart_printf(const char *fmt, ...);
+
 /***********************************************************************
  ********************* constant ( macro and enum ) *********************
  **********************************************************************/
@@ -40,7 +42,9 @@ TUYA_WEAK_ATTRIBUTE OPERATE_RET tal_cpu_sleep_callback_register(TUYA_SLEEP_CB_T 
 
 TUYA_WEAK_ATTRIBUTE VOID_T tal_cpu_allow_sleep(VOID_T)
 {
+    uart_printf("[tal_sleep] tal_cpu_allow_sleep enter (weak version)\r\n");
     tkl_cpu_allow_sleep();
+    uart_printf("[tal_sleep] tkl_cpu_allow_sleep returned\r\n");
 }
 
 TUYA_WEAK_ATTRIBUTE VOID_T tal_cpu_force_wakeup(VOID_T)
