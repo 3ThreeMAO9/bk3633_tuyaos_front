@@ -191,18 +191,13 @@ BOOL_T ble_test_slave_on_write_data(UCHAR_T *p_data, USHORT_T len)
     if (p_data == NULL || len == 0) {
         return FALSE;
     }
-    if (!s_test.connected) {
+    if (!s_test.connected || !s_test.in_test) {
+        /* 未连接或未进入测试模式: 不消费, 不打印, 走正常Tuya协议 */
         return FALSE;
     }
 
-    /* 收到任何写数据都打印, 便于调试 */
+    /* 测试模式: 收到任何写数据都打印, 便于调试 */
     TAL_PR_HEXDUMP_INFO("[BLE_TEST] RX raw:", p_data, len);
-
-    /* 未进入测试模式: 回显收到的原始数据 */
-    if (!s_test.in_test) {
-        TAL_PR_INFO("[BLE_TEST] not in test mode, echo back raw (%u bytes)", len);
-        return FALSE;
-    }
 
     /* ===== 测试模式: 严格按协议解析 ===== */
     /* 定长 20 字节帧 */
