@@ -579,7 +579,7 @@ void rwip_driver_init(bool reset)
         if (rwip_param.get(PARAM_ID_OSC_WAKEUP_TIME, &length, (uint8_t*)&twosc) != PARAM_OK)
         {
             // Set default values : 5 ms
-            twosc = 2000;//1500;//SLEEP_OSC_NORMAL_WAKEUP_DELAY;////修改使用一些晶体跑不起来的问题
+            twosc = 2000;//1500;//SLEEP_OSC_NORMAL_WAKEUP_DELAY;////淇敼浣跨敤涓�浜涙櫠浣撹窇涓嶈捣鏉ョ殑闂
         }
 
         // Get TWext from NVDS
@@ -1259,6 +1259,8 @@ uint8_t rwip_sleep(void)
 //    int32_t sleep_duration1;
     rwip_time_t current_time;
     #endif // (BLE_EMB_PRESENT || BT_EMB_PRESENT)
+
+    uart_printf("[rwip_sleep] enter, prevent_sleep=0x%x\r\n", rwip_env.prevent_sleep);
 
     DBG_SWDIAG(SLEEP, FUNC, 1);
 

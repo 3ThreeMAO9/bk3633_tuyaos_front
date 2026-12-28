@@ -167,6 +167,16 @@ void cpu_reduce_voltage_sleep()
 
     addSYS_Reg0x17 = tmp_reg;
 
+#if (!INTER_RC32K)
+    /* external 32.768k crystal: wait for oscillator to stabilize before gating CPU.
+     * The crystal needs time to start up (~tens of ms) after power-up/regime change.
+     * If CPU is gated before it stabilizes, the 32K domain gets no valid edge and
+     * the MCU can never be woken back up. */
+    uart_printf("[rv_sleep] wait xtal32k stable\r\n");
+    Delay_ms(50);
+    uart_printf("[rv_sleep] xtal32k stable, gate CPU\r\n");
+#endif
+
     setf_SYS_Reg0x1_CPU_PWD;  ////sleep
 
     delay_nop++;
