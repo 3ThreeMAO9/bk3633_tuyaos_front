@@ -248,11 +248,6 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                 /* 退出配网状态: 停止BLE广播 */
                 tal_ble_advertising_stop();
                 TAL_PR_NOTICE("[PCBA] stop ble adv (exit binding)");
-                /* 启动背光灯闪烁 (500ms间隔, 直到收到其他指令) */
-                if (!s_backlight_timer) {
-                    tal_sw_timer_create(pcba_backlight_blink_cb, NULL, &s_backlight_timer);
-                }
-                tal_sw_timer_start(s_backlight_timer, 500, TAL_TIMER_CYCLE);
             } else if (payload[0] == 0x02) {
                 s_in_test_mode = FALSE;
                 s_rfid_test_active = FALSE;
@@ -280,12 +275,11 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             s_rfid_test_active = TRUE;
             s_key_test_active = FALSE;    /* 其他测试项禁止 */
             s_button_test_active = FALSE;
-            /* 停止背光灯闪烁 */
-            if (s_backlight_timer) {
-                tal_sw_timer_stop(s_backlight_timer);
-                interactive_backlight_turn_off();
-                s_backlight_on = FALSE;
+            /* 启动背光灯闪烁 (500ms间隔, 等待刷卡) */
+            if (!s_backlight_timer) {
+                tal_sw_timer_create(pcba_backlight_blink_cb, NULL, &s_backlight_timer);
             }
+            tal_sw_timer_start(s_backlight_timer, 500, TAL_TIMER_CYCLE);
             UINT8_T err = PCBA_ERR_WAIT;  /* 0x02 = 等待操作 */
             pcba_send_response(PCBA_CMD_RFID, &err, 1);
             break;
@@ -735,6 +729,13 @@ VOID_T pcba_test_report_rfid(VOID_T)
     pcba_send_response(PCBA_CMD_RFID, &err, 1);
     TAL_PR_NOTICE("[PCBA] rfid card detected, report success");
     s_rfid_test_active = FALSE;  /* 上报完成, 恢复禁止 */
+
+    /* 停止背光灯闪烁 */
+    if (s_backlight_timer) {
+        tal_sw_timer_stop(s_backlight_timer);
+        interactive_backlight_turn_off();
+        s_backlight_on = FALSE;
+    }
 }
 
 BOOL_T pcba_test_touch_key_match(UINT8_T key_val)
