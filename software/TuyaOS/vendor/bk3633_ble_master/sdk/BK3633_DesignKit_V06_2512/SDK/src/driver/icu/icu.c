@@ -24,11 +24,11 @@
 #include "rf.h"
 #include "gpio.h"
 
-uint8_t temp_value = 0x5; // Êı×ÖµçÑ¹¼¶±ğ
+uint8_t temp_value = 0x5; // æ•°å­—ç”µå‹çº§åˆ«
 
 #if 1
 static volatile uint8_t reduce_voltage_set=0;
-static uint8_t default_sleep_mode = 0;  //0:½µÑ¹ĞİÃß   1:ÆÕÍ¨idle
+static uint8_t default_sleep_mode = 0;  //0:é™å‹ä¼‘çœ    1:æ™®é€šidle
 static uint8_t system_clk=0;
 //uint8_t system_sleep_flag;
 #endif
@@ -65,6 +65,17 @@ void icu_init(void)
 	}
 
     addPMU_Reg0x1 &= ~(1<<11);
+
+    /* 32K clock source select: must match XVR_Reg0x9 clk32kSel configured in rf_init.
+     * BOARD_USED_INTER_RC32K=1 -> internal RC32K; 0 -> external 32.768k crystal.
+     * Without this, PMU keeps its reset default (internal RC32K) even when XVR has
+     * switched to the external crystal, causing deep-sleep to hang because the 32K
+     * domain gets no valid clock edge after the digital power is gated. */
+#if (INTER_RC32K)
+    set_PMU_Reg0x1_rc32k_xtal32k_sel(0);   /* use internal RC32K */
+#else
+    set_PMU_Reg0x1_rc32k_xtal32k_sel(1);   /* use external 32.768k crystal */
+#endif
 
     set_SYS_Reg0x2_core_sel(0x01);
     set_SYS_Reg0x2_core_div(0x0);///16M CLK
@@ -121,7 +132,7 @@ void cpu_reduce_voltage_sleep()
 #if(LDO_MODE_IN_SLEEP)
 	if( get_sys_mode()!=DUT_FCC_MODE )	// dut is in LDO mode
 	{
-	    ///ÇĞ»»µ½LDOÄ£Ê½
+	    ///åˆ‡æ¢åˆ°LDOæ¨¡å¼
 	    addXVR_Reg0x6 = 0x8487CC00;//0x80B7CE20  ;
 	    XVR_ANALOG_REG_BAK[6] = 0x8487CC00;//0x80B7CE20;
 	    addXVR_Reg0xa = 0x9C03F86B;//0x9C27785B  ;
@@ -165,7 +176,7 @@ void cpu_reduce_voltage_sleep()
 
 #if(LDO_MODE==0)
 #if(LDO_MODE_IN_SLEEP)
-    ///ÇĞ»»µ½buckÄ£Ê½
+    ///åˆ‡æ¢åˆ°buckæ¨¡å¼
     
 	if( get_sys_mode()!=DUT_FCC_MODE )	// dut is in LDO mode
 	{
@@ -256,7 +267,7 @@ void mcu_clk_switch(uint8_t clk)
         }break;
         case MCU_CLK_40M:
         {
-            ///cpu 40M,spi 80MÊ±ÖÓÔ´      
+            ///cpu 40M,spi 80Mæ—¶é’Ÿæº      
             XVR_ANALOG_REG_BAK[9]&= ~(0x01 << 20);
             XVR_ANALOG_REG_BAK[9]&= ~(0x01 << 17);
             XVR_ANALOG_REG_BAK[9]&= ~(0x01 << 16);
@@ -270,7 +281,7 @@ void mcu_clk_switch(uint8_t clk)
         }break;
         case MCU_CLK_80M:
         {
-            ///cpu 80M,spi 80MÊ±ÖÓÔ´
+            ///cpu 80M,spi 80Mæ—¶é’Ÿæº
             XVR_ANALOG_REG_BAK[9]&= ~(0x01 << 20);
             XVR_ANALOG_REG_BAK[9]&= ~(0x01 << 17);
             XVR_ANALOG_REG_BAK[9]&= ~(0x01 << 16);
@@ -284,7 +295,7 @@ void mcu_clk_switch(uint8_t clk)
         }break;        
         case MCU_CLK_32M:
         {            
-            ///cpu 64M,spi 64MÊ±ÖÓÔ´
+            ///cpu 64M,spi 64Mæ—¶é’Ÿæº
             XVR_ANALOG_REG_BAK[9]|= (0x01 << 20);
             XVR_ANALOG_REG_BAK[9]&= ~(0x01 << 17);
             XVR_ANALOG_REG_BAK[9]|= (0x01 << 16);
@@ -297,7 +308,7 @@ void mcu_clk_switch(uint8_t clk)
         }break; 
         case MCU_CLK_64M:
         {            
-            ///cpu 64M,spi 64MÊ±ÖÓÔ´
+            ///cpu 64M,spi 64Mæ—¶é’Ÿæº
             XVR_ANALOG_REG_BAK[9]|= (0x01 << 20);
             XVR_ANALOG_REG_BAK[9]&= ~(0x01 << 17);
             XVR_ANALOG_REG_BAK[9]|= (0x01 << 16);
@@ -389,8 +400,8 @@ void cpu_reset(void)
 
 uint8_t system_reset_reson(void)
 {
-// ÔÚreset
-// Ö®Ç°ĞèÒªµ÷ÓÃsystem_set_reset_resonº¯Êı£¬Ğ´Ã÷reset Ô­Òò¡£
+// åœ¨reset
+// ä¹‹å‰éœ€è¦è°ƒç”¨system_set_reset_resonå‡½æ•°ï¼Œå†™æ˜reset åŸå› ã€‚
     uint32_t datatmp,datatmp1;
 
     uart_printf("reset reason=%x,%x\r\n",addPMU_Reg0x0,addPMU_Reg0x2);
