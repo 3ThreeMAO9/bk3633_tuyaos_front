@@ -73,8 +73,10 @@ void icu_init(void)
      * domain gets no valid clock edge after the digital power is gated. */
 #if (INTER_RC32K)
     set_PMU_Reg0x1_rc32k_xtal32k_sel(0);   /* use internal RC32K */
+    set_PMU_Reg0x1_clk32k_src_sel(0);      /* 32K source: RC32K */
 #else
     set_PMU_Reg0x1_rc32k_xtal32k_sel(1);   /* use external 32.768k crystal */
+    set_PMU_Reg0x1_clk32k_src_sel(1);      /* 32K source: XTAL32K */
 #endif
 
     set_SYS_Reg0x2_core_sel(0x01);
@@ -381,8 +383,18 @@ void deep_sleep(void)
     //addXVR_Reg0xa = 0x9C04785F;
     cpu_delay( 1000 ) ;
 
-    addXVR_Reg0x1c= 0x919CDDC5;//addXVR_Reg0x1c = 0x999CDDC5 
+    addXVR_Reg0x1c= 0x919CDDC5;//addXVR_Reg0x1c = 0x999CDDC5
     cpu_delay( 1000 ) ;
+
+    /* debug: dump 32K-related registers before entering deep sleep */
+    uart_printf("[dsleep] PMU_Reg0x1=%08x (xtal32k_sel=%d clk32k_src_sel=%d)\r\n",
+                addPMU_Reg0x1,
+                get_PMU_Reg0x1_rc32k_xtal32k_sel(),
+                get_PMU_Reg0x1_clk32k_src_sel());
+    uart_printf("[dsleep] XVR_Reg0x9=%08x (clk32kSel=%d) XVR_Reg0x1e=%08x\r\n",
+                addXVR_Reg0x9,
+                (addXVR_Reg0x9 >> 26) & 0x1,
+                addXVR_Reg0x1e);
 
     set_PMU_Reg0x4_gotosleep(0x3633);
     while(1);
