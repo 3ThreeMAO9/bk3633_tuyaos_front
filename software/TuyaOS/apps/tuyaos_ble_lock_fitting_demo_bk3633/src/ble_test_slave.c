@@ -71,7 +71,7 @@ STATIC UINT8_T ble_test_checksum(UCHAR_T *buf, USHORT_T len)
 }
 
 /* 构造一帧并通过 Notify 发回主机 */
-STATIC VOID_T ble_test_send_frame(UCHAR_T cmd, UCHAR_T *payload, USHORT_T payload_len)
+STATIC VOID_T ble_test_send_frame(UCHAR_T cmd, UCHAR_T *payload, USHORT_T payload_len, BOOL_T count_tx)
 {
     UCHAR_T frame[BLE_TEST_FRAME_LEN] = {0};
 
@@ -95,7 +95,7 @@ STATIC VOID_T ble_test_send_frame(UCHAR_T cmd, UCHAR_T *payload, USHORT_T payloa
         .p_data = frame,
     };
     OPERATE_RET ret = tal_ble_server_common_send_with_conn_handle(s_test.conn_handle, &tx_data);
-    if (ret == OPRT_OK) {
+    if (ret == OPRT_OK && count_tx) {
         s_test.tx_to_host++;
     }
     TAL_PR_HEXDUMP_INFO("[BLE_TEST] TX frame:", frame, BLE_TEST_FRAME_LEN);
@@ -240,7 +240,7 @@ BOOL_T ble_test_slave_on_write_data(UCHAR_T *p_data, USHORT_T len)
         ble_test_timeout_start();
         UCHAR_T echo_payload[BLE_TEST_PAYLOAD_LEN];
         memcpy(echo_payload, &p_data[3], BLE_TEST_PAYLOAD_LEN);
-        ble_test_send_frame(BLE_TEST_FRAME_CMD_DATA, echo_payload, BLE_TEST_PAYLOAD_LEN);
+        ble_test_send_frame(BLE_TEST_FRAME_CMD_DATA, echo_payload, BLE_TEST_PAYLOAD_LEN, TRUE);
         TAL_PR_INFO("[BLE_TEST] 0x01 echo: rx=%u tx=%u", s_test.rx_from_host, s_test.tx_to_host);
     } else if (cmd == BLE_TEST_FRAME_CMD_END) {
         /* 0x02: 结束测试命令
@@ -254,10 +254,10 @@ BOOL_T ble_test_slave_on_write_data(UCHAR_T *p_data, USHORT_T len)
         UCHAR_T host_success_rate = p_data[7];
         ble_test_timeout_stop();
 
-        /* 回 0x02 应答: 16字节全0xAA */
+        /* 回 0x02 应答: 16字节全0xAA (协议应答, 不计入测试包数) */
         UCHAR_T ack_payload[BLE_TEST_PAYLOAD_LEN];
         memset(ack_payload, BLE_TEST_PATTERN, BLE_TEST_PAYLOAD_LEN);
-        ble_test_send_frame(BLE_TEST_FRAME_CMD_END, ack_payload, BLE_TEST_PAYLOAD_LEN);
+        ble_test_send_frame(BLE_TEST_FRAME_CMD_END, ack_payload, BLE_TEST_PAYLOAD_LEN, FALSE);
 
         /* ===== 计算通过率并判定 ===== */
         /* Step2: 从机收到的0x01包数 vs 工装设置的pkt_total, 计算实际成功率 */
