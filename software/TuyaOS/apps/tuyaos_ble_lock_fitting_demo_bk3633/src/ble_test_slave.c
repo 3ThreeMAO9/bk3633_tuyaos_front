@@ -192,34 +192,19 @@ BOOL_T ble_test_slave_on_write_data(UCHAR_T *p_data, USHORT_T len)
     /* 未进入测试模式: 回显收到的原始数据 */
     if (!s_test.in_test) {
         TAL_PR_INFO("[BLE_TEST] not in test mode, echo back raw (%u bytes)", len);
-        TAL_BLE_DATA_T echo = {
-            .len    = len,
-            .p_data = p_data,
-        };
-        OPERATE_RET ret = tal_ble_server_common_send_with_conn_handle(s_test.conn_handle, &echo);
-        TAL_PR_INFO("[BLE_TEST] echo notify ret=0x%04X conn=0x%04X", ret, s_test.conn_handle);
-        if (ret == OPRT_OK) {
-            s_test.tx_to_host++;
-        }
-        return TRUE;
+        return FALSE;
     }
 
     /* ===== 测试模式: 严格按协议解析 ===== */
     /* 定长 20 字节帧 */
     if (len < BLE_TEST_FRAME_LEN) {
         TAL_PR_WARN("[BLE_TEST] short frame len=%u (<20), echo only", len);
-        TAL_BLE_DATA_T echo = { .len = len, .p_data = p_data };
-        tal_ble_server_common_send_with_conn_handle(s_test.conn_handle, &echo);
-        s_test.tx_to_host++;
         return TRUE;
     }
 
     /* 只认 0x5A 帧头 */
     if (p_data[0] != BLE_TEST_FRAME_HEAD) {
         TAL_PR_WARN("[BLE_TEST] bad head 0x%02X (expect 0x5A), echo", p_data[0]);
-        TAL_BLE_DATA_T echo = { .len = len, .p_data = p_data };
-        tal_ble_server_common_send_with_conn_handle(s_test.conn_handle, &echo);
-        s_test.tx_to_host++;
         return TRUE;
     }
 
