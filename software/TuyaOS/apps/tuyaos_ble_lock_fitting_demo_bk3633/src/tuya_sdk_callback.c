@@ -492,9 +492,10 @@ STATIC OPERATE_RET tuya_app_init(VOID_T)
 
 OPERATE_RET tuya_init_last(VOID_T)
 {
-    //tal_uart_init(TUYA_UART_NUM_0, &tal_uart_cfg);
-    //tal_uart_rx_reg_irq_cb(TUYA_UART_NUM_0, tuya_uart_irq_rx_cb);
-
+#if(ENABLE_LOG == 0)
+    tal_uart_init(TUYA_UART_NUM_0, &tal_uart_cfg);
+    tal_uart_rx_reg_irq_cb(TUYA_UART_NUM_0, tuya_uart_irq_rx_cb);
+#endif
     tuya_ble_protocol_init();
 
 #if defined(TUYA_SDK_TEST) && (TUYA_SDK_TEST == 1)
