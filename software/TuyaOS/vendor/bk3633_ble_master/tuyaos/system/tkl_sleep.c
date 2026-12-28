@@ -13,6 +13,8 @@
 #include "icu.h"
 #include "gpio.h"
 
+extern void uart_printf(const char *fmt, ...);
+
 /***********************************************************************
  ********************* constant ( macro and enum ) *********************
  **********************************************************************/
@@ -43,6 +45,8 @@ OPERATE_RET tkl_cpu_sleep_callback_register(TUYA_SLEEP_CB_T *sleep_cb)
 
 VOID_T tkl_cpu_allow_sleep(VOID_T)
 {
+    uart_printf("[tkl_sleep] allow_sleep enter, mode will set MCU_REDUCE_VO_SLEEP\r\n");
+
 #if (ENABLE_LOG != 0)
     // deinit log printf uart
     tkl_uart_deinit(TUYA_UART_NUM_0);
@@ -50,6 +54,7 @@ VOID_T tkl_cpu_allow_sleep(VOID_T)
 
     bk_system_sleep = TRUE;
     icu_set_sleep_mode(MCU_REDUCE_VO_SLEEP);
+    uart_printf("[tkl_sleep] allow_sleep done, bk_system_sleep=TRUE\r\n");
 }
 
 VOID_T tkl_cpu_force_wakeup(VOID_T)
