@@ -373,6 +373,15 @@ OPERATE_RET tuya_init_first(VOID_T)
     tal_gpio_write(BOARD_POWER_ON_PIN, TUYA_GPIO_LEVEL_HIGH);
 #endif
 
+    // P37 上电即配高阻（输入、无上下拉），避免漏电
+    {
+        TUYA_GPIO_BASE_CFG_T p37_cfg = {
+            .direct = TUYA_GPIO_INPUT,
+            .mode   = TUYA_GPIO_FLOATING,
+        };
+        tal_gpio_init(TUYA_GPIO_NUM_37, &p37_cfg);
+    }
+
     extern VOID_T tuya_memory_init(VOID_T);
     tuya_memory_init();
 
