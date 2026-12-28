@@ -1,8 +1,8 @@
 /**
  * @file ble_test_slave.c
- * @brief 蓝牙收发测试 - 从机侧实现 (依据《蓝牙测试协议》2.22)
+ * @brief 蓝牙收发测试 - 从机侧实现 (依据《蓝牙测试协议》2.25)
  * @version 1.0
- * @date 2026-12-23
+ * @date 2026-12-25
  */
 
 #include "ble_test_slave.h"
@@ -30,15 +30,22 @@
  **********************************************************************/
 
 typedef struct {
-    BOOL_T   in_test;            /* 是否已由按键1进入测试模式 */
+    BOOL_T   in_test;            /* 是否处于测试模式 */
     USHORT_T conn_handle;       /* 当前 peripheral 连接句柄 */
     BOOL_T   connected;         /* 是否处于连接状态 */
 
+    /* 工装下发参数 */
+    UINT16_T pkt_total;         /* 工装设置的测试包数 */
+    UCHAR_T  success_rate;      /* 工装设置的成功率阈值(%) */
+
     /* 统计 */
-    UINT16_T rx_from_host;      /* 从机收到主机包数 */
-    UINT16_T tx_to_host;        /* 从机发回主机包数 */
-    UINT16_T host_total;        /* 主机声称发送包数(来自 0x02) */
-    UINT16_T host_reply;        /* 主机收到回复包数(来自 0x02) */
+    UINT16_T rx_from_host;      /* 从机收到主机0x01帧数 */
+    UINT16_T tx_to_host;        /* 从机发回主机0x01回包数 */
+    UINT16_T host_total;        /* 主机声称发送包数(来自0x02帧) */
+    UINT16_T host_reply;        /* 主机收到回包数(来自0x02帧) */
+
+    /* 结果回调 */
+    BLE_TEST_RESULT_CB result_cb;
 
     TIMER_ID timeout_timer;
 } ble_test_slave_t;
@@ -50,7 +57,7 @@ typedef struct {
 STATIC ble_test_slave_t s_test = {0};
 
 /***********************************************************************
- ********************* function ****************************************
+ ********************* function ******************************************
  **********************************************************************/
 
 /* 计算前 len 字节之和(校验和) */
@@ -94,7 +101,7 @@ STATIC VOID_T ble_test_send_frame(UCHAR_T cmd, UCHAR_T *payload, USHORT_T payloa
     TAL_PR_HEXDUMP_INFO("[BLE_TEST] TX frame:", frame, BLE_TEST_FRAME_LEN);
 }
 
-/* 5 秒超时: 未收到结束命令, 打印当前统计并退出测试 */
+/* 5 秒超时 */
 STATIC VOID_T ble_test_timeout_cb(TIMER_ID timer_id, VOID_T *arg)
 {
     TAL_PR_WARN("[BLE_TEST] timeout 5s, no end-command. rx=%u tx=%u",
@@ -126,17 +133,24 @@ STATIC VOID_T ble_test_timeout_stop(VOID_T)
     }
 }
 
-VOID_T ble_test_slave_start(VOID_T)
+VOID_T ble_test_slave_register_result_cb(BLE_TEST_RESULT_CB cb)
+{
+    s_test.result_cb = cb;
+}
+
+VOID_T ble_test_slave_start(UINT16_T pkt_total, UCHAR_T success_rate)
 {
     /* 重置统计 */
     s_test.in_test     = TRUE;
+    s_test.pkt_total   = pkt_total;
+    s_test.success_rate = success_rate;
     s_test.rx_from_host = 0;
     s_test.tx_to_host   = 0;
     s_test.host_total   = 0;
     s_test.host_reply   = 0;
 
-    TAL_PR_INFO("[BLE_TEST] key1 trigger: enter ble test mode, connected=%d handle=0x%04X",
-                s_test.connected, s_test.conn_handle);
+    TAL_PR_INFO("[BLE_TEST] enter test mode: pkt_total=%u success_rate=%u%% connected=%d handle=0x%04X",
+                pkt_total, success_rate, s_test.connected, s_test.conn_handle);
     if (!s_test.connected) {
         TAL_PR_INFO("[BLE_TEST] waiting for host connect...");
     }
@@ -149,7 +163,7 @@ VOID_T ble_test_slave_on_connect(USHORT_T conn_handle)
     TAL_PR_INFO("[BLE_TEST] peripheral connected, handle=0x%04X, in_test=%d",
                 conn_handle, s_test.in_test);
     if (s_test.in_test) {
-        TAL_PR_INFO("[BLE_TEST] ready: waiting for host 0x01 test frames (20 bytes each)...");
+        TAL_PR_INFO("[BLE_TEST] ready: waiting for host 0x01 test frames...");
     }
 }
 
@@ -160,7 +174,6 @@ VOID_T ble_test_slave_on_disconnect(VOID_T)
     s_test.connected   = FALSE;
     s_test.conn_handle = 0xFFFF;
     ble_test_timeout_stop();
-    /* 断连后退出测试模式, 等待下次按键1触发 */
     s_test.in_test = FALSE;
 }
 
@@ -174,13 +187,11 @@ BOOL_T ble_test_slave_on_write_data(UCHAR_T *p_data, USHORT_T len)
     }
 
     /* 收到任何写数据都打印, 便于调试 */
-    s_test.rx_from_host++;
     TAL_PR_HEXDUMP_INFO("[BLE_TEST] RX raw:", p_data, len);
 
-    /* 未进入测试模式(没按按键1): 仅回显收到的原始数据, 不消费帧(return FALSE) */
+    /* 未进入测试模式: 回显收到的原始数据 */
     if (!s_test.in_test) {
         TAL_PR_INFO("[BLE_TEST] not in test mode, echo back raw (%u bytes)", len);
-        /* 回显: 把收到的原样 Notify 回去 */
         TAL_BLE_DATA_T echo = {
             .len    = len,
             .p_data = p_data,
@@ -190,7 +201,6 @@ BOOL_T ble_test_slave_on_write_data(UCHAR_T *p_data, USHORT_T len)
         if (ret == OPRT_OK) {
             s_test.tx_to_host++;
         }
-        /* return TRUE 表示已消费, 不再落给 Tuya 协议层, 避免误解析 */
         return TRUE;
     }
 
@@ -218,40 +228,82 @@ BOOL_T ble_test_slave_on_write_data(UCHAR_T *p_data, USHORT_T len)
     if (cksum_calc != p_data[19]) {
         TAL_PR_WARN("[BLE_TEST] checksum mismatch: calc=0x%02X recv=0x%02X",
                     cksum_calc, p_data[19]);
-        return TRUE; /* 已识别为测试帧, 但校验失败, 消费掉 */
+        return TRUE;
     }
 
     UCHAR_T cmd = p_data[2];
     TAL_PR_HEXDUMP_INFO("[BLE_TEST] RX frame:", p_data, BLE_TEST_FRAME_LEN);
 
     if (cmd == BLE_TEST_FRAME_CMD_DATA) {
-        /* 0x01: 测试数据命令 -> 原样回包(包号 + 15 字节 0xAA) */
-        ble_test_timeout_start(); /* 收到任意测试帧即刷新 5s 超时 */
+        /* 0x01: 测试数据命令 -> 原样回包 */
+        s_test.rx_from_host++;
+        ble_test_timeout_start();
         UCHAR_T echo_payload[BLE_TEST_PAYLOAD_LEN];
         memcpy(echo_payload, &p_data[3], BLE_TEST_PAYLOAD_LEN);
         ble_test_send_frame(BLE_TEST_FRAME_CMD_DATA, echo_payload, BLE_TEST_PAYLOAD_LEN);
         TAL_PR_INFO("[BLE_TEST] 0x01 echo: rx=%u tx=%u", s_test.rx_from_host, s_test.tx_to_host);
     } else if (cmd == BLE_TEST_FRAME_CMD_END) {
-        /* 0x02: 结束测试命令 -> 回 16 字节全 0xAA 应答, 并打印统计
-         * 协议示例: 5A 10 02 32 00 32 00 50 AA..AA 6E
-         *   [3..4] 测试发送包数(小端) = 0x0032 = 50
-         *   [5..6] 主机收到回复包数(小端) = 0x0032 = 50
-         *   [7]   成功率(1byte) = 0x50 = 80%
-         *   [8..18] 11 字节 0xAA */
+        /* 0x02: 结束测试命令
+         * 帧格式: 5A 10 02 [host_tx_lo] [host_tx_hi] [host_rx_lo] [host_rx_hi] [success_rate] AA..AA [cksum]
+         *   [3..4] 主机发送包数(小端)
+         *   [5..6] 主机收到回复包数(小端)
+         *   [7]   成功率(1byte)
+         */
         s_test.host_total = p_data[3] | (p_data[4] << 8);
         s_test.host_reply  = p_data[5] | (p_data[6] << 8);
         UCHAR_T host_success_rate = p_data[7];
         ble_test_timeout_stop();
 
+        /* 回 0x02 应答: 16字节全0xAA */
         UCHAR_T ack_payload[BLE_TEST_PAYLOAD_LEN];
         memset(ack_payload, BLE_TEST_PATTERN, BLE_TEST_PAYLOAD_LEN);
         ble_test_send_frame(BLE_TEST_FRAME_CMD_END, ack_payload, BLE_TEST_PAYLOAD_LEN);
 
+        /* ===== 计算通过率并判定 ===== */
+        /* Step2: 从机收到的0x01包数 vs 工装设置的pkt_total, 计算实际成功率 */
+        UCHAR_T err = 0x00; /* 0=pass */
+
+        if (s_test.pkt_total > 0) {
+            UINT16_T slave_rate = (s_test.rx_from_host * 100) / s_test.pkt_total;
+            TAL_PR_INFO("[BLE_TEST] slave success rate: %u/%u = %u%% (threshold=%u%%)",
+                        s_test.rx_from_host, s_test.pkt_total, slave_rate, s_test.success_rate);
+            if (slave_rate < s_test.success_rate) {
+                err = 0x01;
+                TAL_PR_WARN("[BLE_TEST] FAIL: slave_rate=%u%% < threshold=%u%%",
+                            slave_rate, s_test.success_rate);
+            }
+        } else {
+            err = 0x01;
+            TAL_PR_WARN("[BLE_TEST] FAIL: pkt_total=0");
+        }
+
+        /* Step3: 计算主机实际成功率 */
+        if (s_test.host_total > 0) {
+            UINT16_T actual_rate = (s_test.host_reply * 100) / s_test.host_total;
+            TAL_PR_INFO("[BLE_TEST] host success rate: %u/%u = %u%% (threshold=%u%%)",
+                        s_test.host_reply, s_test.host_total, actual_rate, s_test.success_rate);
+            if (actual_rate < s_test.success_rate) {
+                err = 0x01;
+                TAL_PR_WARN("[BLE_TEST] FAIL: actual_rate=%u%% < threshold=%u%%",
+                            actual_rate, s_test.success_rate);
+            }
+        } else {
+            err = 0x01;
+            TAL_PR_WARN("[BLE_TEST] FAIL: host_total=0");
+        }
+
         TAL_PR_INFO("[BLE_TEST] ===== summary =====");
-        TAL_PR_INFO("[BLE_TEST] host_tx=%u host_reply=%u success_rate=%u%%",
-                    s_test.host_total, s_test.host_reply, host_success_rate);
+        TAL_PR_INFO("[BLE_TEST] pkt_total=%u success_rate=%u%%", s_test.pkt_total, s_test.success_rate);
         TAL_PR_INFO("[BLE_TEST] slave_rx=%u slave_tx=%u", s_test.rx_from_host, s_test.tx_to_host);
+        TAL_PR_INFO("[BLE_TEST] host_tx=%u host_rx=%u", s_test.host_total, s_test.host_reply);
+        TAL_PR_INFO("[BLE_TEST] err=%u (%s)", err, err ? "FAIL" : "PASS");
         TAL_PR_INFO("[BLE_TEST] =======================");
+
+        /* 通过回调上报结果给 PCBA 协议层 */
+        if (s_test.result_cb) {
+            s_test.result_cb(err, s_test.host_total, s_test.host_reply,
+                             s_test.tx_to_host, s_test.rx_from_host);
+        }
 
         /* 结束后退出测试模式 */
         s_test.in_test = FALSE;

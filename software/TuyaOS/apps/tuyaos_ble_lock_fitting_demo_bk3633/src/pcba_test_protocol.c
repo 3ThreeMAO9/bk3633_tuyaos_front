@@ -459,10 +459,12 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
         case PCBA_CMD_BLE_TEST: {
             /* 2.25 蓝牙收发测试(从机): 5A n 21 [包数2byte] [成功率1byte] [蓝牙名称N]
              * 触发从机进入BLE收发测试模式, 由蓝牙主机连接指定名称进行测试
-             * 回复: 5A 09 A1 [err] [主机发包2] [主机收包2] [从机发包2] [从机收包2]
+             * 收到 0x02 结束命令后才回复 0xA1:
+             *   5A 09 A1 [err] [主机发包2] [主机收包2] [从机发包2] [从机收包2]
              */
             UINT16_T pkt_total = (data_len >= 3) ? (payload[0] | (payload[1] << 8)) : 0;
-            TAL_PR_NOTICE("[PCBA] ble test start: pkt_total=%d", pkt_total);
+            UCHAR_T success_rate = (data_len >= 4) ? payload[2] : 80;
+            TAL_PR_NOTICE("[PCBA] ble test start: pkt_total=%d success_rate=%d%%", pkt_total, success_rate);
 
             /* 设置蓝牙名称: payload[3..] = 蓝牙名称(ASCII), 最大20字节 */
             if (data_len > 3) {
@@ -495,17 +497,8 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
                 }
             }
 
-            /* 对接 ble_test_slave 模块: 进入测试模式 */
-            ble_test_slave_start();
-
-            /* 回复: 5字节data = err(1)+主机发包(2)+主机收包(2)+从机发包(2)+从机收包(2) = 9字节 */
-            UINT8_T resp[9];
-            memset(resp, 0, sizeof(resp));
-            resp[0] = PCBA_ERR_OK;
-            resp[1] = payload[0];  /* 主机发包数 = 请求包数(低字节) */
-            resp[2] = payload[1];  /* 主机发包数(高字节) */
-            /* resp[3..8] = 主机收包数/从机发包数/从机收包数, 测试完成后由ble_test_slave填充 */
-            pcba_send_response(PCBA_CMD_BLE_TEST, resp, 9);
+            /* 对接 ble_test_slave 模块: 进入测试模式 (不立即回复, 等0x02结束后回复) */
+            ble_test_slave_start(pkt_total, success_rate);
             break;
         }
 
@@ -628,6 +621,30 @@ STATIC VOID_T pcba_uart_rx_cb(TUYA_UART_NUM_E port_id, VOID_T *buff, UINT16_T le
  ********************* public api **************************************
  **********************************************************************/
 
+/* BLE测试结果回调: 由 ble_test_slave 在收到0x02结束命令后调用 */
+STATIC VOID_T pcba_ble_test_result_cb(UCHAR_T err, UINT16_T host_tx, UINT16_T host_rx,
+                                       UINT16_T slave_tx, UINT16_T slave_rx)
+{
+    /* 回复 0xA1: 5A 09 A1 [err] [host_tx_lo] [host_tx_hi] [host_rx_lo] [host_rx_hi]
+     *                           [slave_tx_lo] [slave_tx_hi] [slave_rx_lo] [slave_rx_hi]
+     */
+    UINT8_T resp[9];
+    resp[0] = err;
+    resp[1] = host_tx & 0xFF;
+    resp[2] = (host_tx >> 8) & 0xFF;
+    resp[3] = host_rx & 0xFF;
+    resp[4] = (host_rx >> 8) & 0xFF;
+    resp[5] = slave_tx & 0xFF;
+    resp[6] = (slave_tx >> 8) & 0xFF;
+    resp[7] = slave_rx & 0xFF;
+    resp[8] = (slave_rx >> 8) & 0xFF;
+
+    TAL_PR_NOTICE("[PCBA] ble test result: err=%u host_tx=%u host_rx=%u slave_tx=%u slave_rx=%u",
+                  err, host_tx, host_rx, slave_tx, slave_rx);
+
+    pcba_send_response(PCBA_CMD_BLE_TEST, resp, 9);
+}
+
 OPERATE_RET pcba_test_init(VOID_T)
 {
     TAL_UART_CFG_T cfg = {
@@ -663,6 +680,9 @@ OPERATE_RET pcba_test_init(VOID_T)
 
     /* 从Flash加载已烧录的SN(掉电保存) */
     pcba_sn_flash_load();
+
+    /* 注册BLE测试结果回调 */
+    ble_test_slave_register_result_cb(pcba_ble_test_result_cb);
 
     /* 上电读一次电压并缓存 (避免在UART中断里读ADC超时) */
     {
