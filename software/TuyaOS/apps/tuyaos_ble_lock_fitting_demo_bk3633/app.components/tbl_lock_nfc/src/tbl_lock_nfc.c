@@ -57,35 +57,35 @@ STATIC VOID_T nfc_binding_timeout_handler(VOID_T)
 
 OPERATE_RET tbl_lock_nfc_binding_start(UINT16_T malloc_ekeys_sn, UINT32_T add_timeout)
 {
-    tbl_lock_ekeys_independent_clear_locking_info(OPEN_LOCK_TYPE_NFC);
+//     tbl_lock_ekeys_independent_clear_locking_info(OPEN_LOCK_TYPE_NFC);
 
-#if (LATCH_TYPE_NORMAL)
-    tysl_app_mgt_data.lock_stu.bits1.already_unlock = 0;
-    tysl_app_mgt_data.lock_stu.bits1.already_locked = 1;
-#endif
+// #if (LATCH_TYPE_NORMAL)
+//     tysl_app_mgt_data.lock_stu.bits1.already_unlock = 0;
+//     tysl_app_mgt_data.lock_stu.bits1.already_locked = 1;
+// #endif
 
-    tysl_app_mgt_data.nfc_bonding_pwdsn = malloc_ekeys_sn;
-    tysl_app_mgt_data.nfc_cur_stu = NFC_WORK_MODE_BONDING;
-    tdl_nfc_ops.mode_switch(NFC_WORK_MODE_BONDING);
+//     tysl_app_mgt_data.nfc_bonding_pwdsn = malloc_ekeys_sn;
+//     tysl_app_mgt_data.nfc_cur_stu = NFC_WORK_MODE_BONDING;
+//     tdl_nfc_ops.mode_switch(NFC_WORK_MODE_BONDING);
 
-    interactive_nfc_binding_start();
-    tbl_lock_nfc_binding_timeout_timer_reset(add_timeout);
+//     interactive_nfc_binding_start();
+//     tbl_lock_nfc_binding_timeout_timer_reset(add_timeout);
 
     return OPRT_OK;
 }
 
 OPERATE_RET tbl_lock_nfc_binding_broken(VOID_T)
 {
-    if (tysl_app_mgt_data.nfc_cur_stu == NFC_WORK_MODE_BONDING) {
-        tbl_lock_nfc_binding_timeout_timer_stop();
-        tbl_lock_ekeys_cancel_addition_process(OPEN_LOCK_TYPE_NFC, NULL, NULL);
+    // if (tysl_app_mgt_data.nfc_cur_stu == NFC_WORK_MODE_BONDING) {
+    //     tbl_lock_nfc_binding_timeout_timer_stop();
+    //     tbl_lock_ekeys_cancel_addition_process(OPEN_LOCK_TYPE_NFC, NULL, NULL);
 
-        if (tysl_app_mgt_data.local_add_ekeys_condition != CONDITIONS_LOCAL) {
-            interactive_nfc_binding_failed();
-        }
+    //     if (tysl_app_mgt_data.local_add_ekeys_condition != CONDITIONS_LOCAL) {
+    //         interactive_nfc_binding_failed();
+    //     }
 
-        tbl_lock_log_info("nfc binding broken, as link lost or app cancel");
-    }
+    //     tbl_lock_log_info("nfc binding broken, as link lost or app cancel");
+    // }
     return OPRT_OK;
 }
 
@@ -156,156 +156,157 @@ VOID_T tbl_lock_nfc_event_handler(VOID_T *event)
                 /* PCBA产测: 刷卡授权成功上报(触发开锁声光) */
                 extern BOOL_T pcba_test_is_active(VOID_T);
                 if (pcba_test_is_active()) {
-                    /* 测试模式: 只有刷卡测试项激活才上报并开锁, 否则拦截 */
+_                    /* 测试模式: 只有刷卡测试项激活才上报并开锁, 否则拦截 */
                     extern VOID_T pcba_test_report_rfid(VOID_T);
                     pcba_test_report_rfid();
                     tbl_lock_factory_stu_auth_unlock_handler();
                     return;
                 }
             //}
-
-            /* doorlock wakup. low power reminder interactive */
-            tbl_lock_vbat_lowpower_led_indicate();
-
-#if (configCOMBINE_AUTH_ENABLE)
-            /* doorlock wakup. combine auth interactive */
-            if (tysl_app_mgt_data.combine_auth.mode_type != COMBINE_AUTH_NULL)
-                interactive_turn_on_combine_auth_led();
-#endif
-
-            nfc_match_result = tbl_lock_ekeys_ekeys_match_directly(OPEN_LOCK_TYPE_NFC, nfc_card_number.uid, 8, &ekeys_sn);
-            if ((nfc_report->operate_result == NFC_OPERATE_SUCCESS) && \
-                (nfc_match_result >= 0)) {
-
-                tbl_lock_auth_success_open_doorlock_pending(AUTHENTICATION_TYPE_NFC, ekeys_sn);
-            } else {
-                tbl_lock_log_info("nfc match failed, result=%d", nfc_match_result);
-
-                tbl_lock_ekeys_update_match_err_state(OPEN_LOCK_TYPE_NFC, nfc_match_result, ekeys_sn);
-
-                if (!tysl_app_mgt_data.lock_stu.bits1.nfc_locked)
-                    interactive_user_auth_failed();
-                else {
-                    interactive_alarm_continue_retry_errs_locking(OPEN_LOCK_TYPE_NFC);
-                }
-
-#if (KEYPAD_SLEEP_POLICY_AUTH_FAILED || KEYPAD_SLEEP_POLICY_CONTINUE_INPUT_AND_AUTH_FAILED)
-                tbl_lock_pwd_touch_panel_sleep_immediately();
-#endif
-            }
-        } else if (tysl_app_mgt_data.nfc_cur_stu == NFC_WORK_MODE_BONDING) {
-            tbl_lock_nfc_binding_timeout_timer_stop();
-            tysl_app_mgt_data.nfc_cur_stu = NFC_WORK_MODE_LPCD;
-            tdl_nfc_ops.mode_switch(NFC_WORK_MODE_LPCD);
-
-            if (nfc_report->operate_result != NFC_OPERATE_SUCCESS) {
-                /* operate result failed */
-                tbl_lock_log_info("nfc bonding failed=[%d]", nfc_report->operate_result);
-                tbl_lock_ekeys_cancel_addition_process(OPEN_LOCK_TYPE_NFC, NULL, &user_id);
-                interactive_nfc_binding_failed();
-
-                if (tysl_app_mgt_data.local_add_ekeys_condition != CONDITIONS_LOCAL)
-                    tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FAILED, ADD_STEP_FINISH, ADD_RET_FAILED, ADD_RET_RSV);
-
-            } else if (tbl_lock_ekeys_whether_repeat_pending(OPEN_LOCK_TYPE_NFC, nfc_card_number.uid, 8, &ekeys_sn) == OPRT_OK) {
-                /* Modfiy pwd to empty statues */
-                tbl_lock_log_info("nfc card id repeat");
-                tbl_lock_ekeys_cancel_addition_process(OPEN_LOCK_TYPE_NFC, NULL, &user_id);
-                interactive_nfc_repeat_binding_card();
-
-                if (tysl_app_mgt_data.local_add_ekeys_condition != CONDITIONS_LOCAL)
-                    tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FAILED, ADD_STEP_FINISH, ADD_RET_REPEAT, ADD_RET_RSV);
-            } else {
-                tbl_lock_log_info("nfc bonding success");
-                tbl_lock_ekeys_success_add_handler(OPEN_LOCK_TYPE_NFC, tysl_app_mgt_data.nfc_bonding_pwdsn, nfc_card_number.uid, 8);
-
-                /* modify dev factory stu */
-                tbl_lock_settings_exit_factory_mode();
-
-                UINT16_T temp_pwdsn = tbl_lock_ekeys_cal_index_by_store_sn(OPEN_LOCK_TYPE_NFC, tysl_app_mgt_data.nfc_bonding_pwdsn);
-
-                if (tysl_app_mgt_data.local_add_ekeys_condition != CONDITIONS_LOCAL)
-                    tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FINISH, 0x00, ADD_RET_RSV, temp_pwdsn);
-
-                interactive_nfc_binding_success(temp_pwdsn, tysl_app_mgt_data.nfc_add_admin_pending);
-
-#if (configUSE_M2M_MODULE && !TUYA_BLE_FEATURE_EXT_MODULE_ENABLE && !TUYA_M2M_LOW_POWER_DEV)
-                /* sync nfc ekeys list */
-                tbl_lock_nfc_sync_ekeys_list();
-                tbl_lock_log_info("nfc ekeys changed, sync all nfc ekeys");
-#endif
-
-                /* Binding success, reset nfc locking state */
-                tbl_lock_ekeys_independent_clear_locking_info(OPEN_LOCK_TYPE_NFC);
-            }
-
-#if (configSUPPORT_DIGITAL_MENU)
-            tbl_lock_menu_enroll_ekeys_finish_handler();
-#endif
-        }
-    } else if (nfc_evt->sub_evt == NFC_SUB_EVT_BINDING_TIMEOUT) {
-        tbl_lock_log_info("nfc binding timeout");
-
-        tbl_lock_nfc_binding_timeout_timer_stop();
-        nfc_binding_timeout_handler();
-        interactive_nfc_binding_failed();
-    }
-#if (HOMEKEY_ACCESS_ENABLE)
-    else if (nfc_evt->sub_evt == NFC_SUB_EVT_HOMEKEY_TAP_UNLOCK) {
-        nfc_msg_t *nfc_report = (nfc_msg_t *)(&nfc_evt->nfc_msg);
-
-        if (tysl_app_mgt_data.lock_stu.bits1.nfc_unusable || tysl_app_mgt_data.lock_stu.bits1.ekeys_unusable) {
-            tbl_lock_log_info("nfc unusable");
-            return;
-        }
-
-        if (tysl_app_mgt_data.lock_stu.bits1.nfc_locked || tysl_app_mgt_data.lock_stu.bits1.ekeys_locked) {
-            tbl_lock_log_info("nfc locked");
-            interactive_alarm_continue_retry_errs_locking(OPEN_LOCK_TYPE_NFC);
-            return;
-        }
-
-        if (OPRT_OK != tbl_lock_already_unlock_pending_handler(OPEN_LOCK_TYPE_NFC)) {
-            return;
-        }
-
-        if (tysl_app_mgt_data.lock_stu.bits1.lock_factory_stu) {
-            tbl_lock_factory_stu_auth_unlock_handler();
-            return;
-        }
-
-        /* doorlock wakup. low power reminder interactive */
-        tbl_lock_vbat_lowpower_led_indicate();
-
-#if (configCOMBINE_AUTH_ENABLE)
-        /* doorlock wakup. combine auth interactive */
-        if (tysl_app_mgt_data.combine_auth.mode_type != COMBINE_AUTH_NULL)
-            interactive_turn_on_combine_auth_led();
-#endif
-
-        tbl_lock_log_info("homekey tap to unlock, result=%d", nfc_evt->nfc_msg.operate_result);
-        if (nfc_report->operate_result == TRUE) {
-            tuya_smartlock_operate_doorlock(TRUE, OPEN_LOCK_WITH_CLOSE, AUTHENTICATION_TYPE_HOMEKIT, 0xFFFF);
-        } else {
-            // tbl_lock_ekeys_update_match_err_state(OPEN_LOCK_TYPE_NFC, nfc_match_result, ekeys_sn);
-
-            // if (!tysl_app_mgt_data.lock_stu.bits1.nfc_locked)
-            //     interactive_user_auth_failed();
-            // else {
-            //     interactive_alarm_continue_retry_errs_locking(OPEN_LOCK_TYPE_NFC);
-            // }
-
-            interactive_user_auth_failed();
-
-#if (KEYPAD_SLEEP_POLICY_AUTH_FAILED || KEYPAD_SLEEP_POLICY_CONTINUE_INPUT_AND_AUTH_FAILED)
-            tbl_lock_pwd_touch_panel_sleep_immediately();
-#endif
         }
     }
-#endif
-    else {
-        tbl_lock_log_info("unknow nfc sub evt");
-    }
+//             /* doorlock wakup. low power reminder interactive */
+//             tbl_lock_vbat_lowpower_led_indicate();
+
+// #if (configCOMBINE_AUTH_ENABLE)
+//             /* doorlock wakup. combine auth interactive */
+//             if (tysl_app_mgt_data.combine_auth.mode_type != COMBINE_AUTH_NULL)
+//                 interactive_turn_on_combine_auth_led();
+// #endif
+
+//             nfc_match_result = tbl_lock_ekeys_ekeys_match_directly(OPEN_LOCK_TYPE_NFC, nfc_card_number.uid, 8, &ekeys_sn);
+//             if ((nfc_report->operate_result == NFC_OPERATE_SUCCESS) && \
+//                 (nfc_match_result >= 0)) {
+
+//                 tbl_lock_auth_success_open_doorlock_pending(AUTHENTICATION_TYPE_NFC, ekeys_sn);
+//             } else {
+//                 tbl_lock_log_info("nfc match failed, result=%d", nfc_match_result);
+
+//                 tbl_lock_ekeys_update_match_err_state(OPEN_LOCK_TYPE_NFC, nfc_match_result, ekeys_sn);
+
+//                 if (!tysl_app_mgt_data.lock_stu.bits1.nfc_locked)
+//                     interactive_user_auth_failed();
+//                 else {
+//                     interactive_alarm_continue_retry_errs_locking(OPEN_LOCK_TYPE_NFC);
+//                 }
+
+// #if (KEYPAD_SLEEP_POLICY_AUTH_FAILED || KEYPAD_SLEEP_POLICY_CONTINUE_INPUT_AND_AUTH_FAILED)
+//                 tbl_lock_pwd_touch_panel_sleep_immediately();
+// #endif
+//             }
+//         } else if (tysl_app_mgt_data.nfc_cur_stu == NFC_WORK_MODE_BONDING) {
+//             tbl_lock_nfc_binding_timeout_timer_stop();
+//             tysl_app_mgt_data.nfc_cur_stu = NFC_WORK_MODE_LPCD;
+//             tdl_nfc_ops.mode_switch(NFC_WORK_MODE_LPCD);
+
+//             if (nfc_report->operate_result != NFC_OPERATE_SUCCESS) {
+//                 /* operate result failed */
+//                 tbl_lock_log_info("nfc bonding failed=[%d]", nfc_report->operate_result);
+//                 tbl_lock_ekeys_cancel_addition_process(OPEN_LOCK_TYPE_NFC, NULL, &user_id);
+//                 interactive_nfc_binding_failed();
+
+//                 if (tysl_app_mgt_data.local_add_ekeys_condition != CONDITIONS_LOCAL)
+//                     tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FAILED, ADD_STEP_FINISH, ADD_RET_FAILED, ADD_RET_RSV);
+
+//             } else if (tbl_lock_ekeys_whether_repeat_pending(OPEN_LOCK_TYPE_NFC, nfc_card_number.uid, 8, &ekeys_sn) == OPRT_OK) {
+//                 /* Modfiy pwd to empty statues */
+//                 tbl_lock_log_info("nfc card id repeat");
+//                 tbl_lock_ekeys_cancel_addition_process(OPEN_LOCK_TYPE_NFC, NULL, &user_id);
+//                 interactive_nfc_repeat_binding_card();
+
+//                 if (tysl_app_mgt_data.local_add_ekeys_condition != CONDITIONS_LOCAL)
+//                     tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FAILED, ADD_STEP_FINISH, ADD_RET_REPEAT, ADD_RET_RSV);
+//             } else {
+//                 tbl_lock_log_info("nfc bonding success");
+//                 tbl_lock_ekeys_success_add_handler(OPEN_LOCK_TYPE_NFC, tysl_app_mgt_data.nfc_bonding_pwdsn, nfc_card_number.uid, 8);
+
+//                 /* modify dev factory stu */
+//                 tbl_lock_settings_exit_factory_mode();
+
+//                 UINT16_T temp_pwdsn = tbl_lock_ekeys_cal_index_by_store_sn(OPEN_LOCK_TYPE_NFC, tysl_app_mgt_data.nfc_bonding_pwdsn);
+
+//                 if (tysl_app_mgt_data.local_add_ekeys_condition != CONDITIONS_LOCAL)
+//                     tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FINISH, 0x00, ADD_RET_RSV, temp_pwdsn);
+
+//                 interactive_nfc_binding_success(temp_pwdsn, tysl_app_mgt_data.nfc_add_admin_pending);
+
+// #if (configUSE_M2M_MODULE && !TUYA_BLE_FEATURE_EXT_MODULE_ENABLE && !TUYA_M2M_LOW_POWER_DEV)
+//                 /* sync nfc ekeys list */
+//                 tbl_lock_nfc_sync_ekeys_list();
+//                 tbl_lock_log_info("nfc ekeys changed, sync all nfc ekeys");
+// #endif
+
+//                 /* Binding success, reset nfc locking state */
+//                 tbl_lock_ekeys_independent_clear_locking_info(OPEN_LOCK_TYPE_NFC);
+//             }
+
+// #if (configSUPPORT_DIGITAL_MENU)
+//             tbl_lock_menu_enroll_ekeys_finish_handler();
+// #endif
+//         }
+//     } else if (nfc_evt->sub_evt == NFC_SUB_EVT_BINDING_TIMEOUT) {
+//         tbl_lock_log_info("nfc binding timeout");
+
+//         tbl_lock_nfc_binding_timeout_timer_stop();
+//         nfc_binding_timeout_handler();
+//         interactive_nfc_binding_failed();
+//     }
+// #if (HOMEKEY_ACCESS_ENABLE)
+//     else if (nfc_evt->sub_evt == NFC_SUB_EVT_HOMEKEY_TAP_UNLOCK) {
+//         nfc_msg_t *nfc_report = (nfc_msg_t *)(&nfc_evt->nfc_msg);
+
+//         if (tysl_app_mgt_data.lock_stu.bits1.nfc_unusable || tysl_app_mgt_data.lock_stu.bits1.ekeys_unusable) {
+//             tbl_lock_log_info("nfc unusable");
+//             return;
+//         }
+
+//         if (tysl_app_mgt_data.lock_stu.bits1.nfc_locked || tysl_app_mgt_data.lock_stu.bits1.ekeys_locked) {
+//             tbl_lock_log_info("nfc locked");
+//             interactive_alarm_continue_retry_errs_locking(OPEN_LOCK_TYPE_NFC);
+//             return;
+//         }
+
+//         if (OPRT_OK != tbl_lock_already_unlock_pending_handler(OPEN_LOCK_TYPE_NFC)) {
+//             return;
+//         }
+
+//         if (tysl_app_mgt_data.lock_stu.bits1.lock_factory_stu) {
+//             tbl_lock_factory_stu_auth_unlock_handler();
+//             return;
+//         }
+
+//         /* doorlock wakup. low power reminder interactive */
+//         tbl_lock_vbat_lowpower_led_indicate();
+
+// #if (configCOMBINE_AUTH_ENABLE)
+//         /* doorlock wakup. combine auth interactive */
+//         if (tysl_app_mgt_data.combine_auth.mode_type != COMBINE_AUTH_NULL)
+//             interactive_turn_on_combine_auth_led();
+// #endif
+
+//         tbl_lock_log_info("homekey tap to unlock, result=%d", nfc_evt->nfc_msg.operate_result);
+//         if (nfc_report->operate_result == TRUE) {
+//             tuya_smartlock_operate_doorlock(TRUE, OPEN_LOCK_WITH_CLOSE, AUTHENTICATION_TYPE_HOMEKIT, 0xFFFF);
+//         } else {
+//             // tbl_lock_ekeys_update_match_err_state(OPEN_LOCK_TYPE_NFC, nfc_match_result, ekeys_sn);
+
+//             // if (!tysl_app_mgt_data.lock_stu.bits1.nfc_locked)
+//             //     interactive_user_auth_failed();
+//             // else {
+//             //     interactive_alarm_continue_retry_errs_locking(OPEN_LOCK_TYPE_NFC);
+//             // }
+
+//             interactive_user_auth_failed();
+
+// #if (KEYPAD_SLEEP_POLICY_AUTH_FAILED || KEYPAD_SLEEP_POLICY_CONTINUE_INPUT_AND_AUTH_FAILED)
+//             tbl_lock_pwd_touch_panel_sleep_immediately();
+// #endif
+//         }
+//     }
+// #endif
+//     else {
+//         tbl_lock_log_info("unknow nfc sub evt");
+//     }
 }
 
 #endif // (configUSE_NFC_MODULE)

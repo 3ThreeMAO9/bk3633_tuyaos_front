@@ -112,9 +112,9 @@
 //
 // CONFIG_EKEYS_ALLOCATION_POLICY_UNIFIED is not set
 #define EKEYS_ALLOCATION_POLICY_INDEPENDENT 1
-#define EKEYS_FP_CAPACITY 20
-#define EKEYS_PWD_CAPACITY 20
-#define EKEYS_NFC_CAPACITY 20
+#define EKEYS_FP_CAPACITY 0
+#define EKEYS_PWD_CAPACITY 0
+#define EKEYS_NFC_CAPACITY 0
 #define EKEYS_LOCKING_POLICY_INDEPENDENT 1
 // CONFIG_EKEYS_LOCKING_POLICY_UNIFIED is not set
 #define EKEYS_LOCKING_FP_TRIALS_NUMS 8//试错次数
@@ -196,7 +196,7 @@
 //
 // tbl_lock_fp config
 //
-#define configUSE_FP_MODULE 1   // 前板无指纹硬件, 关闭省约 3.9KB (tdd_fp_protocol + tdd_fp_comm + tdd_fp_port)
+#define configUSE_FP_MODULE 0   // 前板无指纹硬件, 关闭省约 3.9KB (tdd_fp_protocol + tdd_fp_comm + tdd_fp_port)
 #define FP_ENROLL_TIMEOUT_DURATION 30000
 // end of tbl_lock_fp config
 
@@ -218,12 +218,12 @@
 #define KEYPAD_SUPPORT_MULTIPLEX_DOORBELL 0//门铃复用键盘按键
 #define KEYPAD_MULTIPLEX_DOORBELL_KEYNUM 11
 #define VIRTUAL_PWD_MAX_VIRTUAL_KEY_NUM 16
-#define SUPPORT_ALGORITHM_PWD 1
-#define configUSE_OFFLINE_PWD 1
+#define SUPPORT_ALGORITHM_PWD 0
+#define configUSE_OFFLINE_PWD 0
 #define configUSE_DYNAMIC_PWD 0   // 关动态密码: 省 pow/数学库+printfa 约 9KB
 #define DYNAMIC_PWD_PER_WINDOW_USED_NUMS 0
 #define KEYPAD_WAKEUP_INDEPENDENT 0//触摸唤醒第一个键值丢弃
-#define KEYPAD_SUPPORT_LONG_PRESS 1
+#define KEYPAD_SUPPORT_LONG_PRESS 0
 #define KEYPAD_TOUCH_AUTO_SLEEP_PEROID 6000
 #define KEYPAD_SLEEP_POLICY_CONTINUE_INPUT_CANCEL 1
 // CONFIG_KEYPAD_SLEEP_POLICY_AUTH_FAILED is not set

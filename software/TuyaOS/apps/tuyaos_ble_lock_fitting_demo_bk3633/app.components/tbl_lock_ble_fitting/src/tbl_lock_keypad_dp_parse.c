@@ -167,233 +167,233 @@ OPERATE_RET tbl_lock_public_dp_parse(UINT8_T channel, VOID_T *dp_object)
     INT32_T err_code;
     OPERATE_RET ret = OPRT_OK;
 
-    tuya_dp_m2m_object_t *pdata = (tuya_dp_m2m_object_t *)(dp_object);
-    tbl_lock_log_info("dp data parse, dp_id->[%d] dp_tp->[%d] dp_len->[%d]", pdata->dp_id, pdata->dp_tp, pdata->dp_len);
-    tbl_lock_log_hexdump_info("dp_data", pdata->dp_data, pdata->dp_len);
+    // tuya_dp_m2m_object_t *pdata = (tuya_dp_m2m_object_t *)(dp_object);
+    // tbl_lock_log_info("dp data parse, dp_id->[%d] dp_tp->[%d] dp_len->[%d]", pdata->dp_id, pdata->dp_tp, pdata->dp_len);
+    // tbl_lock_log_hexdump_info("dp_data", pdata->dp_data, pdata->dp_len);
 
-    switch (pdata->dp_id) {
-        case TUYA_DP_ADD_OLT: {
-            tuya_add_dp_type *add_dp_info = (tuya_add_dp_type *)(&pdata->dp_data[0]);
+//     switch (pdata->dp_id) {
+//         case TUYA_DP_ADD_OLT: {
+//             tuya_add_dp_type *add_dp_info = (tuya_add_dp_type *)(&pdata->dp_data[0]);
 
-            if (add_dp_info->step == ADD_STEP_START) {
+//             if (add_dp_info->step == ADD_STEP_START) {
 
-                /* pending current is adding */
-#if (configUSE_FP_MODULE)
-                if (tysl_app_mgt_data.fp.cur_stu == BM_WORK_MODE_ENROLL) {
-                    tuya_add_dp_report conflict_report;
+//                 /* pending current is adding */
+// #if (configUSE_FP_MODULE)
+//                 if (tysl_app_mgt_data.fp.cur_stu == BM_WORK_MODE_ENROLL) {
+//                     tuya_add_dp_report conflict_report;
 
-                    memcpy(&conflict_report.slave_id, &add_dp_info->slave_id, 7);
+//                     memcpy(&conflict_report.slave_id, &add_dp_info->slave_id, 7);
 
-                    conflict_report.step        = ADD_STEP_START;
-                    conflict_report.capture_cnt = 1;
-                    conflict_report.reslut      = ADD_RET_RSV;
-                    tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&conflict_report, SIZEOF(tuya_add_dp_report));
+//                     conflict_report.step        = ADD_STEP_START;
+//                     conflict_report.capture_cnt = 1;
+//                     conflict_report.reslut      = ADD_RET_RSV;
+//                     tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&conflict_report, SIZEOF(tuya_add_dp_report));
 
-                    conflict_report.step        = ADD_STEP_FAILED;
-                    conflict_report.capture_cnt = ADD_STEP_FINISH;
-                    conflict_report.reslut      = ADD_ERR_FP_BEING_ENROLL;
-                    tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&conflict_report, SIZEOF(tuya_add_dp_report));
-                    return ret;
-                }
-#endif
+//                     conflict_report.step        = ADD_STEP_FAILED;
+//                     conflict_report.capture_cnt = ADD_STEP_FINISH;
+//                     conflict_report.reslut      = ADD_ERR_FP_BEING_ENROLL;
+//                     tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&conflict_report, SIZEOF(tuya_add_dp_report));
+//                     return ret;
+//                 }
+// #endif
 
-#if (configUSE_NFC_MODULE)
-                if (tysl_app_mgt_data.nfc_cur_stu == NFC_WORK_MODE_BONDING) {
-                    tuya_add_dp_report conflict_report;
+// #if (configUSE_NFC_MODULE)
+//                 if (tysl_app_mgt_data.nfc_cur_stu == NFC_WORK_MODE_BONDING) {
+//                     tuya_add_dp_report conflict_report;
 
-                    memcpy(&conflict_report.slave_id, &add_dp_info->slave_id, 7);
+//                     memcpy(&conflict_report.slave_id, &add_dp_info->slave_id, 7);
 
-                    conflict_report.step        = ADD_STEP_START;
-                    conflict_report.capture_cnt = 1;
-                    conflict_report.reslut      = ADD_RET_RSV;
-                    tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&conflict_report, SIZEOF(tuya_add_dp_report));
+//                     conflict_report.step        = ADD_STEP_START;
+//                     conflict_report.capture_cnt = 1;
+//                     conflict_report.reslut      = ADD_RET_RSV;
+//                     tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&conflict_report, SIZEOF(tuya_add_dp_report));
 
-                    conflict_report.step        = ADD_STEP_FAILED;
-                    conflict_report.capture_cnt = ADD_STEP_FINISH;
-                    conflict_report.reslut      = ADD_ERR_NFC_BEING_BONDING;
-                    tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&conflict_report, SIZEOF(tuya_add_dp_report));
-                    return ret;
-                }
-#endif
+//                     conflict_report.step        = ADD_STEP_FAILED;
+//                     conflict_report.capture_cnt = ADD_STEP_FINISH;
+//                     conflict_report.reslut      = ADD_ERR_NFC_BEING_BONDING;
+//                     tbl_lock_dp_object_report(TUYA_DP_ADD_OLT, DT_RAW, (UINT8_T *)&conflict_report, SIZEOF(tuya_add_dp_report));
+//                     return ret;
+//                 }
+// #endif
 
-                /* cache add dp info used for reply */
-                memcpy(&add_dp_report.slave_id, &add_dp_info->slave_id, 7);
-                add_dp_report.capture_cnt = 1;
-                add_dp_report.reslut = 0;
+//                 /* cache add dp info used for reply */
+//                 memcpy(&add_dp_report.slave_id, &add_dp_info->slave_id, 7);
+//                 add_dp_report.capture_cnt = 1;
+//                 add_dp_report.reslut = 0;
 
-                err_code = tbl_lock_common_online_dp_add_ekeys_handler(add_dp_info);
-                tbl_lock_log_info("add open lock type dp, err code->[%d]", err_code);
+//                 err_code = tbl_lock_common_online_dp_add_ekeys_handler(add_dp_info);
+//                 tbl_lock_log_info("add open lock type dp, err code->[%d]", err_code);
 
-                if (err_code != ADD_ERR_NULL) {
-                    tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_START, add_dp_report.capture_cnt, ADD_RET_RSV, ADD_RET_RSV);
+//                 if (err_code != ADD_ERR_NULL) {
+//                     tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_START, add_dp_report.capture_cnt, ADD_RET_RSV, ADD_RET_RSV);
 
-                    tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FAILED, ADD_STEP_FINISH, err_code, ADD_RET_RSV);
-                } else if (add_dp_info->open_lock_type != OPEN_LOCK_TYPE_PWD) {
-                    tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_START, add_dp_report.capture_cnt, ADD_RET_RSV, ADD_RET_RSV);
-                } else {
-                    tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FINISH, 0x00, ADD_RET_RSV, ADD_RET_RSV);
-                }
-            } else if (add_dp_info->step == ADD_STEP_APP_CANCEL) {
-                /* cache add dp info used for reply */
-                memcpy(&add_dp_report.slave_id, &add_dp_info->slave_id, 7);
-                add_dp_report.capture_cnt = 1;
-                add_dp_report.reslut = 0;
+//                     tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FAILED, ADD_STEP_FINISH, err_code, ADD_RET_RSV);
+//                 } else if (add_dp_info->open_lock_type != OPEN_LOCK_TYPE_PWD) {
+//                     tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_START, add_dp_report.capture_cnt, ADD_RET_RSV, ADD_RET_RSV);
+//                 } else {
+//                     tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_FINISH, 0x00, ADD_RET_RSV, ADD_RET_RSV);
+//                 }
+//             } else if (add_dp_info->step == ADD_STEP_APP_CANCEL) {
+//                 /* cache add dp info used for reply */
+//                 memcpy(&add_dp_report.slave_id, &add_dp_info->slave_id, 7);
+//                 add_dp_report.capture_cnt = 1;
+//                 add_dp_report.reslut = 0;
 
-                tbl_lock_common_online_dp_cancel_add_ekeys((ENUM_OPEN_LOCK_EKEYS_TYPE)add_dp_info->open_lock_type);
-                tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_APP_CANCEL, 0x00, ADD_RET_FAILED, ADD_RET_RSV);
-            }
-        } break;
+//                 tbl_lock_common_online_dp_cancel_add_ekeys((ENUM_OPEN_LOCK_EKEYS_TYPE)add_dp_info->open_lock_type);
+//                 tbl_lock_dp_response_add_ekeys_stu(ADD_STEP_APP_CANCEL, 0x00, ADD_RET_FAILED, ADD_RET_RSV);
+//             }
+//         } break;
 
-        case TUYA_DP_CFG_OLT: {
-            tuya_cfg_dp_type *cfg_dp_info = (tuya_cfg_dp_type *)(&pdata->dp_data[0]);
+//         case TUYA_DP_CFG_OLT: {
+//             tuya_cfg_dp_type *cfg_dp_info = (tuya_cfg_dp_type *)(&pdata->dp_data[0]);
 
-            err_code = tbl_lock_common_online_dp_config_ekeys(cfg_dp_info);
-            tbl_lock_log_info("cfg open lock type dp, err code->[%d]", err_code);
+//             err_code = tbl_lock_common_online_dp_config_ekeys(cfg_dp_info);
+//             tbl_lock_log_info("cfg open lock type dp, err code->[%d]", err_code);
 
-            memcpy(report, &cfg_dp_info->slave_id, 7);
-            report[7] = cfg_dp_info->open_lock_cnt;
-            report[8] = (err_code == OP_CODE_SUCCESS) ? (TY_CFG_SUCCESS) : (TY_CFG_FAILED);
-            tbl_lock_dp_object_report(TUYA_DP_CFG_OLT, DT_RAW, report, 9);
-        } break;
+//             memcpy(report, &cfg_dp_info->slave_id, 7);
+//             report[7] = cfg_dp_info->open_lock_cnt;
+//             report[8] = (err_code == OP_CODE_SUCCESS) ? (TY_CFG_SUCCESS) : (TY_CFG_FAILED);
+//             tbl_lock_dp_object_report(TUYA_DP_CFG_OLT, DT_RAW, report, 9);
+//         } break;
 
-        case TUYA_DP_DEL_OLT: {
-            tuya_del_dp_type *del_dp_info = (tuya_del_dp_type *)(&pdata->dp_data[0]);
-            err_code = tbl_lock_common_online_dp_delete_ekeys(del_dp_info);
-            tbl_lock_log_info("del open lock type dp, err code->[%d]", err_code);
+//         case TUYA_DP_DEL_OLT: {
+//             tuya_del_dp_type *del_dp_info = (tuya_del_dp_type *)(&pdata->dp_data[0]);
+//             err_code = tbl_lock_common_online_dp_delete_ekeys(del_dp_info);
+//             tbl_lock_log_info("del open lock type dp, err code->[%d]", err_code);
 
-            memcpy(report, del_dp_info, 8);
-            report[8] = (err_code == OP_CODE_SUCCESS) ? (TY_DEL_SUCCESS) : (TY_DEL_FAILED);
-            tbl_lock_dp_object_report(TUYA_DP_DEL_OLT, DT_RAW, report, 9);
-        } break;
+//             memcpy(report, del_dp_info, 8);
+//             report[8] = (err_code == OP_CODE_SUCCESS) ? (TY_DEL_SUCCESS) : (TY_DEL_FAILED);
+//             tbl_lock_dp_object_report(TUYA_DP_DEL_OLT, DT_RAW, report, 9);
+//         } break;
 
-        case TUYA_DP_SYNC_ALL_OPEN_LOCK_TYPE_LIST: {
-            tbl_lock_log_info("sync all open lock type", pdata->dp_data, pdata->dp_len);
-            tbl_lock_common_online_dp_sync_all_ekeys_list(pdata->dp_data, pdata->dp_len);
-        } break;
+//         case TUYA_DP_SYNC_ALL_OPEN_LOCK_TYPE_LIST: {
+//             tbl_lock_log_info("sync all open lock type", pdata->dp_data, pdata->dp_len);
+//             tbl_lock_common_online_dp_sync_all_ekeys_list(pdata->dp_data, pdata->dp_len);
+//         } break;
 
-#if (configUSE_PWD_MODULE)
-        case TUYA_DP_ADD_TEMPORARY_PWD: {
-            UINT16_T malloc_pwd_sn;
-            tuya_add_tmp_pwd_type_with_type *add_tmp_pwd_info = (tuya_add_tmp_pwd_type_with_type *)(&pdata->dp_data[0]);
+// #if (configUSE_PWD_MODULE)
+//         case TUYA_DP_ADD_TEMPORARY_PWD: {
+//             UINT16_T malloc_pwd_sn;
+//             tuya_add_tmp_pwd_type_with_type *add_tmp_pwd_info = (tuya_add_tmp_pwd_type_with_type *)(&pdata->dp_data[0]);
 
-            err_code = tbl_lock_common_online_dp_add_temporary_pwd_with_type(add_tmp_pwd_info, &malloc_pwd_sn);
-            tbl_lock_log_info("add temporary pwd, err code->[%d]", err_code);
+//             err_code = tbl_lock_common_online_dp_add_temporary_pwd_with_type(add_tmp_pwd_info, &malloc_pwd_sn);
+//             tbl_lock_log_info("add temporary pwd, err code->[%d]", err_code);
 
-            memcpy(report, &pdata->dp_data[0], 2);
-            if (err_code == OP_CODE_SUCCESS) {
-                report[2] = (UINT8_T)malloc_pwd_sn;
-                report[3] = TY_OP_TMP_PWD_SUCCESS;
-            } else if (err_code == OP_CODE_ERR_PWDSN_CAPACITY_FULL) {
-                report[2] = 0xFF;
-                report[3] = TY_OP_TMP_PWDSN_CAPACITY_FULL;
-            } else {
-                report[2] = 0xFF;
-                report[3] = TY_OP_TMP_PWD_FAILED;
-            }
+//             memcpy(report, &pdata->dp_data[0], 2);
+//             if (err_code == OP_CODE_SUCCESS) {
+//                 report[2] = (UINT8_T)malloc_pwd_sn;
+//                 report[3] = TY_OP_TMP_PWD_SUCCESS;
+//             } else if (err_code == OP_CODE_ERR_PWDSN_CAPACITY_FULL) {
+//                 report[2] = 0xFF;
+//                 report[3] = TY_OP_TMP_PWDSN_CAPACITY_FULL;
+//             } else {
+//                 report[2] = 0xFF;
+//                 report[3] = TY_OP_TMP_PWD_FAILED;
+//             }
 
-            tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 4);
-        } break;
+//             tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 4);
+//         } break;
 
-        case TUYA_DP_DEL_TEMPORARY_PWD: {
-            err_code = tbl_lock_common_online_dp_del_temporary_pwd(pdata->dp_data[2]);
-            tbl_lock_log_info("del temporary pwd, err code->[%d]", err_code);
+//         case TUYA_DP_DEL_TEMPORARY_PWD: {
+//             err_code = tbl_lock_common_online_dp_del_temporary_pwd(pdata->dp_data[2]);
+//             tbl_lock_log_info("del temporary pwd, err code->[%d]", err_code);
 
-            memcpy(report, &pdata->dp_data[0], 3);
-            report[3] = (err_code == OP_CODE_SUCCESS) ? (TY_OP_TMP_PWD_SUCCESS) : (TY_OP_TMP_PWD_FAILED);
+//             memcpy(report, &pdata->dp_data[0], 3);
+//             report[3] = (err_code == OP_CODE_SUCCESS) ? (TY_OP_TMP_PWD_SUCCESS) : (TY_OP_TMP_PWD_FAILED);
 
-            tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 4);
-        } break;
+//             tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 4);
+//         } break;
 
-        case TUYA_DP_CFG_TEMPORARY_PWD: {
-            tuya_cfg_tmp_pwd_type *cfg_tmp_pwd_info = (tuya_cfg_tmp_pwd_type *)(&pdata->dp_data[0]);
+//         case TUYA_DP_CFG_TEMPORARY_PWD: {
+//             tuya_cfg_tmp_pwd_type *cfg_tmp_pwd_info = (tuya_cfg_tmp_pwd_type *)(&pdata->dp_data[0]);
 
-            err_code = tbl_lock_common_online_dp_cfg_temporary_pwd_with_type(cfg_tmp_pwd_info);
-            tbl_lock_log_info("cfg temporary pwd, err code->[%d]", err_code);
+//             err_code = tbl_lock_common_online_dp_cfg_temporary_pwd_with_type(cfg_tmp_pwd_info);
+//             tbl_lock_log_info("cfg temporary pwd, err code->[%d]", err_code);
 
-            memcpy(report, &pdata->dp_data[0], 3);
-            report[3] = (err_code == OP_CODE_SUCCESS) ? (TY_OP_TMP_PWD_SUCCESS) : (TY_OP_TMP_PWD_FAILED);
+//             memcpy(report, &pdata->dp_data[0], 3);
+//             report[3] = (err_code == OP_CODE_SUCCESS) ? (TY_OP_TMP_PWD_SUCCESS) : (TY_OP_TMP_PWD_FAILED);
 
-            tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 4);
-        } break;
-#endif
+//             tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 4);
+//         } break;
+// #endif
 
-        case TUYA_DP_ADD_BLUETOOTH_KEY: {
-            tuya_add_btkey_type *add_info = (tuya_add_btkey_type *)(&pdata->dp_data[0]);
-            err_code = tbl_lock_fitting_dp_add_btkey(add_info);
+//         case TUYA_DP_ADD_BLUETOOTH_KEY: {
+//             tuya_add_btkey_type *add_info = (tuya_add_btkey_type *)(&pdata->dp_data[0]);
+//             err_code = tbl_lock_fitting_dp_add_btkey(add_info);
 
-            memcpy(report, &pdata->dp_data[0], 21);
-            report[21] = (err_code == OP_CODE_SUCCESS) ? (0x00) : (0x01);
-            tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 22);
-        } break;
+//             memcpy(report, &pdata->dp_data[0], 21);
+//             report[21] = (err_code == OP_CODE_SUCCESS) ? (0x00) : (0x01);
+//             tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 22);
+//         } break;
 
-        case TUYA_DP_DEL_BLUETOOTH_KEY: {
-            tuya_del_btkey_type *del_info = (tuya_del_btkey_type *)(&pdata->dp_data[0]);
-            err_code = tbl_lock_fitting_dp_del_btkey(del_info);
+//         case TUYA_DP_DEL_BLUETOOTH_KEY: {
+//             tuya_del_btkey_type *del_info = (tuya_del_btkey_type *)(&pdata->dp_data[0]);
+//             err_code = tbl_lock_fitting_dp_del_btkey(del_info);
 
-            memcpy(report, &pdata->dp_data[0], 2);
-            report[2] = (err_code == OP_CODE_SUCCESS) ? (0x00) : (0x01);
-            tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 3);
-        } break;
+//             memcpy(report, &pdata->dp_data[0], 2);
+//             report[2] = (err_code == OP_CODE_SUCCESS) ? (0x00) : (0x01);
+//             tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 3);
+//         } break;
 
-        case TUYA_DP_CFG_BLUETOOTH_KEY: {
-            tuya_cfg_btkey_type *cfg_info = (tuya_cfg_btkey_type *)(&pdata->dp_data[0]);
-            err_code = tbl_lock_fitting_dp_cfg_btkey(cfg_info);
+//         case TUYA_DP_CFG_BLUETOOTH_KEY: {
+//             tuya_cfg_btkey_type *cfg_info = (tuya_cfg_btkey_type *)(&pdata->dp_data[0]);
+//             err_code = tbl_lock_fitting_dp_cfg_btkey(cfg_info);
 
-            memcpy(report, &pdata->dp_data[0], 21);
-            report[21] = (err_code == OP_CODE_SUCCESS) ? (0x00) : (0x01);
-            tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 22);
-        } break;
+//             memcpy(report, &pdata->dp_data[0], 21);
+//             report[21] = (err_code == OP_CODE_SUCCESS) ? (0x00) : (0x01);
+//             tbl_lock_dp_object_report(pdata->dp_id, DT_RAW, report, 22);
+//         } break;
 
-#if (configUSE_OFFLINE_PWD)
-        case TUYA_DP_SETTING_SYNC_OFFLINE_PWD_T0: {
-            if (pdata->dp_len != 10) {
-                tbl_lock_log_info("sync t0, dp len err");
-                return  OPRT_INVALID_PARM;
-            }
+// #if (configUSE_OFFLINE_PWD)
+//         case TUYA_DP_SETTING_SYNC_OFFLINE_PWD_T0: {
+//             if (pdata->dp_len != 10) {
+//                 tbl_lock_log_info("sync t0, dp len err");
+//                 return  OPRT_INVALID_PARM;
+//             }
 
-            UINT32_T t0 = 0;
-            for (INT32_T i=0; i<10; i++) {
-                t0 = (t0*10) + (pdata->dp_data[i] - '0');
-            }
+//             UINT32_T t0 = 0;
+//             for (INT32_T i=0; i<10; i++) {
+//                 t0 = (t0*10) + (pdata->dp_data[i] - '0');
+//             }
 
-            tbl_lock_log_info("calc t0->[%d]", t0);
-            tbl_lock_import_offline_pwd_reference_time_t0(t0);
+//             tbl_lock_log_info("calc t0->[%d]", t0);
+//             tbl_lock_import_offline_pwd_reference_time_t0(t0);
 
-            tbl_lock_dp_object_report(pdata->dp_id, DT_STRING, pdata->dp_data, 10);
-        } break;
-#endif
+//             tbl_lock_dp_object_report(pdata->dp_id, DT_STRING, pdata->dp_data, 10);
+//         } break;
+// #endif
 
-        // device setting class
-#if (configCOMBINE_AUTH_ENABLE)
-        case TUYA_DP_SETTING_COMBINE_AUTH_TYPE:
-#endif //(configCOMBINE_AUTH_ENABLE)
-        case TUYA_DP_SETTING_FITTING_SOUND:
-        case TUYA_DP_SETTING_FITTING_OPEN_LOCK_POLICY:
-        case TUYA_DP_SETTING_VOLUME:
-        case TUYA_DP_SETTING_KEY_PRESS_VOLUME:
-        case TUYA_DP_SETTING_LOCAL_NAVIGATION_VOLUME:
-        case TUYA_DP_SETTING_LANGUAGE:
-        case TUYA_DP_SETTING_DISPLAY_WELCOME_SPEECH:
-        case TUYA_DP_SETTING_LOCK_VERIFY_STU: {
-            ENUM_SETTING_ITEM_T setting_item;
-            if (OPRT_OK != __dp_mapping_setting_item(pdata->dp_id, &setting_item))
-                break;
+//         // device setting class
+// #if (configCOMBINE_AUTH_ENABLE)
+//         case TUYA_DP_SETTING_COMBINE_AUTH_TYPE:
+// #endif //(configCOMBINE_AUTH_ENABLE)
+//         case TUYA_DP_SETTING_FITTING_SOUND:
+//         case TUYA_DP_SETTING_FITTING_OPEN_LOCK_POLICY:
+//         case TUYA_DP_SETTING_VOLUME:
+//         case TUYA_DP_SETTING_KEY_PRESS_VOLUME:
+//         case TUYA_DP_SETTING_LOCAL_NAVIGATION_VOLUME:
+//         case TUYA_DP_SETTING_LANGUAGE:
+//         case TUYA_DP_SETTING_DISPLAY_WELCOME_SPEECH:
+//         case TUYA_DP_SETTING_LOCK_VERIFY_STU: {
+//             ENUM_SETTING_ITEM_T setting_item;
+//             if (OPRT_OK != __dp_mapping_setting_item(pdata->dp_id, &setting_item))
+//                 break;
 
-            tbl_lock_settings_common_setting(setting_item, pdata->dp_data);
-            tbl_lock_dp_object_report_appoint_channel(channel, pdata->dp_id,  pdata->dp_tp, pdata->dp_data, pdata->dp_len);
-        } break;
+//             tbl_lock_settings_common_setting(setting_item, pdata->dp_data);
+//             tbl_lock_dp_object_report_appoint_channel(channel, pdata->dp_id,  pdata->dp_tp, pdata->dp_data, pdata->dp_len);
+//         } break;
 
-        // custom dps
-        case TUYA_DP_SETTING_GUIDE_FUNCTION:
-        case TUYA_DP_SETTING_CUSTOM_CONTROL:
-        case TUYA_DP_SETTING_CUSTOM_FUNCTION: {
-            tbl_lock_dp_custom_dps_parse(pdata->dp_id, pdata->dp_tp, pdata->dp_data, pdata->dp_len);
-        } break;
+//         // custom dps
+//         case TUYA_DP_SETTING_GUIDE_FUNCTION:
+//         case TUYA_DP_SETTING_CUSTOM_CONTROL:
+//         case TUYA_DP_SETTING_CUSTOM_FUNCTION: {
+//             tbl_lock_dp_custom_dps_parse(pdata->dp_id, pdata->dp_tp, pdata->dp_data, pdata->dp_len);
+//         } break;
 
-        default: {
-            tbl_lock_log_info("unknow dp = [%d]", pdata->dp_id);
-        } break;
-    }
+//         default: {
+//             tbl_lock_log_info("unknow dp = [%d]", pdata->dp_id);
+//         } break;
+//     }
 
     return ret;
 }
