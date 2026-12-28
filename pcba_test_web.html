@@ -172,6 +172,16 @@ label { font-size: 12px; color: #aaa; min-width: 70px; }
 </div>
 
 <div class="panel">
+  <div class="panel-title">自定义 HEX 发送 (不走协议组帧, 原样下发)</div>
+  <div class="row">
+    <input type="text" id="rawHex" style="flex:1;min-width:280px"
+           placeholder="例: 5A 01 81 01 83 0D 0A (空格/逗号/0x 前缀均可)" value="5A 01 81 01 83 0D 0A">
+    <button class="ok" onclick="sendRawHex()">发送</button>
+    <span id="rRaw" class="result"></span>
+  </div>
+</div>
+
+<div class="panel">
   <div class="panel-title">收发日志</div>
   <div id="log"></div>
 </div>
@@ -389,6 +399,40 @@ function bleTest() {
   const data = [pkt & 0xFF, (pkt >> 8) & 0xFF, 0x50]; // 80%
   for (let c of name) data.push(c.charCodeAt(0));
   sendFrame(0x21, data);
+}
+
+// 自定义 HEX 发送: 解析用户输入的 hex 字符串, 原样下发, 不走协议组帧
+function sendRawHex() {
+  if (!port) { log('未连接串口', 'err'); document.getElementById('rRaw').textContent = '未连接'; return; }
+  const raw = document.getElementById('rawHex').value.trim();
+  if (!raw) { document.getElementById('rRaw').textContent = '空'; return; }
+
+  // 支持分隔符: 空格/逗号/分号/制表符; 支持 0x 前缀
+  const tokens = raw.replace(/0x/gi, '').split(/[\s,;]+/).filter(t => t.length > 0);
+  const bytes = [];
+  for (const t of tokens) {
+    if (!/^[0-9a-fA-F]{1,2}$/.test(t)) {
+      document.getElementById('rRaw').textContent = '非法: ' + t;
+      log('HEX 解析失败, 非法 token: ' + t, 'err');
+      return;
+    }
+    bytes.push(parseInt(t, 16));
+  }
+  if (bytes.length === 0) { document.getElementById('rRaw').textContent = '空'; return; }
+
+  const frame = new Uint8Array(bytes);
+  log('TX(raw): ' + hex(frame), 'tx');
+  (async () => {
+    try {
+      const writer = port.writable.getWriter();
+      await writer.write(frame);
+      writer.releaseLock();
+      document.getElementById('rRaw').textContent = '已发 ' + bytes.length + 'B';
+    } catch (e) {
+      document.getElementById('rRaw').textContent = '发送失败';
+      log('raw 发送失败: ' + e.message, 'err');
+    }
+  })();
 }
 </script>
 </body>
