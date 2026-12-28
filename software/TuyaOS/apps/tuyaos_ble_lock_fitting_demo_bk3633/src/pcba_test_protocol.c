@@ -564,6 +564,19 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
             /* 退出测试模式(否则sleep check会阻止休眠) */
             s_in_test_mode = FALSE;
 
+            /* 休眠前断开BLE连接并停止广播, 避免连接/广播在休眠期间漏电 */
+            {
+                extern UINT16_T tal_app_server_conn_handle;
+                if (tal_app_server_conn_handle != 0xFFFF) {
+                    TAL_BLE_PEER_INFO_T peer = {0};
+                    peer.conn_handle = tal_app_server_conn_handle;
+                    tal_ble_disconnect(peer);
+                    TAL_PR_NOTICE("[PCBA] disconnect ble conn, handle=0x%04X", tal_app_server_conn_handle);
+                }
+                tal_ble_advertising_stop();
+                TAL_PR_NOTICE("[PCBA] stop ble adv before sleep");
+            }
+
             /* 休眠前恢复 fp_irq(P14) 为中断输入模式, 用于唤醒 */
             {
                 TUYA_GPIO_IRQ_T gpio_irq_cfg = {
