@@ -481,9 +481,8 @@ VOID_T tbl_lock_pwd_event_handler(smartlock_evt_param_t *event)
                 /* 按对当前期望按键: 保留键盘灯和按键音 */
                 interactive_backlight_turn_on();
                 interactive_touch_panel_pressed(pwd_evt->pwd_msg.key_val, 200);
-            }else{
-                interactive_backlight_turn_off();
             }
+            /* 按错: 不灭灯, 保持键盘灯亮 */
             return;  /* 测试模式: 不做密码验证, 直接拦截 */
         }
 
