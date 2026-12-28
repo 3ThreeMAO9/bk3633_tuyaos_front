@@ -523,16 +523,22 @@ STATIC VOID_T pcba_frame_dispatch(UINT8_T *frame, UINT16_T len)
 
         case PCBA_CMD_READ_SN: {
             /* 2.9 读取SN: 5A 00 09
-             * 回复: 5A n 89 [len] [sn_bytes...]
+             * 回复: 5A n 89 [err] [len] [sn_bytes...]
+             *   err=0x00: 有SN, err=0x01: SN为空
              * 非测试模式也支持
              */
-            UINT8_T resp[PCBA_SN_MAX_LEN + 1];
+            UINT8_T resp[PCBA_SN_MAX_LEN + 2];
             UINT16_T resp_len = 0;
             s_in_test_mode = TRUE;
-            resp[resp_len++] = s_sn_len;
+
             if (s_sn_len > 0) {
+                resp[resp_len++] = 0x00;   /* 有SN */
+                resp[resp_len++] = s_sn_len;
                 memcpy(&resp[resp_len], s_sn, s_sn_len);
                 resp_len += s_sn_len;
+            } else {
+                resp[resp_len++] = 0x01;   /* SN为空 */
+                resp[resp_len++] = 0x00;   /* len=0 */
             }
             TAL_PR_NOTICE("[PCBA] read sn: len=%d", s_sn_len);
             pcba_send_response(PCBA_CMD_READ_SN, resp, resp_len);
