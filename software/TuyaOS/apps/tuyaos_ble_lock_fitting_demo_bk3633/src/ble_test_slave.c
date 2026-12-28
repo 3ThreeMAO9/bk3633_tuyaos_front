@@ -111,6 +111,12 @@ STATIC VOID_T ble_test_timeout_cb(TIMER_ID timer_id, VOID_T *arg)
         tal_sw_timer_delete(s_test.timeout_timer);
         s_test.timeout_timer = NULL;
     }
+
+    /* 超时上报失败: err=1 */
+    if (s_test.result_cb) {
+        s_test.result_cb(0x01, 0, 0, s_test.tx_to_host, s_test.rx_from_host);
+    }
+
     s_test.in_test = FALSE;
 }
 
@@ -154,6 +160,9 @@ VOID_T ble_test_slave_start(UINT16_T pkt_total, UCHAR_T success_rate)
     if (!s_test.connected) {
         TAL_PR_INFO("[BLE_TEST] waiting for host connect...");
     }
+
+    /* 启动5秒超时: 若主机未连接或未发0x02结束命令, 自动上报失败 */
+    ble_test_timeout_start();
 }
 
 VOID_T ble_test_slave_on_connect(USHORT_T conn_handle)
