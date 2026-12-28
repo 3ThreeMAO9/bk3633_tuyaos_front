@@ -238,13 +238,13 @@ void enter_normal_app_mode(void)
         rwip_schedule();
         {
             tkl_main_loop();
-            
+
             extern void bk_ble_gatt_notify_handler(void);
             bk_ble_gatt_notify_handler();
         }
-    
+
         tkl_watchdog_refresh();
-    
+
 #if OPTIMIZE_POWER_CONSUMPTION_TEMP
         uint32_t adc_temp;
 
@@ -284,6 +284,11 @@ void enter_normal_app_mode(void)
         }
 #endif
 
+        uart_printf("[main] loop, sleep_state=%d sleep_allowed=%d mode=%d\r\n",
+                    tkl_cpu_get_sleep_state(),
+                    tuya_ble_sleep_allowed_check(),
+                    icu_get_sleep_mode());
+
         // Checks for sleep have to be done with interrupt disabled
         GLOBAL_INT_DISABLE();
 
@@ -293,20 +298,21 @@ void enter_normal_app_mode(void)
         if ((tkl_cpu_get_sleep_state() == TRUE) && (tuya_ble_sleep_allowed_check() == TRUE)) {
             if( NO_SLEEP != icu_get_sleep_mode() )
             {
+                uart_printf("[main] about to call rwip_sleep()\r\n");
                 uint8_t rwip_sleep_ret = rwip_sleep();
-                uart_printf("[sleep] rwip_sleep()=%d mode=%d\r\n", rwip_sleep_ret, icu_get_sleep_mode());
+                uart_printf("[main] rwip_sleep()=%d mode=%d\r\n", rwip_sleep_ret, icu_get_sleep_mode());
                 switch(rwip_sleep_ret)
                 {
                     case RWIP_DEEP_SLEEP:
-                    {   
-                        // add here platform specific deep sleep code  
+                    {
+                        // add here platform specific deep sleep code
                         if(MCU_REDUCE_VO_SLEEP==icu_get_sleep_mode())
                         {
                             cpu_reduce_voltage_sleep();
                             cpu_wakeup();
                         }
                         else if(MCU_IDLE_SLEEP==icu_get_sleep_mode())
-                        {   
+                        {
                             cpu_idle_sleep();
                         }
                         else if(MCU_DEEP_SLEEP==icu_get_sleep_mode())
@@ -318,7 +324,7 @@ void enter_normal_app_mode(void)
                     }
                     break;
                     case RWIP_CPU_SLEEP:
-                    {   
+                    {
                         // Wait for interrupt
                         cpu_idle_sleep();
                     }
