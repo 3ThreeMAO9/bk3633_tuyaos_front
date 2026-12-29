@@ -39,7 +39,7 @@ STATIC BOOL_T s_key_test_active = FALSE;     /* 触摸按键测试项激活 */
 BOOL_T s_button_test_active = FALSE; /* 按键测试项激活 */
 
 /* SN存储(掉电保存) */
-#define PCBA_SN_FLASH_ADDR    0x75000
+#define PCBA_SN_FLASH_ADDR    0x7EE00  /* MAC扇区(0x7E000~0x7F000)最后512B, 避开tbs_storage_env(0x75000) */
 #define PCBA_SN_MAX_LEN       32
 #define PCBA_SN_MAGIC         0x534E4442  /* "SNDB" */
 STATIC UINT8_T s_sn[PCBA_SN_MAX_LEN];
