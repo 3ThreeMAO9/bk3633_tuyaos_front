@@ -79,7 +79,8 @@ STATIC VOID_T tbl_lock_storage_param_init(VOID_T)
     storage_desc_info_t storage_info = {0};
 
     //!< Dev info storage magicnum.
-    #define LOCK_STORAGE_DATA_MAGICNUM  ("tysl_os_v1")
+    //#define LOCK_STORAGE_DATA_MAGICNUM  ("tysl_os_v1")
+    #define LOCK_STORAGE_DATA_MAGICNUM  ("tysl_te_v2")
     memcpy(storage_info.magic_data, LOCK_STORAGE_DATA_MAGICNUM, strlen(LOCK_STORAGE_DATA_MAGICNUM));
     storage_info.storage_ekeys_data_encryption = FALSE;
     storage_info.custom_data_filed_wanted_size = 0;
