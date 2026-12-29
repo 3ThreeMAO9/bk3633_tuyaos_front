@@ -145,12 +145,27 @@ STATIC OPERATE_RET pcba_sn_flash_save(VOID_T)
     memcpy(&buf[idx], s_sn, s_sn_len);
     idx += s_sn_len;
 
+    /* 备份扇区头部: MAC(+0, 6B) + 设备名(+8, 18B), 擦除后连同SN一起写回.
+     * 否则擦除会清掉MAC, 重启后BLE协议栈发现MAC无效, 触发gap_addr_set重写MAC,
+     * 又擦整个扇区, 把SN擦掉. */
+    UCHAR_T sector_head[32] = {0};
+    tal_flash_read(PCBA_SN_FLASH_ADDR & ~0xFFF, sector_head, sizeof(sector_head));
+
     /* erase sector (4KB) then write */
     OPERATE_RET ret = tal_flash_erase(PCBA_SN_FLASH_ADDR, 4096);
     if (ret != OPRT_OK) {
         TAL_PR_ERR("[PCBA] sn flash erase fail: %d", ret);
         return ret;
     }
+
+    /* 写回MAC和设备名 */
+    ret = tal_flash_write(PCBA_SN_FLASH_ADDR & ~0xFFF, sector_head, sizeof(sector_head));
+    if (ret != OPRT_OK) {
+        TAL_PR_ERR("[PCBA] sn flash write head fail: %d", ret);
+        return ret;
+    }
+
+    /* 写SN */
     ret = tal_flash_write(PCBA_SN_FLASH_ADDR, buf, idx);
     if (ret != OPRT_OK) {
         TAL_PR_ERR("[PCBA] sn flash write fail: %d", ret);
